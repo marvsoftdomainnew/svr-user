@@ -12,14 +12,14 @@ class AppStateProvider with ChangeNotifier {
   }
 
   Future<void> _loadFirstLaunch() async {
-    final prefs = await SharedPreferences.getInstance();
-    _isFirstLaunch = prefs.getBool('first_launch') ?? true;
+    // final prefs = await SharedPreferences.getInstance();
+    // _isFirstLaunch = prefs.getBool('first_launch') ?? true;
     notifyListeners();
   }
 
   Future<void> completeOnboarding() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool('first_launch', false);
+    // final prefs = await SharedPreferences.getInstance();
+    // await prefs.setBool('first_launch', false);
     _isFirstLaunch = false;
     notifyListeners();
   }
