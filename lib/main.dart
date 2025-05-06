@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:svr/utils/thems/app_theme.dart';
 import 'package:svr/viewmodels/app_state_provider.dart';
 import 'package:svr/views/dashboard_screen.dart';
 import 'package:svr/views/onboarding/onboarding_screen.dart';
@@ -20,10 +21,10 @@ class MyApp extends StatelessWidget {
         builder: (context, appState, _) {
           return MaterialApp(
             debugShowCheckedModeBanner: false,
-            title: 'Flutter Demo',
-            theme: ThemeData(
-              colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
-            ),
+            title: 'SVR',
+            theme: AppTheme.lightTheme,
+            darkTheme: AppTheme.darkTheme,
+            themeMode: appState.themeMode,
             home: appState.isFirstLaunch
                 ? OnboardingScreen()
                 : DashboardScreen(),
