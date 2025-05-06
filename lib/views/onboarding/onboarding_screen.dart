@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:svr/viewmodels/app_state_provider.dart';
+import 'package:svr/views/dashboard/dashboard_screen.dart';
+import '../../roots/app_routes.dart';
 
 class OnboardingScreen extends StatefulWidget {
   @override
@@ -27,24 +31,31 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     },
   ];
 
+  // Function to navigate to the Dashboard without completing onboarding
+  Future<void> _navigateToDashboard() async {
+    final provider = Provider.of<AppStateProvider>(context, listen: false);
+    // await provider.completeOnboarding();
+    Navigator.pushNamedAndRemoveUntil(
+      context,
+      AppRoutes.dashboard,
+          (route) => false,
+    );
+  }
+
+  // Function to navigate to the next page in the onboarding
   void _nextPage() {
     if (_currentIndex < _pages.length - 1) {
       _pageController.nextPage(
-        duration: Duration(milliseconds: 300),
+        duration: const Duration(milliseconds: 300),
         curve: Curves.ease,
       );
     } else {
-      print("Get Started clicked");
-      // Navigate to main app
+      _navigateToDashboard();
     }
   }
 
   void _skip() {
-    _pageController.animateToPage(
-      _pages.length - 1,
-      duration: Duration(milliseconds: 300),
-      curve: Curves.ease,
-    );
+    _navigateToDashboard();
   }
 
   Widget _buildPage(Map<String, String> page) {
@@ -55,9 +66,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           page["image"]!,
           fit: BoxFit.cover,
         ),
-        Container(
-          color: Colors.black.withOpacity(0.2),
-        ),
+        Container(color: Colors.black.withOpacity(0.2)),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 100),
           child: Column(
@@ -65,19 +74,16 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             children: [
               Text(
                 page["title"]!,
-                style: TextStyle(
+                style: const TextStyle(
                   color: Colors.white,
                   fontSize: 32,
                   fontWeight: FontWeight.bold,
                 ),
               ),
-              SizedBox(height: 10),
+              const SizedBox(height: 10),
               Text(
                 page["desc"]!,
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 18,
-                ),
+                style: const TextStyle(color: Colors.white, fontSize: 18),
               ),
             ],
           ),
@@ -97,19 +103,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     return Scaffold(
       body: Stack(
         children: [
-          // Fullscreen PageView
           PageView.builder(
             controller: _pageController,
             itemCount: _pages.length,
             onPageChanged: (index) {
-              setState(() {
-                _currentIndex = index;
-              });
+              setState(() => _currentIndex = index);
             },
             itemBuilder: (_, index) => _buildPage(_pages[index]),
           ),
-
-          // Bottom Controls with grey translucent background
           Align(
             alignment: Alignment.bottomCenter,
             child: Container(
@@ -119,41 +120,36 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  // Dot Indicators
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: List.generate(
                       _pages.length,
                           (index) => Container(
-                        margin: EdgeInsets.symmetric(horizontal: 4),
+                        margin: const EdgeInsets.symmetric(horizontal: 4),
                         width: 10,
                         height: 10,
                         decoration: BoxDecoration(
-                          color: _currentIndex == index
-                              ? Colors.white
-                              : Colors.white54,
+                          color: _currentIndex == index ? Colors.white : Colors.white54,
                           shape: BoxShape.circle,
                         ),
                       ),
                     ),
                   ),
-                  SizedBox(height: 20),
-
-                  // Skip & Next/Get Started Buttons
+                  const SizedBox(height: 20),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
+                      // Skip Button
                       TextButton(
                         onPressed: _skip,
-                        child: Text("Skip", style: TextStyle(color: Colors.white)),
+                        child: const Text("Skip", style: TextStyle(color: Colors.white)),
                       ),
+                      // Next Button or Get Started Button (based on page index)
                       TextButton(
                         onPressed: _nextPage,
                         child: Text(
-                          _currentIndex == _pages.length - 1
-                              ? "Get Started"
-                              : "Next",
-                          style: TextStyle(color: Colors.white),
+                          _currentIndex == _pages.length - 1 ? "Get Started" : "Next",
+                          style: const TextStyle(color: Colors.white),
                         ),
                       ),
                     ],
