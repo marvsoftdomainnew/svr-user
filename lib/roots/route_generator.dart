@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:svr/views/otp_verification.dart';
+import 'package:svr/views/profile/profile_screen.dart';
 import '../views/dashboard/dashboard_screen.dart';
-import '../views/login_screen.dart';
+import '../views/login_or_signup_screen.dart';
 import '../views/onboarding/onboarding_screen.dart';
 import 'app_routes.dart';
 
@@ -9,15 +10,15 @@ class RouteGenerator {
   static Route<dynamic> generateRoute(RouteSettings settings) {
     switch (settings.name) {
       case AppRoutes.login:
-        return _buildPageRoute(LoginScreen(), settings);
+        return _buildPageRoute(LoginOrSignupScreen(), settings);
       case AppRoutes.dashboard:
         return _buildPageRoute(DashboardScreen(), settings);
       case AppRoutes.onboarding:
         return _buildPageRoute(OnboardingScreen(), settings);
-      // case AppRoutes.otpVerification:
-      //   return _buildPageRoute(OtpVerification(phoneNumber: "04967944664675"), settings);
+      case AppRoutes.profile:
+        return _buildPageRoute(ProfileScreen(), settings);
       default:
-        return _buildPageRoute(LoginScreen(), settings);
+        return _buildPageRoute(LoginOrSignupScreen(), settings);
     }
   }
 

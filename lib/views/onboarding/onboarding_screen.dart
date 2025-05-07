@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:svr/viewmodels/app_state_provider.dart';
-import 'package:svr/views/dashboard/dashboard_screen.dart';
+import '../../assets/app_colors.dart';
 import '../../roots/app_routes.dart';
 
 class OnboardingScreen extends StatefulWidget {
+  const OnboardingScreen({super.key});
+
   @override
   _OnboardingScreenState createState() => _OnboardingScreenState();
 }
@@ -15,7 +17,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   final List<Map<String, String>> _pages = [
     {
-      "image": "lib/assets/images/purifire3.jpg",
+      "image": "lib/assets/images/purifire2.jpg",
       "title": "Welcome",
       "desc": "This is the first onboarding screen.",
     },
@@ -116,7 +118,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 20),
               width: double.infinity,
-              color: Colors.grey.withOpacity(0.6),
+              color: AppColors.lightPrimary.withOpacity(0.6),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -129,7 +131,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         width: 10,
                         height: 10,
                         decoration: BoxDecoration(
-                          color: _currentIndex == index ? Colors.white : Colors.white54,
+                          color: _currentIndex == index ? AppColors.darkprimary : AppColors.white,
                           shape: BoxShape.circle,
                         ),
                       ),
@@ -142,14 +144,15 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       // Skip Button
                       TextButton(
                         onPressed: _skip,
-                        child: const Text("Skip", style: TextStyle(color: Colors.white)),
+                        child: const Text("Skip", style: TextStyle(color: AppColors.darkprimary,
+                        fontSize: 20)),
                       ),
                       // Next Button or Get Started Button (based on page index)
                       TextButton(
                         onPressed: _nextPage,
                         child: Text(
                           _currentIndex == _pages.length - 1 ? "Get Started" : "Next",
-                          style: const TextStyle(color: Colors.white),
+                          style: const TextStyle(color: AppColors.darkprimary,fontSize: 20),
                         ),
                       ),
                     ],

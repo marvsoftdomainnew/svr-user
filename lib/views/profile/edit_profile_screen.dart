@@ -1,9 +1,12 @@
 import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:svr/widgets/custom_button.dart';
+import '../../assets/app_colors.dart';
 
 class EditProfileScreen extends StatefulWidget {
+  const EditProfileScreen({super.key});
+
   @override
   _EditProfileScreenState createState() => _EditProfileScreenState();
 }
@@ -34,8 +37,17 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Edit Profile'),
-        backgroundColor: Colors.blue,
+        backgroundColor: AppColors.white,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: AppColors.black),
+          onPressed: () => Navigator.pop(context),
+        ),
+        centerTitle: true,
+        title: const Text(
+          'Edit Profile',
+          style: TextStyle(color: AppColors.black),
+        ),
+        elevation: 1,
       ),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
@@ -52,7 +64,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       radius: 60,
                       backgroundColor: Colors.grey.shade200,
                       backgroundImage: _image != null
-                          ? FileImage(_image!.path as File)
+                          ? FileImage(File(_image!.path))
                           : null,
                       child: _image == null
                           ? Icon(
@@ -62,6 +74,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       )
                           : null,
                     ),
+
                   ),
                 ),
                 const SizedBox(height: 20),
@@ -79,25 +92,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 const SizedBox(height: 15),
                 _buildTextField('Address', _addressController, TextInputType.text, maxLines: 3),
                 const SizedBox(height: 30),
-                Center(
-                  child: ElevatedButton(
-                    onPressed: () {
-                      if (_formKey.currentState!.validate()) {
-                        // Save or update profile data
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Profile updated successfully!')),
-                        );
-                      }
-                    },
-                    style: ElevatedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(horizontal: 100, vertical: 15),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(30),
-                      ),
-                    ),
-                    child: const Text('Save Changes'),
-                  ),
-                ),
+                CustomButton(text: "Save Changes"),
+                const SizedBox(height: 30),
               ],
             ),
           ),
@@ -113,7 +109,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       maxLines: maxLines,
       decoration: InputDecoration(
         labelText: label,
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10),
+          borderSide: BorderSide(color: AppColors.lightGrey),),
         contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
       ),
       validator: (value) {

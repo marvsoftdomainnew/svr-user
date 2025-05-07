@@ -7,12 +7,12 @@ class AppTheme {
   static ThemeData lightTheme = ThemeData(
     brightness: Brightness.light,
     primaryColor: AppColors.primary,
-    scaffoldBackgroundColor: AppColors.lightBackground,
+    scaffoldBackgroundColor: AppColors.white,
     colorScheme: ColorScheme.light(
       primary: AppColors.primary,
       secondary: AppColors.accent,
       background: AppColors.lightBackground,
-      error: AppColors.error,
+      error: AppColors.errorRed,
     ),
     textTheme: TextTheme(
       bodyMedium: TextStyle(color: AppColors.lightText),
@@ -31,7 +31,7 @@ class AppTheme {
       primary: AppColors.primary,
       secondary: AppColors.accent,
       background: AppColors.darkBackground,
-      error: AppColors.error,
+      error: AppColors.errorRed,
     ),
     textTheme: TextTheme(
       bodyMedium: TextStyle(color: AppColors.darkText),
