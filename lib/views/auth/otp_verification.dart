@@ -170,10 +170,13 @@
 // }
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
+import '../../Constants/app_colors.dart';
+import '../../Constants/app_keys.dart';
+import '../../roots/app_routes.dart';
+import '../../services/sharedpreferences_service.dart';
+import '../../utils/helpers/orientation_lock.dart';
 import '../../widgets/custom_button.dart';
-import '../assets/app_colors.dart';
-import '../roots/app_routes.dart';
-import '../utils/helpers/orientation_lock.dart';
 
 class OtpVerification extends StatefulWidget {
   const OtpVerification({Key? key, required String phoneNumber})
@@ -185,7 +188,7 @@ class OtpVerification extends StatefulWidget {
 
 class _OtpVerificationScreenState extends State<OtpVerification> {
   final TextEditingController _otpController = TextEditingController();
-
+  late SharedPreferencesService preferencesService;
   // final AppController _appController = Get.put(AppController());
   final FocusNode _focusNode = FocusNode();
 
@@ -200,11 +203,14 @@ class _OtpVerificationScreenState extends State<OtpVerification> {
   @override
   void initState() {
     super.initState();
+    _initializePreferencesService();
     // _initializeArguments();
     _setSystemUIOverlayStyle();
     _focusNode.requestFocus();
   }
-
+  Future<void> _initializePreferencesService() async {
+    preferencesService = await SharedPreferencesService.getInstance();
+  }
   // void _initializeArguments() {
   //   final args = Get.arguments as Map<String, dynamic>? ?? {};
   //   token = args['token'];
@@ -290,7 +296,8 @@ class _OtpVerificationScreenState extends State<OtpVerification> {
             // isEnabled: isVerifyButtonEnabled,
             backgroundColor: AppColors.primary,
             text: 'Verify OTP',
-            onPressed: () {
+            onPressed: () async {
+              await preferencesService.setBool(AppKeys.isLoggedIn, true);
               Navigator.pushNamedAndRemoveUntil(
                 context,
                 AppRoutes.dashboard,

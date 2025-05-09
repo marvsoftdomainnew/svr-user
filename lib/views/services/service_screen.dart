@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:svr/views/services/service_detail.dart';
 import 'package:svr/widgets/custom_button.dart';
 
-import '../../assets/app_colors.dart';
+import '../../Constants/app_colors.dart';
 
 class ServiceScreen extends StatefulWidget {
   const ServiceScreen({super.key});

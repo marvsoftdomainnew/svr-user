@@ -1,19 +1,45 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
-import '../../assets/app_colors.dart';
+import 'package:provider/provider.dart';
+import 'package:svr/Constants/app_keys.dart';
+import 'package:svr/roots/app_routes.dart';
+import 'package:svr/services/sharedpreferences_service.dart';
+import '../../Constants/app_colors.dart';
 import 'edit_profile_screen.dart';
 
-class ProfileScreen extends StatelessWidget {
-  final String name = "John Doe";
-  final String email = "johndoe@example.com";
-  final String city = "New York";
-  final String building = "Sunrise Tower";
-  final String landmark = "Near Central Park";
-  final String pincode = "10001";
-  final String address = "123, Main Street, Manhattan";
+class ProfileScreen extends StatefulWidget {
   final File? profileImage;
 
   const ProfileScreen({super.key, this.profileImage});
+
+  @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen> {
+  late SharedPreferencesService prefsSarvice;
+  final String name = "John Doe";
+
+  final String email = "johndoe@example.com";
+
+  final String city = "New York";
+
+  final String building = "Sunrise Tower";
+
+  final String landmark = "Near Central Park";
+
+  final String pincode = "10001";
+
+  final String address = "123, Main Street, Manhattan";
+
+  @override
+  void initState() {
+    super.initState();
+    prefsSarvice = Provider.of<SharedPreferencesService>(
+      context,
+      listen: false,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -25,12 +51,19 @@ class ProfileScreen extends StatelessWidget {
           onPressed: () => Navigator.pop(context),
         ),
         centerTitle: true,
-        title: const Text(
-          'Profile',
-          style: TextStyle(color: AppColors.black),
-        ),
+        title: const Text('Profile', style: TextStyle(color: AppColors.black)),
         elevation: 1,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.logout, color: AppColors.black),
+            onPressed: () async {
+              await prefsSarvice.setBool(AppKeys.isLoggedIn, false);
+              Navigator.pushNamedAndRemoveUntil(context, AppRoutes.login, (route) => false,);
+            },
+          ),
+        ],
       ),
+
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
@@ -48,10 +81,18 @@ class ProfileScreen extends StatelessWidget {
                               child: CircleAvatar(
                                 radius: 60,
                                 backgroundColor: Colors.grey.shade200,
-                                backgroundImage: profileImage != null ? FileImage(profileImage!) : null,
-                                child: profileImage == null
-                                    ? Icon(Icons.person, size: 60, color: Colors.grey.shade700)
-                                    : null,
+                                backgroundImage:
+                                    widget.profileImage != null
+                                        ? FileImage(widget.profileImage!)
+                                        : null,
+                                child:
+                                    widget.profileImage == null
+                                        ? Icon(
+                                          Icons.person,
+                                          size: 60,
+                                          color: Colors.grey.shade700,
+                                        )
+                                        : null,
                               ),
                             ),
                             Positioned(
@@ -60,22 +101,34 @@ class ProfileScreen extends StatelessWidget {
                               child: GestureDetector(
                                 onTap: () {
                                   Navigator.of(context).push(
-                                    MaterialPageRoute(builder: (_) => EditProfileScreen()),
+                                    MaterialPageRoute(
+                                      builder: (_) => EditProfileScreen(),
+                                    ),
                                   );
                                 },
                                 child: Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 6,
+                                  ),
                                   decoration: BoxDecoration(
                                     color: AppColors.lighterPrimary,
                                     borderRadius: BorderRadius.circular(20),
                                   ),
                                   child: Row(
                                     children: const [
-                                      Icon(Icons.edit, size: 18, color: AppColors.darkprimary),
+                                      Icon(
+                                        Icons.edit,
+                                        size: 18,
+                                        color: AppColors.darkprimary,
+                                      ),
                                       SizedBox(width: 4),
                                       Text(
                                         "Edit",
-                                        style: TextStyle(color:  AppColors.darkprimary, fontSize: 14),
+                                        style: TextStyle(
+                                          color: AppColors.darkprimary,
+                                          fontSize: 14,
+                                        ),
                                       ),
                                     ],
                                   ),

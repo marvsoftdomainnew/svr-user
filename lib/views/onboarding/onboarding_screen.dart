@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:svr/viewmodels/app_state_provider.dart';
-import '../../assets/app_colors.dart';
+import 'package:svr/Constants/app_keys.dart';
+import '../../Constants/api_constants.dart';
+import '../../Constants/app_colors.dart';
 import '../../roots/app_routes.dart';
+import '../../services/sharedpreferences_service.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -12,8 +14,16 @@ class OnboardingScreen extends StatefulWidget {
 }
 
 class _OnboardingScreenState extends State<OnboardingScreen> {
+
   final PageController _pageController = PageController();
   int _currentIndex = 0;
+  late SharedPreferencesService prefsService;
+
+  @override
+  void initState() {
+    super.initState();
+    prefsService = Provider.of<SharedPreferencesService>(context, listen: false); 
+  }
 
   final List<Map<String, String>> _pages = [
     {
@@ -33,15 +43,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     },
   ];
 
+
   // Function to navigate to the Dashboard without completing onboarding
   Future<void> _navigateToDashboard() async {
-    final provider = Provider.of<AppStateProvider>(context, listen: false);
-    // await provider.completeOnboarding();
-    Navigator.pushNamedAndRemoveUntil(
-      context,
-      AppRoutes.dashboard,
-          (route) => false,
-    );
+    await prefsService.setBool(AppKeys.onboardingComplete, true);
+    Navigator.pushNamedAndRemoveUntil(context, AppRoutes.login, (route) => false);
   }
 
   // Function to navigate to the next page in the onboarding

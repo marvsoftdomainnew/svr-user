@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../assets/app_colors.dart';
+import '../Constants/app_colors.dart';
 
 class CustomButton extends StatelessWidget {
   final String text;
@@ -13,6 +13,7 @@ class CustomButton extends StatelessWidget {
   final double elevation;
   final EdgeInsetsGeometry padding;
   final bool expandToFullWidth;
+  final Widget? child;
 
   const CustomButton({
     super.key,
@@ -27,6 +28,7 @@ class CustomButton extends StatelessWidget {
     this.elevation = 2.0,
     this.padding = const EdgeInsets.symmetric(horizontal: 8),
     this.expandToFullWidth = true,
+    this.child,
   });
 
   @override
@@ -43,14 +45,15 @@ class CustomButton extends StatelessWidget {
           height: height,
           padding: padding,
           alignment: Alignment.center,
-          child: Text(
-            text,
-            style: TextStyle(
+          child: child ??
+              Text(
+                text,
+                style: TextStyle(
                   color: textColor,
                   fontSize: fontSize,
                   fontWeight: FontWeight.w600,
                 ),
-          ),
+              ),
         ),
       ),
     );

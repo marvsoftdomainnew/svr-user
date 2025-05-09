@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:svr/assets/app_colors.dart';
+import 'package:svr/Constants/app_colors.dart';
 import 'package:svr/roots/app_routes.dart';
 import 'package:svr/views/dashboard/home_screen.dart';
-import 'package:svr/views/profile/edit_profile_screen.dart';
 import 'package:svr/views/orders/order_screen.dart';
 import 'package:svr/views/services/service_screen.dart';
 import 'package:svr/views/transation_screen.dart';
@@ -16,7 +15,7 @@ class DashboardScreen extends StatefulWidget {
 }
 
 class _DashboardScreenState extends State<DashboardScreen> {
-  int _selectedIndex = 0; // To keep track of the selected item
+  int _selectedIndex = 0;
 
   // A list of pages or content for each tab
   final List<Widget> _pages = [

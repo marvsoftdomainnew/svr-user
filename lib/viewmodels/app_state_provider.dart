@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../utils/helpers/sharedpreferences_service.dart';
+import '../services/sharedpreferences_service.dart';
 
 class AppStateProvider with ChangeNotifier {
   final SharedPreferencesService _prefsService;

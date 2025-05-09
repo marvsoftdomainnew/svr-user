@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../assets/app_colors.dart';
+import '../../Constants/app_colors.dart';
 
 class OrderDetailScreen extends StatelessWidget {
   final Map<String, dynamic> order;

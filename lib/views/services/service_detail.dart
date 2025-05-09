@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:svr/widgets/custom_button.dart';
 
-import '../../assets/app_colors.dart';
+import '../../Constants/app_colors.dart';
 
 class ServiceDetail extends StatefulWidget {
   final Map<String, String> service;

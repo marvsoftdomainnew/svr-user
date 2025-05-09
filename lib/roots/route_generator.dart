@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:svr/views/otp_verification.dart';
 import 'package:svr/views/profile/profile_screen.dart';
 import '../views/dashboard/dashboard_screen.dart';
-import '../views/login_or_signup_screen.dart';
+import '../views/auth/login_or_signup_screen.dart';
 import '../views/onboarding/onboarding_screen.dart';
 import 'app_routes.dart';
 
