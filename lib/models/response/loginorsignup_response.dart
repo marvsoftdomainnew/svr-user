@@ -1,18 +1,18 @@
-class LoginorsignupResponseModel {
+class LoginorsignupResponse {
   final bool status;
   final int statusCode;
   final String message;
   final LoginData? data;
 
-  LoginorsignupResponseModel({
+  LoginorsignupResponse({
     required this.status,
     required this.statusCode,
     required this.message,
     required this.data,
   });
 
-  factory LoginorsignupResponseModel.fromJson(Map<String, dynamic> json) {
-    return LoginorsignupResponseModel(
+  factory LoginorsignupResponse.fromJson(Map<String, dynamic> json) {
+    return LoginorsignupResponse(
       status: json['status'] == true,
       statusCode: int.tryParse(json['statusCode'].toString()) ?? 0,
       message: json['message']?.toString() ?? '',

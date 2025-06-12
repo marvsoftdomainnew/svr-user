@@ -1,7 +1,7 @@
-class LoginorsignupRequestModel {
+class LoginorsignupRequest {
   final String mobile;
 
-  LoginorsignupRequestModel({required this.mobile});
+  LoginorsignupRequest({required this.mobile});
 
   // Converts the model to a Map for the request body
   Map<String, dynamic> toJson() {

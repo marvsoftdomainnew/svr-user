@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:dio/dio.dart';
 import 'package:svr/services/sharedpreferences_service.dart';
-import '../models/response/loginorsignup_response_model.dart';
+import '../models/response/loginorsignup_response.dart';
 import '../repositories/login_or_signup_repository.dart';
 import '../services/network_exceptions.dart';
 import '../constants/app_keys.dart';
@@ -13,11 +13,11 @@ class LoginOrSignupViewModel extends ChangeNotifier {
 
   bool _isLoading = false;
   String _errorMessage = "";
-  LoginorsignupResponseModel? _response;
+  LoginorsignupResponse? _response;
 
   bool get isLoading => _isLoading;
   String get errorMessage => _errorMessage;
-  LoginorsignupResponseModel? get response => _response;
+  LoginorsignupResponse? get response => _response;
 
   LoginOrSignupViewModel() {
     _initializePreferencesService();

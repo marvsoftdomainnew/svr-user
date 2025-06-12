@@ -109,65 +109,67 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Stack(
-        children: [
-          PageView.builder(
-            controller: _pageController,
-            itemCount: _pages.length,
-            onPageChanged: (index) {
-              setState(() => _currentIndex = index);
-            },
-            itemBuilder: (_, index) => _buildPage(_pages[index]),
-          ),
-          Align(
-            alignment: Alignment.bottomCenter,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 20),
-              width: double.infinity,
-              color: AppColors.lightPrimary.withOpacity(0.6),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: List.generate(
-                      _pages.length,
-                          (index) => Container(
-                        margin: const EdgeInsets.symmetric(horizontal: 4),
-                        width: 10,
-                        height: 10,
-                        decoration: BoxDecoration(
-                          color: _currentIndex == index ? AppColors.darkprimary : AppColors.white,
-                          shape: BoxShape.circle,
+      body: SafeArea(
+        child: Stack(
+          children: [
+            PageView.builder(
+              controller: _pageController,
+              itemCount: _pages.length,
+              onPageChanged: (index) {
+                setState(() => _currentIndex = index);
+              },
+              itemBuilder: (_, index) => _buildPage(_pages[index]),
+            ),
+            Align(
+              alignment: Alignment.bottomCenter,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 20),
+                width: double.infinity,
+                color: AppColors.lightPrimary.withOpacity(0.6),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: List.generate(
+                        _pages.length,
+                            (index) => Container(
+                          margin: const EdgeInsets.symmetric(horizontal: 4),
+                          width: 10,
+                          height: 10,
+                          decoration: BoxDecoration(
+                            color: _currentIndex == index ? AppColors.darkprimary : AppColors.white,
+                            shape: BoxShape.circle,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 20),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      // Skip Button
-                      TextButton(
-                        onPressed: _skip,
-                        child: const Text("Skip", style: TextStyle(color: AppColors.darkprimary,
-                        fontSize: 20)),
-                      ),
-                      // Next Button or Get Started Button (based on page index)
-                      TextButton(
-                        onPressed: _nextPage,
-                        child: Text(
-                          _currentIndex == _pages.length - 1 ? "Get Started" : "Next",
-                          style: const TextStyle(color: AppColors.darkprimary,fontSize: 20),
+                    const SizedBox(height: 20),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        // Skip Button
+                        TextButton(
+                          onPressed: _skip,
+                          child: const Text("Skip", style: TextStyle(color: AppColors.darkprimary,
+                          fontSize: 20)),
                         ),
-                      ),
-                    ],
-                  ),
-                ],
+                        // Next Button or Get Started Button (based on page index)
+                        TextButton(
+                          onPressed: _nextPage,
+                          child: Text(
+                            _currentIndex == _pages.length - 1 ? "Get Started" : "Next",
+                            style: const TextStyle(color: AppColors.darkprimary,fontSize: 20),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
