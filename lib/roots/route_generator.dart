@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:svr/viewmodels/user_profile_controller.dart';
 import 'package:svr/views/profile/profile_screen.dart';
 import '../views/dashboard/dashboard_screen.dart';
 import '../views/auth/login_or_signup_screen.dart';
@@ -15,13 +17,20 @@ class RouteGenerator {
       case AppRoutes.onboarding:
         return _buildPageRoute(OnboardingScreen(), settings);
       case AppRoutes.profile:
-        return _buildPageRoute(ProfileScreen(), settings);
+        return _buildPageRoute(
+          ProfileScreen(),
+     
+          settings,
+        );
       default:
         return _buildPageRoute(LoginOrSignupScreen(), settings);
     }
   }
 
-  static PageRouteBuilder _buildPageRoute(Widget screen, RouteSettings settings) {
+  static PageRouteBuilder _buildPageRoute(
+    Widget screen,
+    RouteSettings settings,
+  ) {
     return PageRouteBuilder(
       settings: settings,
       pageBuilder: (context, animation, secondaryAnimation) => screen,
@@ -30,7 +39,10 @@ class RouteGenerator {
         const end = Offset.zero;
         const curve = Curves.ease;
 
-        final tween = Tween(begin: begin, end: end).chain(CurveTween(curve: curve));
+        final tween = Tween(
+          begin: begin,
+          end: end,
+        ).chain(CurveTween(curve: curve));
         return SlideTransition(position: animation.drive(tween), child: child);
       },
     );

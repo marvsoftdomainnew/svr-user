@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:svr/Constants/app_keys.dart';
+import 'package:svr/services/sharedpreferences_service.dart';
 import '../constants/api_constants.dart';
 
 class ApiService {
@@ -18,7 +19,7 @@ class ApiService {
     InterceptorsWrapper(
       onRequest: (options, handler) async {
         // Load token from SharedPreferences
-        final prefs = await SharedPreferences.getInstance();
+        final prefs = await SharedPreferencesService.getInstance();
         final token = prefs.getString(AppKeys.token);
 
         // Log Request
@@ -29,7 +30,7 @@ class ApiService {
         // Add Bearer token if available
         if (token != null && token.isNotEmpty) {
           options.headers['Authorization'] = 'Bearer $token';
-          print("🔐 Bearer Token attached");
+          print("🔐 Bearer Token attached   $token");
         }
 
         return handler.next(options);

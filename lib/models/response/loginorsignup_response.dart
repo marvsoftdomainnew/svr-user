@@ -19,6 +19,15 @@ class LoginorsignupResponse {
       data: json['data'] != null ? LoginData.fromJson(json['data']) : null,
     );
   }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'status': status,
+      'statusCode': statusCode,
+      'message': message,
+      'data': data?.toJson(),
+    };
+  }
 }
 
 class LoginData {
@@ -35,6 +44,13 @@ class LoginData {
       token: json['token']?.toString() ?? '',
       user: User.fromJson(json['user'] ?? {}),
     );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'token': token,
+      'user': user.toJson(),
+    };
   }
 }
 
@@ -93,5 +109,25 @@ class User {
       createdAt: json['created_at']?.toString(),
       updatedAt: json['updated_at']?.toString(),
     );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'name': name,
+      'email': email,
+      'mobile': mobile,
+      'city': city,
+      'buildingName': buildingName,
+      'landmark': landmark,
+      'pincode': pincode,
+      'address': address,
+      'image': image,
+      'email_verified_at': emailVerifiedAt,
+      'isProfileComplete': isProfileComplete,
+      'status': status,
+      'created_at': createdAt,
+      'updated_at': updatedAt,
+    };
   }
 }

@@ -3,8 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../../constants/app_colors.dart';
 import '../../../utils/helpers/orientation_lock.dart';
-import '../../../widgets/custom_button.dart';
-import '../../viewmodels/login_or_signup_viewmodel.dart';
+import '../../../viewmodels/login_or_signup_viewmodel.dart';
 import 'otp_verification.dart';
 import 'widgets/phone_input_section.dart';
 import 'widgets/phone_keypad.dart';
@@ -63,16 +62,13 @@ class _LoginOrSignupScreenState extends State<LoginOrSignupScreen> {
     });
   }
 
-  // Hit API and handle the response
   Future<void> _onVerify() async {
     final viewModel = Provider.of<LoginOrSignupViewModel>(context, listen: false);
 
     try {
-      // Call the login method
       await viewModel.login(_mobileController.text);
 
-      // Check for success response after login
-      if (viewModel.errorMessage == null || viewModel.errorMessage!.isEmpty) {
+      if (viewModel.errorMessage.isEmpty) {
         Navigator.push(
           context,
           MaterialPageRoute(
@@ -82,24 +78,23 @@ class _LoginOrSignupScreenState extends State<LoginOrSignupScreen> {
           ),
         );
       } else {
-        print("Error Message: ${viewModel.errorMessage}");
-        // Handle error message here
         _showErrorDialog(viewModel.errorMessage);
       }
     } catch (e) {
-      // Handle any unexpected error
       _showErrorDialog("Unexpected error: ${e.toString()}");
     }
   }
 
-  // Show error dialog if login fails
   void _showErrorDialog(String? errorMessage) {
     showDialog(
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
           title: const Text('Error'),
-          content: Text(errorMessage ?? "Something went wrong!",style: TextStyle(color: AppColors.black),),
+          content: Text(
+            errorMessage ?? "Something went wrong!",
+            style: const TextStyle(color: AppColors.black),
+          ),
           actions: <Widget>[
             TextButton(
               onPressed: () {
@@ -140,4 +135,3 @@ class _LoginOrSignupScreenState extends State<LoginOrSignupScreen> {
     );
   }
 }
-

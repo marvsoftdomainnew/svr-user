@@ -1,6 +1,10 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:provider/provider.dart';
+import 'package:svr/models/request/update_profile_request.dart';
+import 'package:svr/viewmodels/updateprofile_controller.dart';
 import 'package:svr/widgets/custom_button.dart';
 import '../../Constants/app_colors.dart';
 
@@ -13,19 +17,20 @@ class EditProfileScreen extends StatefulWidget {
 
 class _EditProfileScreenState extends State<EditProfileScreen> {
   final _formKey = GlobalKey<FormState>();
-  final TextEditingController _nameController = TextEditingController();
-  final TextEditingController _emailController = TextEditingController();
-  final TextEditingController _cityController = TextEditingController();
-  final TextEditingController _buildingNameController = TextEditingController();
-  final TextEditingController _landmarkController = TextEditingController();
-  final TextEditingController _pincodeController = TextEditingController();
-  final TextEditingController _addressController = TextEditingController();
+  final _nameController = TextEditingController();
+  final _emailController = TextEditingController();
+  final _cityController = TextEditingController();
+  final _buildingNameController = TextEditingController();
+  final _landmarkController = TextEditingController();
+  final _pincodeController = TextEditingController();
+  final _addressController = TextEditingController();
   XFile? _image;
 
-  // Function to pick an image
   Future<void> _pickImage() async {
     final ImagePicker picker = ImagePicker();
-    final XFile? pickedImage = await picker.pickImage(source: ImageSource.gallery);
+    final XFile? pickedImage = await picker.pickImage(
+      source: ImageSource.gallery,
+    );
     if (pickedImage != null) {
       setState(() {
         _image = pickedImage;
@@ -33,8 +38,58 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     }
   }
 
+  Future<void> _onSaveChanges() async {
+    if (_formKey.currentState?.validate() ?? false) {
+      final controller = Provider.of<UpdateProfileController>(
+        context,
+        listen: false,
+      );
+
+      final request = UpdateProfileRequest(
+        name: _nameController.text.trim(),
+        email: _emailController.text.trim(),
+        city: _cityController.text.trim(),
+        buildingName: _buildingNameController.text.trim(),
+        landmark: _landmarkController.text.trim(),
+        pincode: _pincodeController.text.trim(),
+        address: _addressController.text.trim(),
+        image: "", // base64 if needed later
+      );
+
+      final success = await controller.updateProfile(request);
+
+      if (success) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Profile updated successfully")),
+        );
+        Navigator.pop(context, true);
+      } else {
+        _showErrorDialog(controller.errorMessage ?? "Something went wrong");
+      }
+    }
+  }
+
+  void _showErrorDialog(String error) {
+    showDialog(
+      context: context,
+      builder:
+          (_) => AlertDialog(
+            title: const Text("Error"),
+            content: Text(error),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text("OK"),
+              ),
+            ],
+          ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final isLoading = context.watch<UpdateProfileController>().isLoading;
+
     return Scaffold(
       appBar: AppBar(
         backgroundColor: AppColors.white,
@@ -49,74 +104,135 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         ),
         elevation: 1,
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: SingleChildScrollView(
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Center(
-                  child: GestureDetector(
-                    onTap: _pickImage,
-                    child: CircleAvatar(
-                      radius: 60,
-                      backgroundColor: Colors.grey.shade200,
-                      backgroundImage: _image != null
-                          ? FileImage(File(_image!.path))
-                          : null,
-                      child: _image == null
-                          ? Icon(
-                        Icons.camera_alt,
-                        size: 40,
-                        color: Colors.grey.shade700,
-                      )
-                          : null,
+      body: Stack(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: SingleChildScrollView(
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  children: [
+                    Center(
+                      child: GestureDetector(
+                        onTap: _pickImage,
+                        child: CircleAvatar(
+                          radius: 60,
+                          backgroundColor: Colors.grey.shade200,
+                          backgroundImage:
+                              _image != null
+                                  ? FileImage(File(_image!.path))
+                                  : null,
+                          child:
+                              _image == null
+                                  ? Icon(
+                                    Icons.camera_alt,
+                                    size: 40,
+                                    color: Colors.grey.shade700,
+                                  )
+                                  : null,
+                        ),
+                      ),
                     ),
-
-                  ),
+                    const SizedBox(height: 20),
+                    _buildTextField(
+                      'Name',
+                      _nameController,
+                      TextInputType.name,
+                    ),
+                    const SizedBox(height: 15),
+                    _buildTextField(
+                      'Email',
+                      _emailController,
+                      TextInputType.emailAddress,
+                    ),
+                    const SizedBox(height: 15),
+                    _buildTextField(
+                      'City',
+                      _cityController,
+                      TextInputType.text,
+                    ),
+                    const SizedBox(height: 15),
+                    _buildTextField(
+                      'Building Name',
+                      _buildingNameController,
+                      TextInputType.text,
+                    ),
+                    const SizedBox(height: 15),
+                    _buildTextField(
+                      'Landmark',
+                      _landmarkController,
+                      TextInputType.text,
+                    ),
+                    const SizedBox(height: 15),
+                    _buildTextField(
+                      'Pincode',
+                      _pincodeController,
+                      TextInputType.number,
+                    ),
+                    const SizedBox(height: 15),
+                    _buildTextField(
+                      'Address',
+                      _addressController,
+                      TextInputType.text,
+                      maxLines: 3,
+                    ),
+                    const SizedBox(height: 30),
+                    CustomButton(
+                      text: "Save Changes",
+                      onPressed: _onSaveChanges,
+                    ),
+                    const SizedBox(height: 30),
+                  ],
                 ),
-                const SizedBox(height: 20),
-                _buildTextField('Name', _nameController, TextInputType.name),
-                const SizedBox(height: 15),
-                _buildTextField('Email', _emailController, TextInputType.emailAddress),
-                const SizedBox(height: 15),
-                _buildTextField('City', _cityController, TextInputType.text),
-                const SizedBox(height: 15),
-                _buildTextField('Building Name', _buildingNameController, TextInputType.text),
-                const SizedBox(height: 15),
-                _buildTextField('Landmark', _landmarkController, TextInputType.text),
-                const SizedBox(height: 15),
-                _buildTextField('Pincode', _pincodeController, TextInputType.number),
-                const SizedBox(height: 15),
-                _buildTextField('Address', _addressController, TextInputType.text, maxLines: 3),
-                const SizedBox(height: 30),
-                CustomButton(text: "Save Changes"),
-                const SizedBox(height: 30),
-              ],
+              ),
             ),
           ),
-        ),
+          if (isLoading) const Center(child: CircularProgressIndicator()),
+        ],
       ),
     );
   }
 
-  Widget _buildTextField(String label, TextEditingController controller, TextInputType inputType, {int maxLines = 1}) {
+  Widget _buildTextField(
+    String label,
+    TextEditingController controller,
+    TextInputType inputType, {
+    int maxLines = 1,
+  }) {
     return TextFormField(
       controller: controller,
       keyboardType: inputType,
       maxLines: maxLines,
+      inputFormatters:
+          label == "Pincode"
+              ? [
+                LengthLimitingTextInputFormatter(6),
+                FilteringTextInputFormatter.digitsOnly,
+              ]
+              : [],
       decoration: InputDecoration(
         labelText: label,
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10),
-          borderSide: BorderSide(color: AppColors.lightGrey),),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: const BorderSide(color: AppColors.lightGrey),
+        ),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 15,
+          vertical: 10,
+        ),
       ),
       validator: (value) {
         if (value == null || value.isEmpty) {
           return '$label cannot be empty';
         }
+
+        if (label == "Pincode") {
+          if (value.length != 6 || int.tryParse(value) == null) {
+            return 'Pincode must be 6 digits';
+          }
+        }
+
         return null;
       },
     );

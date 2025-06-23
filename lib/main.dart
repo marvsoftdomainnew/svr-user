@@ -6,18 +6,23 @@ import 'package:svr/services/sharedpreferences_service.dart';
 import 'package:svr/utils/thems/app_theme.dart';
 import 'package:svr/viewmodels/app_state_provider.dart';
 import 'package:svr/viewmodels/login_or_signup_viewmodel.dart';
+import 'package:svr/viewmodels/updateprofile_controller.dart';
+import 'package:svr/viewmodels/user_profile_controller.dart';
+import 'package:svr/views/profile/profile_screen.dart';
 import 'Constants/app_keys.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final prefsService = await SharedPreferencesService.getInstance();
 
-  final onboardingComplete = prefsService.getBool(AppKeys.onboardingComplete) ?? false;
+  final onboardingComplete =
+      prefsService.getBool(AppKeys.onboardingComplete) ?? false;
   final isLoggedIn = prefsService.getBool(AppKeys.isLoggedIn) ?? false;
 
-  final initialRoute = onboardingComplete
-      ? (isLoggedIn ? AppRoutes.dashboard : AppRoutes.login)
-      : AppRoutes.onboarding;
+  final initialRoute =
+      onboardingComplete
+          ? (isLoggedIn ? AppRoutes.dashboard : AppRoutes.login)
+          : AppRoutes.onboarding;
 
   final appStateProvider = await AppStateProvider.create();
 
@@ -26,12 +31,20 @@ Future<void> main() async {
       providers: [
         Provider<SharedPreferencesService>.value(value: prefsService),
         ChangeNotifierProvider<AppStateProvider>.value(value: appStateProvider),
-        ChangeNotifierProvider<LoginOrSignupViewModel>(create: (_) => LoginOrSignupViewModel()),
+        ChangeNotifierProvider<LoginOrSignupViewModel>(
+          create: (_) => LoginOrSignupViewModel(),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => ProfileProvider()..fetchProfile(),
+          child: const ProfileScreen(),
+        ),
+        ChangeNotifierProvider(create: (_) => UpdateProfileController()),
       ],
       child: MyApp(initialRoute: initialRoute),
     ),
   );
 }
+
 class MyApp extends StatelessWidget {
   final String initialRoute;
 
@@ -54,5 +67,3 @@ class MyApp extends StatelessWidget {
     );
   }
 }
-
-
