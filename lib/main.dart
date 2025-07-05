@@ -5,7 +5,10 @@ import 'package:svr/roots/route_generator.dart';
 import 'package:svr/services/sharedpreferences_service.dart';
 import 'package:svr/utils/thems/app_theme.dart';
 import 'package:svr/viewmodels/app_state_provider.dart';
+import 'package:svr/viewmodels/book_services_controller.dart';
 import 'package:svr/viewmodels/login_or_signup_viewmodel.dart';
+import 'package:svr/viewmodels/product_controller.dart';
+import 'package:svr/viewmodels/services_controller.dart';
 import 'package:svr/viewmodels/updateprofile_controller.dart';
 import 'package:svr/viewmodels/user_profile_controller.dart';
 import 'package:svr/views/profile/profile_screen.dart';
@@ -39,6 +42,9 @@ Future<void> main() async {
           child: const ProfileScreen(),
         ),
         ChangeNotifierProvider(create: (_) => UpdateProfileController()),
+        ChangeNotifierProvider(create: (_) => ProductProvider()),
+        ChangeNotifierProvider(create: (_) => ServicesProvider()),
+        ChangeNotifierProvider(create: (_) => ServicesBookingProvider()),
       ],
       child: MyApp(initialRoute: initialRoute),
     ),

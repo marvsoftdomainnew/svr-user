@@ -33,7 +33,7 @@ class ProfileProvider with ChangeNotifier {
         SnackbarUtil.showError('Error', _errorMessage);
       }
     } catch (e) {
-      _errorMessage = 'Something went wrong: $e';
+      _errorMessage = 'Something went wrong';
       SnackbarUtil.showError('Error', _errorMessage);
     }
 

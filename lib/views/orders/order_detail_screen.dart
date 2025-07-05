@@ -11,15 +11,11 @@ class OrderDetailScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: AppColors.white,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.black),
-          onPressed: () => Navigator.pop(context),
-        ),
+        backgroundColor: AppColors.primary,
         centerTitle: true,
         title: const Text(
           'Order Detail',
-          style: TextStyle(color: AppColors.black),
+          style: TextStyle(color: AppColors.white, fontWeight: FontWeight.bold),
         ),
         elevation: 1,
       ),
@@ -36,8 +32,8 @@ class OrderDetailScreen extends StatelessWidget {
                 width: 150,
                 height: 150,
                 fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) =>
-                    Container(
+                errorBuilder:
+                    (context, error, stackTrace) => Container(
                       width: 150,
                       height: 150,
                       color: Colors.grey[300],
@@ -50,10 +46,7 @@ class OrderDetailScreen extends StatelessWidget {
             // Display order name
             Text(
               order['name'],
-              style: const TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 18,
-              ),
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
             ),
             const SizedBox(height: 8),
 
@@ -64,23 +57,23 @@ class OrderDetailScreen extends StatelessWidget {
             const SizedBox(height: 8),
 
             // Display order status and date
-            Text("Status: ${order['status']}",
-                style: TextStyle(
-                  color: order['status'] == 'Delivered'
-                      ? Colors.green
-                      : Colors.orange,
-                  fontWeight: FontWeight.bold,
-                )),
+            Text(
+              "Status: ${order['status']}",
+              style: TextStyle(
+                color:
+                    order['status'] == 'Delivered'
+                        ? Colors.green
+                        : Colors.orange,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
             Text("Order Date: ${order['date']}"),
             const SizedBox(height: 20),
 
             // Tracking info section
             const Text(
               "Tracking Information:",
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 16,
-              ),
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
             ),
             const SizedBox(height: 8),
 
@@ -88,8 +81,16 @@ class OrderDetailScreen extends StatelessWidget {
             Column(
               children: [
                 _buildTrackingStep("Order Placed", "2025-05-01", Colors.blue),
-                _buildTrackingStep("Order Shipped", "2025-05-02", Colors.orange),
-                _buildTrackingStep("Order Delivered", "2025-05-03", Colors.green),
+                _buildTrackingStep(
+                  "Order Shipped",
+                  "2025-05-02",
+                  Colors.orange,
+                ),
+                _buildTrackingStep(
+                  "Order Delivered",
+                  "2025-05-03",
+                  Colors.green,
+                ),
               ],
             ),
           ],

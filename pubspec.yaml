@@ -39,6 +39,7 @@ dependencies:
   shared_preferences: ^2.2.3
   image_picker: ^1.1.2
   fluttertoast:
+  carousel_slider:
 dev_dependencies:
   flutter_test:
     sdk: flutter
