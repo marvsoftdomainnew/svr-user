@@ -16,9 +16,10 @@ class ProductResponse {
       status: json['status'] ?? false,
       statusCode: json['statusCode'] ?? 0,
       message: json['message'] ?? '',
-      data: (json['data'] as List<dynamic>)
-          .map((e) => Product.fromJson(e))
-          .toList(),
+      data:
+          (json['data'] as List<dynamic>)
+              .map((e) => Product.fromJson(e))
+              .toList(),
     );
   }
 }
@@ -44,7 +45,7 @@ class Product {
     return Product(
       id: json['id'] ?? '',
       name: json['name'] ?? '',
-      salePrice: json['salePrice'] ?? '',
+      salePrice: json['salePrice'].toString(),
       discount: json['discount'] ?? '',
       description: json['description'] ?? '',
       productImage: List<String>.from(json['product_image'] ?? []),

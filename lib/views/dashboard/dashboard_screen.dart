@@ -19,11 +19,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
   int _selectedIndex = 0;
 
   final List<Widget> _pages = const [
-    HomeScreen(), // Index 0
-    TransationScreen(), // Index 1
-    CartScreen(), // Index 2
-    OrderScreen(), // Index 3
-    ServiceScreen(), // Index 4 ✅ TOTAL = 5 pages
+    HomeScreen(),
+    ServiceScreen(),
+    CartScreen(),
+    OrderScreen(),
+    TransationScreen(),
   ];
 
   void _onItemTapped(int index) {
@@ -72,9 +72,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 label: 'Home',
               ),
               BottomNavigationBarItem(
-                icon: Icon(Icons.attach_money_outlined),
-                activeIcon: Icon(Icons.attach_money),
-                label: 'Transaction',
+                icon: Icon(Icons.miscellaneous_services_outlined),
+                activeIcon: Icon(Icons.miscellaneous_services),
+                label: 'Service',
               ),
               BottomNavigationBarItem(
                 icon: Icon(Icons.card_travel_outlined),
@@ -87,9 +87,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 label: 'Order',
               ),
               BottomNavigationBarItem(
-                icon: Icon(Icons.miscellaneous_services_outlined),
-                activeIcon: Icon(Icons.miscellaneous_services),
-                label: 'Service',
+                icon: Icon(Icons.attach_money_outlined),
+                activeIcon: Icon(Icons.attach_money),
+                label: 'Transaction',
               ),
             ],
           ),

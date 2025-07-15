@@ -3,8 +3,9 @@ import 'package:provider/provider.dart';
 import 'package:svr/Constants/app_colors.dart';
 import 'package:svr/models/response/product_response.dart';
 import 'package:svr/roots/app_routes.dart';
+import 'package:svr/viewmodels/add_to_cart_provider.dart';
+import 'package:svr/viewmodels/cart_item_list.dart';
 import 'package:svr/viewmodels/product_controller.dart';
-import 'package:svr/views/dashboard/cart_screen.dart';
 import 'package:svr/views/dashboard/product_details_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -18,8 +19,18 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
+
+ Future.microtask(() {
+    try {
+      Provider.of<ProductProvider>(context, listen: false).fetchProducts();
+    } catch (e) {
+      debugPrint("InitState fetch failed: $e");
+    }
+  });
+
     // Call API on widget load
-    Provider.of<ProductProvider>(context, listen: false).fetchProducts();
+    // Provider.of<ProductProvider>(context, listen: false).fetchProducts();
+    // Provider.of<CartItemController>(context, listen: false).fetchCartItems();
   }
 
   @override
@@ -30,46 +41,87 @@ class _HomeScreenState extends State<HomeScreen> {
         backgroundColor: AppColors.primary,
         automaticallyImplyLeading: false,
         elevation: 0,
-        title: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            const Text(
-              "SVR",
-              style: TextStyle(
-                fontSize: 26,
-                fontWeight: FontWeight.w700,
-                color: AppColors.white,
-                letterSpacing: 0.5,
-              ),
-            ),
-            InkWell(
-              onTap: () => Navigator.pushNamed(context, AppRoutes.profile),
-              borderRadius: BorderRadius.circular(100),
-              child: CircleAvatar(
-                radius: 22,
-                backgroundColor: AppColors.lighterPrimary,
-                child: const Icon(Icons.person, color: Colors.black),
-              ),
-            ),
-          ],
+        title: const Text(
+          "SVR",
+          style: TextStyle(
+            fontSize: 26,
+            fontWeight: FontWeight.w700,
+            color: AppColors.white,
+            letterSpacing: 0.5,
+          ),
         ),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 12.0),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                OutlinedButton.icon(
+                  onPressed: () {
+                    Navigator.pushNamed(context, AppRoutes.bookService);
+                  },
+                  icon: const Icon(Icons.design_services, color: Colors.white),
+                  label: const Text(
+                    "Book Services",
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: Colors.white,
+                    side: const BorderSide(color: Colors.white),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(30),
+                    ),
+                    textStyle: const TextStyle(fontSize: 14),
+                  ),
+                ),
+                const SizedBox(
+                  width: 10,
+                ), // You could also use Spacer/Flexible/Expanded here if needed
+                InkWell(
+                  onTap: () => Navigator.pushNamed(context, AppRoutes.profile),
+                  borderRadius: BorderRadius.circular(100),
+                  child: const CircleAvatar(
+                    radius: 20,
+                    backgroundColor: AppColors.lighterPrimary,
+                    child: Icon(Icons.person, color: Colors.black),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
 
       body: SafeArea(
         child: Consumer<ProductProvider>(
-          builder: (context, provider, _) {
-            if (provider.isLoading) {
-              return const Center(child: CircularProgressIndicator());
-            } else if (provider.errorMessage.isNotEmpty) {
-              return Center(child: Text(provider.errorMessage));
-            }
+    builder: (context, provider, _) {
+      if (provider.isLoading) {
+        return const Center(child: CircularProgressIndicator());
+      } else if (provider.errorMessage.isNotEmpty) {
+        return Center(
+          child: Text(
+            provider.errorMessage,
+            style: const TextStyle(color: Colors.red),
+          ),
+        );
+      } else if (provider.productList.isEmpty) {
+        return const Center(
+          child: Text('No products available.'),
+        );
+      }
 
             return SingleChildScrollView(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   bannerHeader(),
-
                   const Padding(
                     padding: EdgeInsets.all(16.0),
                     child: Text(
@@ -90,7 +142,6 @@ class _HomeScreenState extends State<HomeScreen> {
                               productItem(provider.productList[index]),
                     ),
                   ),
-
                   const Padding(
                     padding: EdgeInsets.all(16.0),
                     child: Text(
@@ -161,12 +212,16 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget productItem(Product product) {
+    final cartProvider = Provider.of<CartItemController>(context);
+    final isInCart = cartProvider.cartItems.any(
+      (item) => item.productId == product.id,
+    );
+
     return Container(
       width: 180,
       margin: const EdgeInsets.only(left: 16),
       child: InkWell(
         onTap: () {
-          // ✅ Navigate to Product Detail Screen or show a dialog/snackbar
           Navigator.push(
             context,
             MaterialPageRoute(
@@ -236,23 +291,68 @@ class _HomeScreenState extends State<HomeScreen> {
                   ],
                 ),
                 const Spacer(),
+
+                // ✅ Add / Added Button
                 SizedBox(
                   width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (_) => CartScreen()),
-                      );
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                    ),
-                    child: const Text(
-                      'Add to Cart',
-                      style: TextStyle(color: AppColors.white),
-                    ),
-                  ),
+                  child:
+                      isInCart
+                          ? OutlinedButton.icon(
+                            onPressed: () {
+                              Navigator.pushNamed(
+                                context,
+                                AppRoutes.cartscreen,
+                                arguments: {'fromAddedButton': true},
+                              );
+                            },
+                            icon: const Icon(
+                              Icons.check_circle,
+                              color: Colors.green,
+                            ),
+                            label: const Text(
+                              'Added',
+                              style: TextStyle(color: Colors.green),
+                            ),
+                            style: OutlinedButton.styleFrom(
+                              side: const BorderSide(color: Colors.green),
+                            ),
+                          )
+                          : ElevatedButton(
+                            onPressed: () async {
+                              final addToCartController =
+                                  Provider.of<AddToCartController>(
+                                    context,
+                                    listen: false,
+                                  );
+
+                              final success = await addToCartController
+                                  .addToCart(product.id.toString());
+
+                              if (success) {
+                                // Refresh cart
+                                await cartProvider.fetchCartItems();
+
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(addToCartController.message),
+                                  ),
+                                );
+                              } else {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(addToCartController.message),
+                                  ),
+                                );
+                              }
+                            },
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.primary,
+                            ),
+                            child: const Text(
+                              'Add to Cart',
+                              style: TextStyle(color: AppColors.white),
+                            ),
+                          ),
                 ),
               ],
             ),

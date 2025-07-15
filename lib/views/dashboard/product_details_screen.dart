@@ -1,7 +1,9 @@
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:svr/Constants/app_colors.dart';
 import 'package:svr/models/response/product_response.dart';
+import 'package:svr/viewmodels/add_to_cart_provider.dart';
 
 class ProductDetailScreen extends StatefulWidget {
   final Product product;
@@ -22,13 +24,20 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final product = widget.product;
-    final images = product.productImage.isNotEmpty ? product.productImage : defaultImages;
+    final images =
+        product.productImage.isNotEmpty ? product.productImage : defaultImages;
 
     return Scaffold(
       backgroundColor: Colors.grey.shade100,
       appBar: AppBar(
         backgroundColor: AppColors.primary,
-        title: Text(product.name, style: const TextStyle(color: AppColors.white, fontWeight: FontWeight.bold)),
+        title: Text(
+          product.name,
+          style: const TextStyle(
+            color: AppColors.white,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
         iconTheme: const IconThemeData(color: AppColors.white),
         elevation: 0.5,
         centerTitle: true,
@@ -71,27 +80,31 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                       bottom: 10,
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
-                        children: images.asMap().entries.map((entry) {
-                          return Container(
-                            width: 8.0,
-                            height: 8.0,
-                            margin: const EdgeInsets.symmetric(horizontal: 4.0),
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: _current == entry.key
-                                  ? Colors.white
-                                  : Colors.white.withOpacity(0.5),
-                            ),
-                          );
-                        }).toList(),
+                        children:
+                            images.asMap().entries.map((entry) {
+                              return Container(
+                                width: 8.0,
+                                height: 8.0,
+                                margin: const EdgeInsets.symmetric(
+                                  horizontal: 4.0,
+                                ),
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color:
+                                      _current == entry.key
+                                          ? Colors.white
+                                          : Colors.white.withOpacity(0.5),
+                                ),
+                              );
+                            }).toList(),
                       ),
                     ),
                   ],
                 ),
               ),
-        
+
               const SizedBox(height: 20),
-        
+
               // ✅ Product Info
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -107,7 +120,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                       ),
                     ),
                     const SizedBox(height: 8),
-        
+
                     // ✅ Price & Discount
                     Row(
                       children: [
@@ -120,9 +133,13 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                           ),
                         ),
                         const SizedBox(width: 12),
-                        if (product.discount != "0" && product.discount != "0.00")
+                        if (product.discount != "0" &&
+                            product.discount != "0.00")
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 6,
+                            ),
                             decoration: BoxDecoration(
                               color: Colors.red.shade100,
                               borderRadius: BorderRadius.circular(12),
@@ -137,20 +154,27 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                           ),
                       ],
                     ),
-        
+
                     const SizedBox(height: 20),
-        
+
                     // ✅ Description
                     const Text(
                       'Product Description',
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                     const SizedBox(height: 8),
                     Text(
                       product.description,
-                      style: const TextStyle(fontSize: 14, color: Colors.black87, height: 1.4),
+                      style: const TextStyle(
+                        fontSize: 14,
+                        color: Colors.black87,
+                        height: 1.4,
+                      ),
                     ),
-        
+
                     const SizedBox(height: 40),
                   ],
                 ),
@@ -159,36 +183,53 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
           ),
         ),
       ),
-
-      // ✅ Add to Cart Button (Sticky)
-      bottomNavigationBar: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black12,
-              blurRadius: 6,
-              offset: const Offset(0, -2),
-            )
-          ],
-        ),
-        child: ElevatedButton.icon(
-          onPressed: () {
-            // TODO: Add to cart logic
-          },
-          icon: const Icon(Icons.shopping_cart, color: Colors.white),
-          label: const Text(
-            "Add to Cart",
-            style: TextStyle(color: Colors.white, fontSize: 16),
+      bottomNavigationBar: SafeArea(
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black12,
+                blurRadius: 6,
+                offset: const Offset(0, -2),
+              ),
+            ],
           ),
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.primary,
-            padding: const EdgeInsets.symmetric(vertical: 16),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+          child: ElevatedButton.icon(
+            onPressed: () async {
+              final addToCartController = Provider.of<AddToCartController>(
+                context,
+                listen: false,
+              );
+
+              final success = await addToCartController.addToCart(
+                product.id.toString(),
+              );
+
+              if (success) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text(addToCartController.message)),
+                );
+              } else {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text(addToCartController.message)),
+                );
+              }
+            },
+            icon: const Icon(Icons.shopping_cart, color: Colors.white),
+            label: const Text(
+              "Add to Cart",
+              style: TextStyle(color: Colors.white, fontSize: 16),
             ),
-            elevation: 1,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.primary,
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+              elevation: 1,
+            ),
           ),
         ),
       ),

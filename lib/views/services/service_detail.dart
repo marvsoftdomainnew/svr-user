@@ -40,141 +40,145 @@ class _ServiceDetailState extends State<ServiceDetail> {
         centerTitle: true,
         elevation: 0,
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Image placeholder
-            // Container(
-            //   height: 180,
-            //   decoration: BoxDecoration(
-            //     borderRadius: BorderRadius.circular(12),
-            //     color: Colors.grey.shade200,
-            //     image: widget.service.imageUrl != null && widget.service.imageUrl!.isNotEmpty
-            //         ? DecorationImage(
-            //             image: NetworkImage(widget.service.imageUrl!),
-            //             fit: BoxFit.cover,
-            //           )
-            //         : const DecorationImage(
-            //             image: AssetImage("assets/images/placeholder_service.png"),
-            //             fit: BoxFit.cover,
-            //           ),
-            //   ),
-            // ),
-            const SizedBox(height: 16),
-
-            // Service info
-            Text(
-              widget.service.name,
-              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              widget.service.description ?? "No description provided.",
-              style: TextStyle(color: Colors.grey[700], fontSize: 14),
-            ),
-            const SizedBox(height: 12),
-            Text(
-              "Price: ₹${widget.service.rate.replaceAll(RegExp(r'[^\d.]'), '')}",
-              style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w600,
-                color: Colors.green,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Image placeholder
+              // Container(
+              //   height: 180,
+              //   decoration: BoxDecoration(
+              //     borderRadius: BorderRadius.circular(12),
+              //     color: Colors.grey.shade200,
+              //     image: widget.service.imageUrl != null && widget.service.imageUrl!.isNotEmpty
+              //         ? DecorationImage(
+              //             image: NetworkImage(widget.service.imageUrl!),
+              //             fit: BoxFit.cover,
+              //           )
+              //         : const DecorationImage(
+              //             image: AssetImage("assets/images/placeholder_service.png"),
+              //             fit: BoxFit.cover,
+              //           ),
+              //   ),
+              // ),
+              const SizedBox(height: 16),
+        
+              // Service info
+              Text(
+                widget.service.name,
+                style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
               ),
-            ),
-            const SizedBox(height: 24),
-
-            // Comment Section
-            const Text(
-              "Add Comment (optional)",
-              style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
-            ),
-            const SizedBox(height: 8),
-            TextField(
-              controller: _commentController,
-              maxLines: 4,
-              maxLength: 600, // Approx. 100 words
-              decoration: InputDecoration(
-                hintText: 'Write your comment here...',
-                fillColor: Colors.white,
-                filled: true,
-                contentPadding: const EdgeInsets.all(16),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: Colors.grey.shade300),
+              const SizedBox(height: 8),
+              Text(
+                widget.service.description ?? "No description provided.",
+                style: TextStyle(color: Colors.grey[700], fontSize: 14),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                "Price: ₹${widget.service.rate.replaceAll(RegExp(r'[^\d.]'), '')}",
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.green,
                 ),
               ),
-              onChanged: (text) {
-                final words = _wordCount(text);
-                setState(() => _currentWordCount = words);
-                if (words > _maxWords) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text("Maximum 100 words allowed."),
-                      backgroundColor: Colors.red,
-                    ),
-                  );
-                }
-              },
-            ),
-            const SizedBox(height: 80),
-          ],
+              const SizedBox(height: 24),
+        
+              // Comment Section
+              const Text(
+                "Add Comment (optional)",
+                style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: _commentController,
+                maxLines: 4,
+                maxLength: 600, // Approx. 100 words
+                decoration: InputDecoration(
+                  hintText: 'Write your comment here...',
+                  fillColor: Colors.white,
+                  filled: true,
+                  contentPadding: const EdgeInsets.all(16),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide(color: Colors.grey.shade300),
+                  ),
+                ),
+                onChanged: (text) {
+                  final words = _wordCount(text);
+                  setState(() => _currentWordCount = words);
+                  if (words > _maxWords) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text("Maximum 100 words allowed."),
+                        backgroundColor: Colors.red,
+                      ),
+                    );
+                  }
+                },
+              ),
+              const SizedBox(height: 80),
+            ],
+          ),
         ),
       ),
 
       // Sticky Bottom Button
-      bottomSheet: Container(
-        padding: const EdgeInsets.all(16),
-        color: Colors.white,
-        child: CustomButton(
-          text: "Book Service",
-
-          onPressed: () async {
-            final comment = _commentController.text.trim();
-
-            final bookingProvider = Provider.of<ServicesBookingProvider>(
-              context,
-              listen: false,
-            );
-
-            showDialog(
-              context: context,
-              barrierDismissible: false,
-              builder: (_) => const Center(child: CircularProgressIndicator()),
-            );
-
-            await bookingProvider.bookService(
-              serviceId: widget.service.id,
-              description: comment,
-            );
-
-            Navigator.pop(context); // Close loading dialog
-
-            if (bookingProvider.errorMessage.isNotEmpty) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(bookingProvider.errorMessage),
-                  backgroundColor: Colors.red,
-                ),
+      bottomNavigationBar: SafeArea(
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          color: Colors.white,
+          child: CustomButton(
+            text: "Book Service",
+        
+            onPressed: () async {
+              final comment = _commentController.text.trim();
+        
+              final bookingProvider = Provider.of<ServicesBookingProvider>(
+                context,
+                listen: false,
               );
-            } else {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(
-                    bookingProvider.bookingResponse?.message ??
-                        'Service booked!',
+        
+              showDialog(
+                context: context,
+                barrierDismissible: false,
+                builder: (_) => const Center(child: CircularProgressIndicator()),
+              );
+        
+              await bookingProvider.bookService(
+                serviceId: widget.service.id,
+                description: comment,
+              );
+        
+              Navigator.pop(context); // Close loading dialog
+        
+              if (bookingProvider.errorMessage.isNotEmpty) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(bookingProvider.errorMessage),
+                    backgroundColor: Colors.red,
                   ),
-                  backgroundColor: Colors.green,
-                ),
-              );
-
-              Navigator.pop(context);
-            }
-          },
-          borderRadius: 12,
-          height: 50,
-          width: double.infinity,
+                );
+              } else {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      bookingProvider.bookingResponse?.message ??
+                          'Service booked!',
+                    ),
+                    backgroundColor: Colors.green,
+                  ),
+                );
+        
+                Navigator.pop(context);
+              }
+            },
+            borderRadius: 12,
+            height: 50,
+            width: double.infinity,
+          ),
         ),
       ),
     );

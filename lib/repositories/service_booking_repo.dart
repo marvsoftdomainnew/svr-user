@@ -3,7 +3,7 @@ import 'package:svr/models/request/services_booking_request.dart';
 import 'package:svr/models/response/services_booking_response.dart';
 import 'package:svr/services/api_service.dart';
 
-class ServicesBookingRepo {
+class ServiceBookingRepo {
   final _dio = ApiService.dio;
 
   Future<BookServiceResponse> bookservice({

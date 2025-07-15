@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:svr/Constants/app_colors.dart';
-import 'package:svr/models/response/services_response.dart';
 import 'package:svr/viewmodels/services_controller.dart';
 import 'package:svr/views/services/service_detail.dart';
 

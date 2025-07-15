@@ -4,11 +4,17 @@ import 'package:svr/roots/app_routes.dart';
 import 'package:svr/roots/route_generator.dart';
 import 'package:svr/services/sharedpreferences_service.dart';
 import 'package:svr/utils/thems/app_theme.dart';
+import 'package:svr/viewmodels/add_to_cart_provider.dart';
 import 'package:svr/viewmodels/app_state_provider.dart';
 import 'package:svr/viewmodels/book_services_controller.dart';
+import 'package:svr/viewmodels/cart_item_list.dart';
 import 'package:svr/viewmodels/login_or_signup_viewmodel.dart';
+import 'package:svr/viewmodels/order_list_provider.dart';
+import 'package:svr/viewmodels/place_order_controller.dart';
 import 'package:svr/viewmodels/product_controller.dart';
+import 'package:svr/viewmodels/remove_cart_item_provider.dart';
 import 'package:svr/viewmodels/services_controller.dart';
+import 'package:svr/viewmodels/update_quantity_controller.dart';
 import 'package:svr/viewmodels/updateprofile_controller.dart';
 import 'package:svr/viewmodels/user_profile_controller.dart';
 import 'package:svr/views/profile/profile_screen.dart';
@@ -45,6 +51,12 @@ Future<void> main() async {
         ChangeNotifierProvider(create: (_) => ProductProvider()),
         ChangeNotifierProvider(create: (_) => ServicesProvider()),
         ChangeNotifierProvider(create: (_) => ServicesBookingProvider()),
+        ChangeNotifierProvider(create: (_) => AddToCartController()),
+        ChangeNotifierProvider(create: (_) => CartItemController()),
+        ChangeNotifierProvider(create: (_) => OrderListProvider()),
+        ChangeNotifierProvider(create: (_) => RemoveCartItemController()),
+        ChangeNotifierProvider(create: (_) => UpdateCartQuantityController()),
+        ChangeNotifierProvider(create: (_) => OrderPlaceController()),
       ],
       child: MyApp(initialRoute: initialRoute),
     ),

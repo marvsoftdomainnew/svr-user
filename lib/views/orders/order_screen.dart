@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:svr/Constants/app_colors.dart';
+import 'package:svr/viewmodels/order_list_provider.dart';
 import 'package:svr/views/orders/order_detail_screen.dart';
 
 class OrderScreen extends StatefulWidget {
@@ -10,32 +12,16 @@ class OrderScreen extends StatefulWidget {
 }
 
 class _OrderScreenState extends State<OrderScreen> {
-  // Dummy list of orders
-  final List<Map<String, dynamic>> orders = [
-    {
-      'image':
-          'https://4.imimg.com/data4/LW/FC/MY-1486329/mp-mini-deluxe-water-purifier-500x500.jpg',
-      'name': 'AquaSure RO+UV Water Purifier',
-      'orderId': '#ORD123456',
-      'quantity': 1,
-      'price': 7999,
-      'status': 'Delivered',
-      'date': '2025-05-01',
-    },
-    {
-      'image':
-          'https://tiimg.tistatic.com/fp/2/005/598/small-size-ro-cabinate-882.jpg',
-      'name': 'Kent Grand Plus RO Purifier',
-      'orderId': '#ORD123457',
-      'quantity': 1,
-      'price': 10500,
-      'status': 'Shipped',
-      'date': '2025-05-04',
-    },
-  ];
+  @override
+  void initState() {
+    super.initState();
+    Provider.of<OrderListProvider>(context, listen: false).fetchOrders();
+  }
 
   @override
   Widget build(BuildContext context) {
+    final orderProvider = Provider.of<OrderListProvider>(context);
+
     return Scaffold(
       appBar: AppBar(
         title: const Text(
@@ -48,13 +34,26 @@ class _OrderScreenState extends State<OrderScreen> {
       ),
       body: SafeArea(
         child:
-            orders.isEmpty
-                ? const Center(child: Text('No orders yet'))
+            orderProvider.isLoading
+                ? const Center(child: CircularProgressIndicator())
+                : orderProvider.orders.isEmpty
+                ? Center(
+                  child: Text(
+                    orderProvider.message.isNotEmpty
+                        ? orderProvider.message
+                        : 'No orders found',
+                  ),
+                )
                 : ListView.builder(
                   padding: const EdgeInsets.all(12),
-                  itemCount: orders.length,
+                  itemCount: orderProvider.orders.length,
                   itemBuilder: (context, index) {
-                    final order = orders[index];
+                    final order = orderProvider.orders[index];
+                    final item =
+                        order.orderItems.isNotEmpty
+                            ? order.orderItems.first
+                            : null;
+
                     return GestureDetector(
                       onTap: () {
                         Navigator.push(
@@ -78,7 +77,7 @@ class _OrderScreenState extends State<OrderScreen> {
                             ClipRRect(
                               borderRadius: BorderRadius.circular(8),
                               child: Image.network(
-                                order['image'],
+                                'https://www.irawaters.net/assets/images/products/parashu-ultra-secure.jpg',
                                 width: 80,
                                 height: 80,
                                 fit: BoxFit.cover,
@@ -97,45 +96,23 @@ class _OrderScreenState extends State<OrderScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    order['name'],
+                                    'Order No: ${order.orderNo}',
                                     style: const TextStyle(
                                       fontWeight: FontWeight.bold,
                                       fontSize: 16,
                                     ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
                                   ),
+                                  const SizedBox(height: 4),
+                                  Text("Amount: ₹${order.amount}"),
+                                  Text("Pay Mode: ${order.payMode}"),
+                                  Text("Status: ${order.status}"),
                                   const SizedBox(height: 4),
                                   Text(
-                                    order['orderId'],
+                                    order.createdAt.split("T").first,
                                     style: const TextStyle(
-                                      color: Colors.grey,
                                       fontSize: 12,
+                                      color: Colors.grey,
                                     ),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text("Quantity: ${order['quantity']}"),
-                                  Text("Price: ₹${order['price']}"),
-                                  const SizedBox(height: 4),
-                                  Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Text(
-                                        "Status: ${order['status']}",
-                                        style: TextStyle(
-                                          color:
-                                              order['status'] == 'Delivered'
-                                                  ? Colors.green
-                                                  : Colors.orange,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
-                                      Text(
-                                        order['date'],
-                                        style: const TextStyle(fontSize: 12),
-                                      ),
-                                    ],
                                   ),
                                 ],
                               ),

@@ -1,4 +1,3 @@
-import 'package:dio/dio.dart';
 import 'package:svr/Constants/api_constants.dart';
 import 'package:svr/models/response/product_response.dart';
 import 'package:svr/services/api_service.dart';

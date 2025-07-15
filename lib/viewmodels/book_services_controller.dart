@@ -42,13 +42,12 @@
 // }
 
 import 'package:flutter/material.dart';
-import 'package:svr/Constants/api_constants.dart';
 import 'package:svr/models/request/services_booking_request.dart';
 import 'package:svr/models/response/services_booking_response.dart';
-import 'package:svr/repositories/services_booking_repo.dart';
+import 'package:svr/repositories/service_booking_repo.dart';
 
 class ServicesBookingProvider with ChangeNotifier {
-  final ServicesBookingRepo _repo = ServicesBookingRepo();
+  final ServiceBookingRepo _repo = ServiceBookingRepo();
 
   bool isLoading = false;
   String errorMessage = '';

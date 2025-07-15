@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:svr/viewmodels/user_profile_controller.dart';
+import 'package:svr/views/dashboard/cart_screen.dart';
 import 'package:svr/views/profile/profile_screen.dart';
+import 'package:svr/views/services/service_screen.dart';
 import '../views/dashboard/dashboard_screen.dart';
 import '../views/auth/login_or_signup_screen.dart';
 import '../views/onboarding/onboarding_screen.dart';
@@ -17,9 +19,13 @@ class RouteGenerator {
       case AppRoutes.onboarding:
         return _buildPageRoute(OnboardingScreen(), settings);
       case AppRoutes.profile:
+        return _buildPageRoute(ProfileScreen(), settings);
+      case AppRoutes.bookService:
+        return _buildPageRoute(ServiceScreen(), settings);
+      case AppRoutes.cartscreen:
+        final args = settings.arguments as Map<String, dynamic>?;
         return _buildPageRoute(
-          ProfileScreen(),
-     
+          CartScreen(fromAddedButton: args?['fromAddedButton'] ?? false),
           settings,
         );
       default:
