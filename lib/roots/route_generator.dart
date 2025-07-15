@@ -21,7 +21,11 @@ class RouteGenerator {
       case AppRoutes.profile:
         return _buildPageRoute(ProfileScreen(), settings);
       case AppRoutes.bookService:
-        return _buildPageRoute(ServiceScreen(), settings);
+        final args = settings.arguments as Map<String, dynamic>?;
+        return _buildPageRoute(
+          ServiceScreen(fromAddedButton: args?['fromAddedButton'] ?? false),
+          settings,
+        );
       case AppRoutes.cartscreen:
         final args = settings.arguments as Map<String, dynamic>?;
         return _buildPageRoute(

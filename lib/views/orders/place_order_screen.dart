@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:svr/Constants/app_colors.dart';
 import 'package:svr/models/response/cart_item_list_response.dart';
+import 'package:svr/roots/app_routes.dart';
 import 'package:svr/viewmodels/place_order_controller.dart';
-import 'package:svr/viewmodels/cart_item_list.dart';
+import 'package:svr/viewmodels/cart_item_list_controller.dart';
 import 'package:svr/viewmodels/product_controller.dart';
-import 'package:svr/views/dashboard/dashboard_screen.dart';
 import 'package:svr/views/dashboard/home_screen.dart';
 
 class BillingScreen extends StatefulWidget {
@@ -59,13 +59,10 @@ class _BillingScreenState extends State<BillingScreen> {
     ).showSnackBar(SnackBar(content: Text(controller.responseMessage)));
 
     if (success) {
-      // ✅ Refresh Cart after order
       await productController.fetchProducts();
-
-      // ✅ Navigate to Dashboard
-      Navigator.pushAndRemoveUntil(
+      Navigator.pushNamedAndRemoveUntil(
         context,
-        MaterialPageRoute(builder: (_) => const HomeScreen()),
+        AppRoutes.dashboard,
         (route) => false,
       );
     }

@@ -5,5 +5,6 @@ class AppRoutes {
   static const String profile = '/profile';
   static const String bookService = '/bookservice';
   static const String cartscreen = '/cartscreen';
+  static const String Orderscreen = '/orderscreen';
   // static const String otpVerification = '/otpverification';
 }

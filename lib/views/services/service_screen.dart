@@ -5,7 +5,9 @@ import 'package:svr/viewmodels/services_controller.dart';
 import 'package:svr/views/services/service_detail.dart';
 
 class ServiceScreen extends StatefulWidget {
-  const ServiceScreen({super.key});
+ final bool fromAddedButton;
+
+  const ServiceScreen({super.key, this.fromAddedButton = false});
 
   @override
   State<ServiceScreen> createState() => _ServiceScreenState();
@@ -28,7 +30,7 @@ class _ServiceScreenState extends State<ServiceScreen> {
         ),
         backgroundColor: AppColors.primary,
         elevation: 0.5,
-        automaticallyImplyLeading: false,
+        automaticallyImplyLeading: widget.fromAddedButton,
       ),
       body: SafeArea(
         child: Consumer<ServicesProvider>(

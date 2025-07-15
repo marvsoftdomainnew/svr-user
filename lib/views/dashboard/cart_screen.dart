@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:svr/Constants/app_colors.dart';
-import 'package:svr/viewmodels/cart_item_list.dart';
+import 'package:svr/viewmodels/cart_item_list_controller.dart';
 import 'package:svr/viewmodels/remove_cart_item_provider.dart';
 import 'package:svr/viewmodels/update_quantity_controller.dart';
 import 'package:svr/views/orders/place_order_screen.dart';

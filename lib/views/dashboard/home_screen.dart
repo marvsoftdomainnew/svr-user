@@ -4,7 +4,7 @@ import 'package:svr/Constants/app_colors.dart';
 import 'package:svr/models/response/product_response.dart';
 import 'package:svr/roots/app_routes.dart';
 import 'package:svr/viewmodels/add_to_cart_provider.dart';
-import 'package:svr/viewmodels/cart_item_list.dart';
+import 'package:svr/viewmodels/cart_item_list_controller.dart';
 import 'package:svr/viewmodels/product_controller.dart';
 import 'package:svr/views/dashboard/product_details_screen.dart';
 
@@ -20,17 +20,17 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
 
- Future.microtask(() {
-    try {
-      Provider.of<ProductProvider>(context, listen: false).fetchProducts();
-    } catch (e) {
-      debugPrint("InitState fetch failed: $e");
-    }
-  });
+    //  Future.microtask(() {
+    //     try {
+    //       Provider.of<ProductProvider>(context, listen: false).fetchProducts();
+    //     } catch (e) {
+    //       debugPrint("InitState fetch failed: $e");
+    //     }
+    //   });
 
     // Call API on widget load
-    // Provider.of<ProductProvider>(context, listen: false).fetchProducts();
-    // Provider.of<CartItemController>(context, listen: false).fetchCartItems();
+    Provider.of<ProductProvider>(context, listen: false).fetchProducts();
+    Provider.of<CartItemController>(context, listen: false).fetchCartItems();
   }
 
   @override
@@ -58,7 +58,11 @@ class _HomeScreenState extends State<HomeScreen> {
               children: [
                 OutlinedButton.icon(
                   onPressed: () {
-                    Navigator.pushNamed(context, AppRoutes.bookService);
+                    Navigator.pushNamed(
+                      context,
+                      AppRoutes.bookService,
+                      arguments: {'fromAddedButton': true},
+                    );
                   },
                   icon: const Icon(Icons.design_services, color: Colors.white),
                   label: const Text(
@@ -101,21 +105,19 @@ class _HomeScreenState extends State<HomeScreen> {
 
       body: SafeArea(
         child: Consumer<ProductProvider>(
-    builder: (context, provider, _) {
-      if (provider.isLoading) {
-        return const Center(child: CircularProgressIndicator());
-      } else if (provider.errorMessage.isNotEmpty) {
-        return Center(
-          child: Text(
-            provider.errorMessage,
-            style: const TextStyle(color: Colors.red),
-          ),
-        );
-      } else if (provider.productList.isEmpty) {
-        return const Center(
-          child: Text('No products available.'),
-        );
-      }
+          builder: (context, provider, _) {
+            if (provider.isLoading) {
+              return const Center(child: CircularProgressIndicator());
+            } else if (provider.errorMessage.isNotEmpty) {
+              return Center(
+                child: Text(
+                  provider.errorMessage,
+                  style: const TextStyle(color: Colors.red),
+                ),
+              );
+            } else if (provider.productList.isEmpty) {
+              return const Center(child: Text('No products available.'));
+            }
 
             return SingleChildScrollView(
               child: Column(

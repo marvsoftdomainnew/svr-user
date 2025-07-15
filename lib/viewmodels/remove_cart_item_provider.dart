@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:svr/models/response/remove_cart_item_response.dart';
 import 'package:svr/repositories/remove_cart_item_repo.dart';
-import 'package:svr/viewmodels/cart_item_list.dart';
+import 'package:svr/viewmodels/cart_item_list_controller.dart';
 
 class RemoveCartItemController extends ChangeNotifier {
   final RemoveCartItemRepo _repo = RemoveCartItemRepo();

@@ -19,23 +19,19 @@ class ProductProvider with ChangeNotifier {
 
     try {
       final response = await _productRepo.fetchProducts();
-
       if (response.status) {
         _productList = response.data;
       } else {
         _errorMessage = response.message;
       }
-    } catch (e, stackTrace) {
-      _errorMessage = 'Something went wrong while fetching products.';
-      debugPrint("🛑 Error in fetchProducts: $e");
-      debugPrintStack(stackTrace: stackTrace);
-      _productList = []; // fallback
+    } catch (e) {
+      _errorMessage = 'Something went wrong';
+      debugPrint('🛑 Error: $e');
     } finally {
       _isLoading = false;
       notifyListeners();
     }
   }
-
   // Future<void> fetchProducts() async {
   //   _isLoading = true;
   //   _errorMessage = '';
