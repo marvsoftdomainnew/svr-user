@@ -9,7 +9,7 @@ import 'package:svr/viewmodels/product_controller.dart';
 import 'package:svr/views/dashboard/product_details_screen.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  const HomeScreen({super.key}); 
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -19,16 +19,6 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
-
-    //  Future.microtask(() {
-    //     try {
-    //       Provider.of<ProductProvider>(context, listen: false).fetchProducts();
-    //     } catch (e) {
-    //       debugPrint("InitState fetch failed: $e");
-    //     }
-    //   });
-
-    // Call API on widget load
     Provider.of<ProductProvider>(context, listen: false).fetchProducts();
     Provider.of<CartItemController>(context, listen: false).fetchCartItems();
   }
@@ -286,7 +276,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       Text(
                         "Save ${product.discount}%",
                         style: const TextStyle(
-                          decoration: TextDecoration.lineThrough,
+                          // decoration: TextDecoration.lineThrough,
                           fontSize: 12,
                         ),
                       ),

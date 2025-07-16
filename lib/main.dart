@@ -7,6 +7,7 @@ import 'package:svr/utils/thems/app_theme.dart';
 import 'package:svr/viewmodels/add_to_cart_provider.dart';
 import 'package:svr/viewmodels/app_state_provider.dart';
 import 'package:svr/viewmodels/book_services_controller.dart';
+import 'package:svr/viewmodels/booked_service_list_provider.dart' show BookedServiceListProvider;
 import 'package:svr/viewmodels/cart_item_list_controller.dart';
 import 'package:svr/viewmodels/login_or_signup_viewmodel.dart';
 import 'package:svr/viewmodels/order_list_provider.dart';
@@ -57,6 +58,7 @@ Future<void> main() async {
         ChangeNotifierProvider(create: (_) => RemoveCartItemController()),
         ChangeNotifierProvider(create: (_) => UpdateCartQuantityController()),
         ChangeNotifierProvider(create: (_) => OrderPlaceController()),
+        ChangeNotifierProvider(create: (_) => BookedServiceListProvider()), // 👈 Required
       ],
       child: MyApp(initialRoute: initialRoute),
     ),

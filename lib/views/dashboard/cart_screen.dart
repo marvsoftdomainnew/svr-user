@@ -148,59 +148,87 @@ class _CartScreenState extends State<CartScreen> {
                                         ),
 
                                         const SizedBox(height: 8),
+
                                         Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.spaceBetween,
                                           children: [
-                                            Row(
-                                              children: [
-                                                IconButton(
-                                                  onPressed: () async {
-                                                    if (item.quantity > 1) {
-                                                      setState(
-                                                        () => item.quantity--,
-                                                      ); // Instant feedback
-                                                      final success =
-                                                          await updateController
-                                                              .updateQuantity(
-                                                                item.id,
-                                                                item.quantity,
-                                                              );
-                                                      // if (!success) {
-                                                      //   cartProvider.fetchCartItems();
-                                                      // s}
-                                                    }
-                                                  },
-                                                  icon: const Icon(
-                                                    Icons.remove_circle_outline,
-                                                  ),
-                                                ),
-                                                Text(
-                                                  item.quantity.toString(),
-                                                  style: const TextStyle(
-                                                    fontSize: 16,
-                                                  ),
-                                                ),
-                                                IconButton(
-                                                  onPressed: () async {
+                                            IconButton(
+                                              onPressed: () async {
+                                                if (item.quantity > 1 &&
+                                                    !updateController
+                                                        .isLoading) {
+                                                  final newQty =
+                                                      item.quantity - 1;
+                                                  final success =
+                                                      await updateController
+                                                          .updateQuantity(
+                                                            item.productId,
+                                                            newQty,
+                                                          );
+                                                  if (success) {
                                                     setState(
-                                                      () => item.quantity++,
-                                                    ); // Instant feedback
-                                                    final success =
-                                                        await updateController
-                                                            .updateQuantity(
-                                                              item.id,
-                                                              item.quantity,
-                                                            );
-                                                    // if (!success) {
-                                                    //   cartProvider.fetchCartItems();
-                                                    // }
-                                                  },
-                                                  icon: const Icon(
-                                                    Icons.add_circle_outline,
-                                                  ),
-                                                ),
-                                              ],
+                                                      () =>
+                                                          item.quantity =
+                                                              newQty,
+                                                    );
+                                                  } else {
+                                                    ScaffoldMessenger.of(
+                                                      context,
+                                                    ).showSnackBar(
+                                                      SnackBar(
+                                                        content: Text(
+                                                          updateController
+                                                              .responseMessage,
+                                                        ),
+                                                      ),
+                                                    );
+                                                  }
+                                                }
+                                              },
+                                              icon: const Icon(
+                                                Icons.remove_circle_outline,
+                                              ),
+                                            ),
+                                            Text(
+                                              item.quantity.toString(),
+                                              style: const TextStyle(
+                                                fontSize: 16,
+                                              ),
+                                            ),
+                                            IconButton(
+                                              onPressed: () async {
+                                                if (!updateController
+                                                    .isLoading) {
+                                                  final newQty =
+                                                      item.quantity + 1;
+                                                  final success =
+                                                      await updateController
+                                                          .updateQuantity(
+                                                            item.productId,
+                                                            newQty,
+                                                          );
+                                                  if (success) {
+                                                    setState(
+                                                      () =>
+                                                          item.quantity =
+                                                              newQty,
+                                                    );
+                                                  } else {
+                                                    ScaffoldMessenger.of(
+                                                      context,
+                                                    ).showSnackBar(
+                                                      SnackBar(
+                                                        content: Text(
+                                                          updateController
+                                                              .responseMessage,
+                                                        ),
+                                                      ),
+                                                    );
+                                                  }
+                                                }
+                                              },
+                                              icon: const Icon(
+                                                Icons.add_circle_outline,
+                                              ),
                                             ),
                                           ],
                                         ),
