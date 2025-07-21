@@ -27,17 +27,17 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   final List<Map<String, String>> _pages = [
     {
-      "image": "lib/assets/images/purifire2.jpg",
+      "image": "lib/assets/images/On-Board img 1.png",
       "title": "Welcome",
       "desc": "This is the first onboarding screen.",
     },
     {
-      "image": "lib/assets/images/purifire2.jpg",
+      "image": "lib/assets/images/On-Board img 3.png",
       "title": "Discover",
       "desc": "Find features that make your life easier.",
     },
     {
-      "image": "lib/assets/images/purifire1.jpg",
+      "image": "lib/assets/images/On-Board img 1.png",
       "title": "Get Started",
       "desc": "Let's begin your journey with us.",
     },
@@ -83,7 +83,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               Text(
                 page["title"]!,
                 style: const TextStyle(
-                  color: Colors.white,
+                  color: Colors.black,
                   fontSize: 32,
                   fontWeight: FontWeight.bold,
                 ),
@@ -91,7 +91,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               const SizedBox(height: 10),
               Text(
                 page["desc"]!,
-                style: const TextStyle(color: Colors.white, fontSize: 18),
+                style: const TextStyle(color: Colors.black, fontSize: 20),
               ),
             ],
           ),

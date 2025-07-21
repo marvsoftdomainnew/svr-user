@@ -24,10 +24,12 @@ class _LoginOrSignupScreenState extends State<LoginOrSignupScreen> {
   void initState() {
     super.initState();
 
-    SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
-      statusBarColor: AppColors.white,
-      statusBarIconBrightness: Brightness.dark,
-    ));
+    SystemChrome.setSystemUIOverlayStyle(
+      const SystemUiOverlayStyle(
+        statusBarColor: AppColors.white,
+        statusBarIconBrightness: Brightness.dark,
+      ),
+    );
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _focusNode.requestFocus();
@@ -50,8 +52,10 @@ class _LoginOrSignupScreenState extends State<LoginOrSignupScreen> {
 
   void _onBackspace() {
     if (_mobileController.text.isNotEmpty) {
-      _mobileController.text =
-          _mobileController.text.substring(0, _mobileController.text.length - 1);
+      _mobileController.text = _mobileController.text.substring(
+        0,
+        _mobileController.text.length - 1,
+      );
       _updateVerifyButtonState();
     }
   }
@@ -63,7 +67,10 @@ class _LoginOrSignupScreenState extends State<LoginOrSignupScreen> {
   }
 
   Future<void> _onVerify() async {
-    final viewModel = Provider.of<LoginOrSignupViewModel>(context, listen: false);
+    final viewModel = Provider.of<LoginOrSignupViewModel>(
+      context,
+      listen: false,
+    );
 
     try {
       await viewModel.login(_mobileController.text);
@@ -72,25 +79,34 @@ class _LoginOrSignupScreenState extends State<LoginOrSignupScreen> {
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (context) => OtpVerification(
-              phoneNumber: _mobileController.text,
-            ),
+            builder:
+                (context) =>
+                    OtpVerification(phoneNumber: _mobileController.text),
           ),
         );
       } else {
-        _showErrorDialog(viewModel.errorMessage);
+        final isSuccess = viewModel.errorMessage.toLowerCase().contains(
+          'created',
+        );
+        _showErrorDialog(
+          viewModel.errorMessage,
+          title: isSuccess ? 'Congratulations' : 'Error',
+        );
       }
     } catch (e) {
       _showErrorDialog("Unexpected error: ${e.toString()}");
     }
   }
 
-  void _showErrorDialog(String? errorMessage) {
+  void _showErrorDialog(String? errorMessage, {String? title}) {
     showDialog(
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: const Text('Error'),
+          title: Text(
+            title ?? 'Error',
+            style: const TextStyle(color: AppColors.black),
+          ),
           content: Text(
             errorMessage ?? "Something went wrong!",
             style: const TextStyle(color: AppColors.black),
@@ -124,10 +140,7 @@ class _LoginOrSignupScreenState extends State<LoginOrSignupScreen> {
                 onVerify: _onVerify,
                 isLoading: context.watch<LoginOrSignupViewModel>().isLoading,
               ),
-              PhoneKeypad(
-                onKeyTap: _onKeyTap,
-                onBackspace: _onBackspace,
-              ),
+              PhoneKeypad(onKeyTap: _onKeyTap, onBackspace: _onBackspace),
             ],
           ),
         ),
