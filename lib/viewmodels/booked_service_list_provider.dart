@@ -15,23 +15,46 @@ class BookedServiceListProvider with ChangeNotifier {
   int get orderCount => _bookedservices.length;
 
   Future<void> fetchOrders() async {
-    _isLoading = true;
-    _message = '';
+  _isLoading = true;
+  _message = '';
+  notifyListeners();
+
+  try {
+    final response = await _repo.fetchbookedServices();
+    print("🧪 Raw bookings received: ${response.data.length}");
+
+    // ✅ First get all bookings
+    List<ServiceBooking> all = response.data;
+
+    // ✅ Categorize them
+    final active = all
+        .where((e) {
+          final status = (e.status ?? '').toLowerCase();
+          return status != "completed" && status != "cancelled";
+        })
+        .toList();
+
+    final completed = all
+        .where((e) => (e.status ?? '').toLowerCase() == "completed")
+        .toList();
+
+    final cancelled = all
+        .where((e) => (e.status ?? '').toLowerCase() == "cancelled")
+        .toList();
+
+    // ✅ Combine in order: Active → Completed → Cancelled
+    _bookedservices = [...active, ...completed, ...cancelled];
+
+    print("✅ Sorted bookings: ${_bookedservices.length}");
+    _message = response.message;
+  } catch (e) {
+    print("🔥 ERROR in BookedServiceListProvider: $e");
+    _message = "Failed to load booked services: $e";
+  } finally {
+    _isLoading = false;
     notifyListeners();
-
-    try {
-      final response = await _repo.fetchbookedServices();
-      _bookedservices = response.data;
-      _message = response.message;
-    } catch (e) {
-      print("🔥 ERROR in BookedServiceProvide: $e");
-
-      _message = "Failed to load Booked Servcies: $e";
-    } finally {
-      _isLoading = false;
-      notifyListeners();
-    }
   }
+}
 
   void clearOrders() {
     _bookedservices.clear();

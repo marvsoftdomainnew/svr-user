@@ -6,7 +6,7 @@ class UpdateCartQuantityRepo {
   final _dio = ApiService.dio;
 
   Future<UpdateCartQuantityResponse> updateCartQuantity({
-    required String itemId,
+    required String itemId, 
     required int quantity,
   }) async {
     final url = "${ApiConstants.updateCartQuantityUrl}/$itemId";

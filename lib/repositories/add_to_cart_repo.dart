@@ -1,6 +1,7 @@
-import 'package:svr/Constants/api_constants.dart';
-import 'package:svr/models/response/add_to_cart_reponse.dart';
-import 'package:svr/services/api_service.dart';
+
+import '../Constants/api_constants.dart';
+import '../models/response/add_to_cart_reponse.dart';
+import '../services/api_service.dart';
 
 class AddToCartRepo {
   final _dio = ApiService.dio;

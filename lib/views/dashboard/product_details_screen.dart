@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:svr/Constants/app_colors.dart';
 import 'package:svr/models/response/product_response.dart';
+import 'package:svr/roots/app_routes.dart';
 import 'package:svr/viewmodels/add_to_cart_provider.dart';
+import 'package:svr/viewmodels/cart_item_list_controller.dart';
 
 class ProductDetailScreen extends StatefulWidget {
   final Product product;
@@ -26,6 +28,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     final product = widget.product;
     final images =
         product.productImage.isNotEmpty ? product.productImage : defaultImages;
+    final cartProvider = Provider.of<CartItemController>(context);
+    final isInCart = cartProvider.cartItems.any(
+      (item) => item.productId == product.id,
+    );
 
     return Scaffold(
       backgroundColor: Colors.grey.shade100,
@@ -184,7 +190,12 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         ),
       ),
       bottomNavigationBar: SafeArea(
-        child: Container(
+        child:
+        // SizedBox(
+        //   width: double.infinity,
+        //
+        // ),
+        Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           decoration: BoxDecoration(
             color: Colors.white,
@@ -196,41 +207,59 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
               ),
             ],
           ),
-          child: ElevatedButton.icon(
-            onPressed: () async {
-              final addToCartController = Provider.of<AddToCartController>(
-                context,
-                listen: false,
-              );
+          child:
+              isInCart
+                  ? OutlinedButton.icon(
+                    onPressed: () {
+                      Navigator.pushNamed(
+                        context,
+                        AppRoutes.cartscreen,
+                        arguments: {'fromAddedButton': true},
+                      );
+                    },
+                    icon: const Icon(Icons.check_circle, color: Colors.green),
+                    label: const Text(
+                      'Added',
+                      style: TextStyle(color: Colors.green),
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      side: const BorderSide(color: Colors.green),
+                    ),
+                  )
+                  : ElevatedButton.icon(
+                    onPressed: () async {
+                      final addToCartController =
+                          Provider.of<AddToCartController>(
+                            context,
+                            listen: false,
+                          );
 
-              final success = await addToCartController.addToCart(
-                product.id.toString(),
-              );
+                      final success = await addToCartController.addToCart(
+                        product.id.toString(),
+                      );
 
-              if (success) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(addToCartController.message)),
-                );
-              } else {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(addToCartController.message)),
-                );
-              }
-            },
-            icon: const Icon(Icons.shopping_cart, color: Colors.white),
-            label: const Text(
-              "Add to Cart",
-              style: TextStyle(color: Colors.white, fontSize: 16),
-            ),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primary,
-              padding: const EdgeInsets.symmetric(vertical: 16),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-              elevation: 1,
-            ),
-          ),
+                      if (success) {
+                        // Refresh cart
+                        await cartProvider.fetchCartItems();
+
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text(addToCartController.message)),
+                        );
+                      } else {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text(addToCartController.message)),
+                        );
+                      }
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                    ),
+                    icon: const Icon(Icons.shopping_cart, color: Colors.white),
+                    label: const Text(
+                      "Add to Cart",
+                      style: TextStyle(color: Colors.white, fontSize: 16),
+                    ),
+                  ),
         ),
       ),
     );

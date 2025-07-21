@@ -22,7 +22,8 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final orderItem = order.orderItems.isNotEmpty ? order.orderItems.first : null;
+    final orderItem =
+        order.orderItems.isNotEmpty ? order.orderItems.first : null;
 
     return Scaffold(
       appBar: AppBar(
@@ -34,78 +35,126 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
         ),
         elevation: 1,
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(12),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (orderItem != null)
-              ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: Image.network(
-                  // Placeholder image (replace with real one if available)
-                  'https://www.irawaters.net/assets/images/products/parashu-ultra-secure.jpg',
-                  width: 150,
-                  height: 150,
-                  fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) => Container(
-                    width: 150,
-                    height: 150,
-                    color: Colors.grey[300],
-                    child: const Icon(Icons.broken_image),
+              Center(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: Image.network(
+                    'https://www.irawaters.net/assets/images/products/parashu-ultra-secure.jpg',
+                    width: double.infinity,
+                    height: 160,
+                    fit: BoxFit.cover,
+                    errorBuilder:
+                        (context, error, stackTrace) => Container(
+                          width: double.infinity,
+                          height: 160,
+                          color: Colors.grey[300],
+                          child: const Icon(Icons.broken_image),
+                        ),
                   ),
                 ),
               ),
-            const SizedBox(height: 12),
-
-            Text(
-              "Order No: ${order.orderNo}",
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
-            ),
-            const SizedBox(height: 8),
-
-            Text("Amount: ₹${order.amount}"),
-            Text("Payment Mode: ${order.payMode}"),
-            Text("Status: ${order.status}"),
-            Text("Payment Done: ${order.isPaymentDone == 1 ? 'Yes' : 'No'}"),
-            const SizedBox(height: 8),
-
-            if (orderItem != null) ...[
-              Text("Product ID: ${orderItem.productId}"),
-              Text("Quantity: ${orderItem.quantity}"),
-              Text("Price: ₹${orderItem.price}"),
-              Text("Discount: ₹${orderItem.discountAmount}"),
-              Text("GST: ₹${orderItem.gstAmount}"),
-              Text("Total: ₹${orderItem.grossAmount}"),
-            ],
             const SizedBox(height: 20),
 
-            const Text(
-              "Tracking Information:",
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-            ),
-            const SizedBox(height: 8),
+            _buildDetailCard([
+              _buildDetailRow("Order No", order.orderNo),
+              _buildDetailRow("Total Amount", "₹${order.amount}"),
+              _buildDetailRow("Payment Mode", order.payMode),
+              _buildDetailRow(
+                "Payment Done",
+                order.isPaymentDone == 1 ? 'Yes' : 'No',
+              ),
+              _buildDetailRow(
+                "Status",
+                '${order.status[0].toUpperCase()}${order.status.substring(1).toLowerCase()}',
+                badgeColor: _getStatusColor(order.status),
+              ),
+            ]),
 
-            Column(
-              children: [
-                _buildTrackingStep("Order Placed", order.createdAt.split("T").first, Colors.blue),
-                _buildTrackingStep("Order Confirmed", order.createdAt.split("T").first, Colors.orange),
-                _buildTrackingStep("Order Pending", order.createdAt.split("T").first, Colors.red),
-              ],
-            ),
+            if (orderItem != null) ...[
+              const SizedBox(height: 16),
+              _buildDetailCard([
+                // _buildDetailRow("Product ID", orderItem.productId.toString()),
+                _buildDetailRow("Quantity", orderItem.quantity.toString()),
+                _buildDetailRow("Price", "₹${orderItem.price}"),
+                _buildDetailRow("Discount", "₹${orderItem.discountAmount}"),
+                _buildDetailRow("GST", "₹${orderItem.gstAmount}"),
+                _buildDetailRow("Total", "₹${orderItem.grossAmount}"),
+              ]),
+            ],
+
+            const SizedBox(height: 20),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildTrackingStep(String status, String date, Color color) {
-    return Row(
-      children: [
-        Icon(Icons.circle, color: color, size: 12),
-        const SizedBox(width: 8),
-        Text("$status - $date"),
-      ],
+  Widget _buildDetailCard(List<Widget> children) {
+    return Card(
+      elevation: 3,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: children,
+        ),
+      ),
     );
+  }
+
+  Widget _buildDetailRow(String title, String? value, {Color? badgeColor}) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        children: [
+          Expanded(
+            flex: 3,
+            child: Text(
+              title,
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            flex: 4,
+            child:
+                badgeColor != null
+                    ? Chip(
+                      label: Text(
+                        value ?? '-',
+                        style: TextStyle(color: badgeColor),
+                      ),
+                      backgroundColor: badgeColor.withOpacity(0.1),
+                      side: BorderSide(color: badgeColor),
+                    )
+                    : Text(value ?? '-', style: const TextStyle(fontSize: 14)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Color _getStatusColor(String? status) {
+    switch (status?.toLowerCase()) {
+      case 'pending':
+        return Colors.orange;
+      case 'accepted':
+        return Colors.blue;
+      case 'completed':
+        return Colors.green;
+      case 'cancelled':
+        return Colors.red;
+      case 'verified':
+        return Colors.purple;
+      default:
+        return Colors.grey;
+    }
   }
 }

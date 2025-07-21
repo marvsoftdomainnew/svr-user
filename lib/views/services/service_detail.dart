@@ -88,14 +88,14 @@ class _ServiceDetailState extends State<ServiceDetail> {
         
               // Comment Section
               const Text(
-                "Add Comment (optional)",
+                "Add Comment",
                 style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
               ),
               const SizedBox(height: 8),
               TextField(
                 controller: _commentController,
                 maxLines: 4,
-                maxLength: 600, // Approx. 100 words
+                maxLength: 100, // Approx. 100 words
                 decoration: InputDecoration(
                   hintText: 'Write your comment here...',
                   fillColor: Colors.white,
@@ -134,47 +134,68 @@ class _ServiceDetailState extends State<ServiceDetail> {
             text: "Book Service",
         
             onPressed: () async {
-              final comment = _commentController.text.trim();
-        
-              final bookingProvider = Provider.of<ServicesBookingProvider>(
-                context,
-                listen: false,
-              );
-        
-              showDialog(
-                context: context,
-                barrierDismissible: false,
-                builder: (_) => const Center(child: CircularProgressIndicator()),
-              );
-        
-              await bookingProvider.bookService(
-                serviceId: widget.service.id,
-                description: comment,
-              );
-        
-              Navigator.pop(context); // Close loading dialog
-        
-              if (bookingProvider.errorMessage.isNotEmpty) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(bookingProvider.errorMessage),
-                    backgroundColor: Colors.red,
-                  ),
-                );
-              } else {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      bookingProvider.bookingResponse?.message ??
-                          'Service booked!',
-                    ),
-                    backgroundColor: Colors.green,
-                  ),
-                );
-        
-                Navigator.pop(context);
-              }
-            },
+  final comment = _commentController.text.trim();
+
+  if (comment.isEmpty) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text("Please enter a comment before booking."),
+        backgroundColor: Colors.red,
+      ),
+    );
+    return; // stop further execution
+  }
+
+  // if (_wordCount(comment) > _maxWords) {
+  //   ScaffoldMessenger.of(context).showSnackBar(
+  //     const SnackBar(
+  //       content: Text("Comment exceeds 100-word limit."),
+  //       backgroundColor: Colors.red,
+  //     ),
+  //   );
+  //   return;
+  // }
+
+  final bookingProvider = Provider.of<ServicesBookingProvider>(
+    context,
+    listen: false,
+  );
+
+  showDialog(
+    context: context,
+    barrierDismissible: false,
+    builder: (_) => const Center(child: CircularProgressIndicator()),
+  );
+
+  await bookingProvider.bookService(
+    serviceId: widget.service.id,
+    description: comment,
+  );
+
+  Navigator.pop(context); // Close loading dialog
+
+  if (bookingProvider.errorMessage.isNotEmpty) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(bookingProvider.errorMessage),
+        backgroundColor: Colors.red,
+      ),
+    );
+  } else {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          bookingProvider.bookingResponse?.message ?? 'Service booked!',
+        ),
+        backgroundColor: Colors.green,
+      ),
+    );
+
+    Navigator.pop(context);
+  }
+},
+
+            
             borderRadius: 12,
             height: 50,
             width: double.infinity,
