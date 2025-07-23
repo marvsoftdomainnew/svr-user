@@ -15,6 +15,7 @@ class ApiConstants {
   static const String cartitemurl = "$baseUrl/user/cart";
   static const String removeFromCartUrl = "$baseUrl/user/cart/remove-from-cart";
   static const String orderurl = "$baseUrl/user/orders";
+  static const String cancelOrderUrl = "$baseUrl/user/orders/cancel-order";
   static const String placeOrderUrl = "$baseUrl/user/cart/place-order";
   static const String updateCartQuantityUrl = "$baseUrl/user/cart/update-product-quantity";
 }

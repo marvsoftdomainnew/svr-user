@@ -12,6 +12,8 @@ class ProductProvider with ChangeNotifier {
   bool get isLoading => _isLoading;
   String get errorMessage => _errorMessage;
   List<Product> get productList => _productList;
+
+
   Future<void> fetchProducts() async {
     _isLoading = true;
     _errorMessage = '';
@@ -25,13 +27,14 @@ class ProductProvider with ChangeNotifier {
         _errorMessage = response.message;
       }
     } catch (e) {
-      _errorMessage = 'Something went wrong';
+      // _errorMessage = 'Something went wrong';
       debugPrint('🛑 Error: $e');
     } finally {
       _isLoading = false;
       notifyListeners();
     }
   }
+ 
   // Future<void> fetchProducts() async {
   //   _isLoading = true;
   //   _errorMessage = '';

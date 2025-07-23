@@ -14,32 +14,30 @@ class CancelServiceController with ChangeNotifier {
   String get message => _message;
   CancelServiceResponse? get response => _response;
 
- Future<bool> cancelService({
-  required String bookingId, // ← change from int to String
-  required String description,
-}) async {
-  _isLoading = true;
-  _message = '';
-  notifyListeners();
-
-  try {
-    final request = CancelServiceRequest(description: description);
-    final result = await _repo.cancelService(
-      bookingId: bookingId, // ← now it's a String
-      request: request,
-    );
-
-    _response = result;
-    _message = result.message;
-    return result.status;
-  } catch (e) {
-    _message = "Cancel failed: $e";
-    return false;
-  } finally {
-    _isLoading = false;
+  Future<bool> cancelService({
+    required String bookingId, // ← change from int to String
+    required String reason,
+  }) async {
+    _isLoading = true;
+    _message = '';
     notifyListeners();
+
+    try {
+      final request = CancelServiceRequest(reason: reason);
+      final result = await _repo.cancelService(
+        bookingId: bookingId, // ← now it's a String
+        request: request,
+      );
+
+      _response = result;
+      _message = result.message;
+      return result.status;
+    } catch (e) {
+      _message = "Cancel failed: $e";
+      return false;
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
   }
-}
-
-
 }

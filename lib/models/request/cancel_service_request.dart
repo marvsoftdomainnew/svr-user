@@ -1,11 +1,11 @@
 class CancelServiceRequest {
-  final String description;
+  final String reason;
 
-  CancelServiceRequest({required this.description});
+  CancelServiceRequest({required this.reason});
 
   Map<String, dynamic> toJson() {
     return {
-      'description': description,
+      'reason': reason,
     };
   }
 }

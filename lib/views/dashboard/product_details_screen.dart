@@ -219,7 +219,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     },
                     icon: const Icon(Icons.check_circle, color: Colors.green),
                     label: const Text(
-                      'Added',
+                      'Go to Cart',
                       style: TextStyle(color: Colors.green),
                     ),
                     style: OutlinedButton.styleFrom(

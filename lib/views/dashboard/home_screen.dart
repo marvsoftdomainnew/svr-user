@@ -208,10 +208,11 @@ class _HomeScreenState extends State<HomeScreen> {
     final isInCart = cartProvider.cartItems.any(
       (item) => item.productId == product.id,
     );
+  final screenWidth = MediaQuery.of(context).size.width;
 
     return Container(
-      width: 180,
-      margin: const EdgeInsets.only(left: 16),
+      width: screenWidth * 0.45,
+      margin: const EdgeInsets.symmetric(horizontal: 7),
       child: InkWell(
         onTap: () {
           Navigator.push(
@@ -277,7 +278,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         "Save ${product.discount}%",
                         style: const TextStyle(
                           // decoration: TextDecoration.lineThrough,
-                          fontSize: 12,
+                          fontSize: 10,
                         ),
                       ),
                   ],
@@ -302,7 +303,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               color: Colors.green,
                             ),
                             label: const Text(
-                              'Added',
+                              'Go to Cart',
                               style: TextStyle(color: Colors.green),
                             ),
                             style: OutlinedButton.styleFrom(
@@ -353,4 +354,6 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
+
+
 }

@@ -62,6 +62,15 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
             const SizedBox(height: 20),
 
             _buildDetailCard([
+               _buildDetailRow(
+                "Status",
+                '${order.status[0].toUpperCase()}${order.status.substring(1).toLowerCase()}',
+                badgeColor: _getStatusColor(order.status),
+              ),
+              if(order.status == 'cancelled') ...[
+                _buildDetailRow("Cancelled By", order.cancelledBy),
+                _buildDetailRow("Cancelled Reason", order.reason),
+              ],
               _buildDetailRow("Order No", order.orderNo),
               _buildDetailRow("Total Amount", "₹${order.amount}"),
               _buildDetailRow("Payment Mode", order.payMode),
@@ -69,17 +78,12 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                 "Payment Done",
                 order.isPaymentDone == 1 ? 'Yes' : 'No',
               ),
-              _buildDetailRow(
-                "Status",
-                '${order.status[0].toUpperCase()}${order.status.substring(1).toLowerCase()}',
-                badgeColor: _getStatusColor(order.status),
-              ),
+             
             ]),
 
             if (orderItem != null) ...[
               const SizedBox(height: 16),
               _buildDetailCard([
-                // _buildDetailRow("Product ID", orderItem.productId.toString()),
                 _buildDetailRow("Quantity", orderItem.quantity.toString()),
                 _buildDetailRow("Price", "₹${orderItem.price}"),
                 _buildDetailRow("Discount", "₹${orderItem.discountAmount}"),

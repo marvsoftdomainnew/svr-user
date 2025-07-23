@@ -30,6 +30,8 @@ class Order {
   final String amount;
   final String payMode;
   final int isPaymentDone;
+  final String cancelledBy;
+  final String reason;
   final String status;
   final String createdAt;
   final String updatedAt;
@@ -42,6 +44,8 @@ class Order {
     required this.amount,
     required this.payMode,
     required this.isPaymentDone,
+    required this.cancelledBy,
+    required this.reason,
     required this.status,
     required this.createdAt,
     required this.updatedAt,
@@ -56,6 +60,8 @@ class Order {
       amount: json['amount'] ?? '',
       payMode: json['payMode'] ?? '',
       isPaymentDone: json['isPaymentDone'] ?? 0,
+      cancelledBy: json['cancelledBy'] ?? '',
+      reason: json['reason'] ?? '',
       status: json['status'] ?? '',
       createdAt: json['created_at'] ?? '',
       updatedAt: json['updated_at'] ?? '',

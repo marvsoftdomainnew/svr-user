@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:svr/Constants/app_colors.dart';
 import 'package:svr/viewmodels/booked_service_list_provider.dart';
+import 'package:svr/viewmodels/cancel_order_controller.dart';
 import 'package:svr/viewmodels/cancel_service_controller.dart';
 import 'package:svr/viewmodels/order_list_provider.dart';
 import 'package:svr/views/orders/order_detail_screen.dart';
@@ -38,13 +39,22 @@ class _OrderScreenState extends State<OrderScreen>
     });
   }
 
-  void _showCancelConfirmation(BuildContext context, String bookingId) {
-    final controller = Provider.of<CancelServiceController>(
+  void _showCancelConfirmation(
+    BuildContext context,
+    String id, {
+    required bool isOrder,
+  }) {
+    final serviceController = Provider.of<CancelServiceController>(
       context,
       listen: false,
     );
+    final orderController = Provider.of<CancelOrderController>(
+      context,
+      listen: false,
+    );
+
     final reasonController = TextEditingController();
-    final formKey = GlobalKey<FormState>(); // ✅ Add this
+    final formKey = GlobalKey<FormState>();
 
     showModalBottomSheet(
       context: context,
@@ -55,102 +65,119 @@ class _OrderScreenState extends State<OrderScreen>
       builder: (context) {
         return SafeArea(
           child: Padding(
-            padding: EdgeInsets.only(
-              left: 16,
-              right: 16,
-              top: 16,
-              bottom: MediaQuery.of(context).viewInsets.bottom + 16,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Text(
-                  "Cancel Booking",
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 12),
-                const Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text("Reason for cancellation"),
-                ),
-                const SizedBox(height: 8),
-
-                // ✅ Wrap TextFormField in a Form with GlobalKey
-                Form(
-                  key: formKey,
-                  child: TextFormField(
-                    controller: reasonController,
-                    maxLines: 3,
-                    decoration: InputDecoration(
-                      hintText: "Enter reason...",
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
-                    validator: (value) {
-                      if (value == null || value.trim().isEmpty) {
-                        return 'Please enter a reason.';
-                      }
-                      return null;
-                    },
-                  ),
-                ),
-
-                const SizedBox(height: 16),
-                Row(
+            padding: MediaQuery.of(context).viewInsets,
+            child: Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Form(
+                key: formKey,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(
-                      child: OutlinedButton(
-                        onPressed: () => Navigator.pop(context),
-                        child: const Text("Close"),
+                    const Text(
+                      'Cancel Reason',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
                       ),
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.red,
+                    const SizedBox(height: 12),
+                    TextFormField(
+                      controller: reasonController,
+                      maxLines: 3,
+                      validator: (value) {
+                        if (value == null || value.trim().isEmpty) {
+                          return 'Please enter a reason';
+                        }
+                        return null;
+                      },
+                      decoration: InputDecoration(
+                        hintText: 'Enter cancellation reason',
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
                         ),
-                        onPressed: () async {
-                          // ✅ Validate form first
-                          if (!formKey.currentState!.validate()) return;
+                      ),
+                    ),
+                    const SizedBox(height: 20),
 
-                          final reason = reasonController.text.trim();
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.only(right: 8.0),
+                            child: OutlinedButton(
+                              onPressed: () => Navigator.pop(context),
+                              child: const Text("Close"),
+                            ),
+                          ),
+                        ),
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.only(left: 8.0),
+                            child: ElevatedButton(
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.red,
+                              ),
+                              onPressed: () async {
+                                if (!formKey.currentState!.validate()) return;
+                                final reason = reasonController.text.trim();
+                                bool success = false;
 
-                          Navigator.pop(context); // Close bottom sheet
+                                if (isOrder) {
+                                  success = await orderController.cancelOrder(
+                                    OrderId: id,
+                                    reason: reason,
+                                  );
+                                } else {
+                                  success = await serviceController
+                                      .cancelService(
+                                        bookingId: id,
+                                        reason: reason,
+                                      );
+                                }
 
-                          bool success = await controller.cancelService(
-                            bookingId: bookingId,
-                            // .toString(),
-                            description: reason,
-                          );
+                                final msg =
+                                    isOrder
+                                        ? orderController.message
+                                        : serviceController.message;
+                                if (success) {
+                                  if (isOrder) {
+                                    Provider.of<OrderListProvider>(
+                                      context,
+                                      listen: false,
+                                    ).fetchOrders();
+                                  } else {
+                                    Provider.of<BookedServiceListProvider>(
+                                      context,
+                                      listen: false,
+                                    ).fetchOrders();
+                                  }
 
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                success
-                                    ? controller.message
-                                    : "Failed to cancel: ${controller.message}",
+                                  Navigator.pop(context);
+                                  ScaffoldMessenger.of(
+                                    context,
+                                  ).showSnackBar(SnackBar(content: Text(msg)));
+                                } else {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text("Failed to cancel: $msg"),
+                                    ),
+                                  );
+                                }
+                              },
+                              child: const Text(
+                                "Confirm Cancel",
+                                style: TextStyle(color: AppColors.white),
                               ),
                             ),
-                          );
-
-                          if (success) {
-                            Provider.of<BookedServiceListProvider>(
-                              context,
-                              listen: false,
-                            ).fetchOrders();
-                          }
-                        },
-                        child: const Text(
-                          "Submit",
-                          style: TextStyle(color: Colors.white),
+                          ),
                         ),
-                      ),
+                      ],
                     ),
                   ],
                 ),
-              ],
+              ),
             ),
           ),
         );
@@ -218,6 +245,13 @@ class _OrderScreenState extends State<OrderScreen>
                         return OrderCard(
                           data: order,
                           type: OrderType.order,
+                          onCancel: () {
+                            _showCancelConfirmation(
+                              context,
+                              order.id,
+                              isOrder: true,
+                            );
+                          },
                           onTap: () {
                             Navigator.push(
                               context,
@@ -259,7 +293,11 @@ class _OrderScreenState extends State<OrderScreen>
                           data: booking,
                           type: OrderType.service,
                           onCancel: () {
-                            _showCancelConfirmation(context, booking.id);
+                            _showCancelConfirmation(
+                              context,
+                              booking.id,
+                              isOrder: false,
+                            );
                           },
                           onTap: () {},
                         );
