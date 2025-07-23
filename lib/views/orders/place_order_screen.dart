@@ -52,7 +52,7 @@ class _BillingScreenState extends State<BillingScreen> {
   double get totalGST => _cartItems.fold(0.0, (sum, item) {
     final price = double.tryParse(item.product.salePrice) ?? 0;
     final discountPercent = double.tryParse(item.product.discount) ?? 0;
-    final gstPercent = double.tryParse(item.product.gst ?? "0") ?? 0;
+    final gstPercent = double.tryParse(item.product.gst) ?? 0;
     final priceAfterDiscount = price * (1 - discountPercent / 100);
     final gstAmount = (priceAfterDiscount * gstPercent / 100) * item.quantity;
     return sum + gstAmount;
@@ -103,34 +103,34 @@ class _BillingScreenState extends State<BillingScreen> {
     }
   }
 
-  void _changeAddress() {
-    TextEditingController controller = TextEditingController(
-      text: selectedAddress ?? "",
-    );
-    showDialog(
-      context: context,
-      builder:
-          (_) => AlertDialog(
-            title: const Text("Change Address"),
-            content: TextFormField(controller: controller, maxLines: 3),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: const Text("Cancel"),
-              ),
-              ElevatedButton(
-                onPressed: () {
-                  setState(() {
-                    selectedAddress = controller.text;
-                  });
-                  Navigator.pop(context);
-                },
-                child: const Text("Save"),
-              ),
-            ],
-          ),
-    );
-  }
+  // void _changeAddress() {
+  //   TextEditingController controller = TextEditingController(
+  //     text: selectedAddress ?? "",
+  //   );
+  //   showDialog(
+  //     context: context,
+  //     builder:
+  //         (_) => AlertDialog(
+  //           title: const Text("Change Address"),
+  //           content: TextFormField(controller: controller, maxLines: 3),
+  //           actions: [
+  //             TextButton(
+  //               onPressed: () => Navigator.pop(context),
+  //               child: const Text("Cancel"),
+  //             ),
+  //             ElevatedButton(
+  //               onPressed: () {
+  //                 setState(() {
+  //                   selectedAddress = controller.text;
+  //                 });
+  //                 Navigator.pop(context);
+  //               },
+  //               child: const Text("Save"),
+  //             ),
+  //           ],
+  //         ),
+  //   );
+  // }
 
   @override
   Widget build(BuildContext context) {
@@ -185,8 +185,7 @@ class _BillingScreenState extends State<BillingScreen> {
                     final price = double.tryParse(item.product.salePrice) ?? 0;
                     final discountPercent =
                         double.tryParse(item.product.discount) ?? 0;
-                    final gstPercent =
-                        double.tryParse(item.product.gst ?? "0") ?? 0;
+                    final gstPercent = double.tryParse(item.product.gst) ?? 0;
                     final offerPrice = price * (1 - discountPercent / 100);
 
                     return Card(
@@ -430,6 +429,8 @@ class _BillingScreenState extends State<BillingScreen> {
                       ),
                     ),
                   ),
+               
+               
                 ],
               ),
             ),

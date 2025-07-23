@@ -2,7 +2,8 @@ class ApiConstants {
   // Base URL
   static const String baseUrl =
       "https://hotpink-beaver-970504.hostingersite.com/api/v1";
-
+  static const String imageurl =
+      "https://hotpink-beaver-970504.hostingersite.com/storage/";
   static const String loginUrl = "$baseUrl/user/login-or-signup";
   static const String profileUrl = "$baseUrl/user/profile";
   static const String updateprofileUrl = "$baseUrl/user/profile/edit-profile";
@@ -17,5 +18,6 @@ class ApiConstants {
   static const String orderurl = "$baseUrl/user/orders";
   static const String cancelOrderUrl = "$baseUrl/user/orders/cancel-order";
   static const String placeOrderUrl = "$baseUrl/user/cart/place-order";
-  static const String updateCartQuantityUrl = "$baseUrl/user/cart/update-product-quantity";
+  static const String updateCartQuantityUrl =
+      "$baseUrl/user/cart/update-product-quantity";
 }

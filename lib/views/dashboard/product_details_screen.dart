@@ -1,6 +1,7 @@
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:svr/Constants/api_constants.dart';
 import 'package:svr/Constants/app_colors.dart';
 import 'package:svr/models/response/product_response.dart';
 import 'package:svr/roots/app_routes.dart';
@@ -26,8 +27,12 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final product = widget.product;
-    final images =
-        product.productImage.isNotEmpty ? product.productImage : defaultImages;
+    final List<String> images =
+        product.productImage.isNotEmpty
+            ? product.productImage
+                .map((img) => '${ApiConstants.imageurl}/$img')
+                .toList()
+            : defaultImages;
     final cartProvider = Provider.of<CartItemController>(context);
     final isInCart = cartProvider.cartItems.any(
       (item) => item.productId == product.id,
@@ -39,12 +44,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         backgroundColor: AppColors.primary,
         title: Text(
           product.name,
-          style: const TextStyle(
-            color: AppColors.white,
-            fontWeight: FontWeight.bold,
-          ),
+          style: TextStyle(color: AppColors.white, fontWeight: FontWeight.bold),
         ),
-        iconTheme: const IconThemeData(color: AppColors.white),
+        iconTheme: IconThemeData(color: AppColors.white),
         elevation: 0.5,
         centerTitle: true,
       ),
@@ -91,9 +93,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                               return Container(
                                 width: 8.0,
                                 height: 8.0,
-                                margin: const EdgeInsets.symmetric(
-                                  horizontal: 4.0,
-                                ),
+                                margin: EdgeInsets.symmetric(horizontal: 4.0),
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
                                   color:
@@ -109,9 +109,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                 ),
               ),
 
-              const SizedBox(height: 20),
-
-              // ✅ Product Info
+              SizedBox(height: 20),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Column(
@@ -126,8 +124,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                       ),
                     ),
                     const SizedBox(height: 8),
-
-                    // ✅ Price & Discount
                     Row(
                       children: [
                         Text(
@@ -190,12 +186,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         ),
       ),
       bottomNavigationBar: SafeArea(
-        child:
-        // SizedBox(
-        //   width: double.infinity,
-        //
-        // ),
-        Container(
+        child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           decoration: BoxDecoration(
             color: Colors.white,

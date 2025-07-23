@@ -35,85 +35,138 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
         ),
         elevation: 1,
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (orderItem != null)
-              Center(
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+          child: Column(
+            children: [
+              if (orderItem != null)
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(16),
                   child: Image.network(
                     'https://www.irawaters.net/assets/images/products/parashu-ultra-secure.jpg',
                     width: double.infinity,
-                    height: 160,
+                    height: 180,
                     fit: BoxFit.cover,
                     errorBuilder:
-                        (context, error, stackTrace) => Container(
-                          width: double.infinity,
-                          height: 160,
+                        (_, __, ___) => Container(
+                          height: 180,
                           color: Colors.grey[300],
                           child: const Icon(Icons.broken_image),
                         ),
                   ),
                 ),
-              ),
-            const SizedBox(height: 20),
+              const SizedBox(height: 24),
 
-            _buildDetailCard([
-               _buildDetailRow(
+              _buildDetailRow(
                 "Status",
                 '${order.status[0].toUpperCase()}${order.status.substring(1).toLowerCase()}',
                 badgeColor: _getStatusColor(order.status),
               ),
-              if(order.status == 'cancelled') ...[
+              _buildDetailRow("Order No", order.orderNo, isBold: true),
+
+              if (order.status == 'cancelled') ...[
                 _buildDetailRow("Cancelled By", order.cancelledBy),
                 _buildDetailRow("Cancelled Reason", order.reason),
               ],
-              _buildDetailRow("Order No", order.orderNo),
-              _buildDetailRow("Total Amount", "₹${order.amount}"),
               _buildDetailRow("Payment Mode", order.payMode),
               _buildDetailRow(
                 "Payment Done",
                 order.isPaymentDone == 1 ? 'Yes' : 'No',
               ),
-             
-            ]),
+              if (orderItem != null) ...[
+                const SizedBox(height: 24),
+                const Divider(thickness: 1),
 
-            if (orderItem != null) ...[
-              const SizedBox(height: 16),
-              _buildDetailCard([
-                _buildDetailRow("Quantity", orderItem.quantity.toString()),
-                _buildDetailRow("Price", "₹${orderItem.price}"),
-                _buildDetailRow("Discount", "₹${orderItem.discountAmount}"),
-                _buildDetailRow("GST", "₹${orderItem.gstAmount}"),
-                _buildDetailRow("Total", "₹${orderItem.grossAmount}"),
-              ]),
+                // const SizedBox(height: 16),
+                Card(
+                  margin: const EdgeInsets.symmetric(vertical: 10),
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          "Price Details",
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            const Text("Quantity"),
+                            Text(orderItem.quantity.toString()),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            const Text("Price (items)"),
+                            Text("₹${orderItem.price}"),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            const Text("Discount"),
+                            Text(
+                              "₹${orderItem.discountAmount}",
+                              style: const TextStyle(color: Colors.green),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            const Text("GST"),
+                            Text(
+                              "₹${orderItem.gstAmount}",
+                              style: const TextStyle(color: Colors.blue),
+                            ),
+                          ],
+                        ),
+                        const Divider(thickness: 1.2),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            const Text(
+                              "Total Amount",
+                              style: TextStyle(fontWeight: FontWeight.bold),
+                            ),
+                            Text(
+                              "₹${orderItem.grossAmount}",
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color: Colors.green,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
             ],
-
-            const SizedBox(height: 20),
-          ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildDetailCard(List<Widget> children) {
-    return Card(
-      elevation: 3,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: children,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildDetailRow(String title, String? value, {Color? badgeColor}) {
+  Widget _buildDetailRow(
+    String title,
+    String? value, {
+    Color? badgeColor,
+    bool isBold = false,
+  }) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
@@ -122,7 +175,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
             flex: 3,
             child: Text(
               title,
-              style: const TextStyle(fontWeight: FontWeight.w600),
+              style: const TextStyle(fontWeight: FontWeight.bold),
             ),
           ),
           const SizedBox(width: 12),
@@ -133,12 +186,23 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                     ? Chip(
                       label: Text(
                         value ?? '-',
-                        style: TextStyle(color: badgeColor),
+                        style: TextStyle(
+                          color: badgeColor,
+                          fontWeight:
+                              isBold ? FontWeight.bold : FontWeight.normal,
+                        ),
                       ),
                       backgroundColor: badgeColor.withOpacity(0.1),
                       side: BorderSide(color: badgeColor),
                     )
-                    : Text(value ?? '-', style: const TextStyle(fontSize: 14)),
+                    : Text(
+                      value ?? '-',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight:
+                            isBold ? FontWeight.bold : FontWeight.normal,
+                      ),
+                    ),
           ),
         ],
       ),

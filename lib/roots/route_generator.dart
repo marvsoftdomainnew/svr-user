@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'package:svr/viewmodels/user_profile_controller.dart';
 import 'package:svr/views/dashboard/cart_screen.dart';
 import 'package:svr/views/profile/profile_screen.dart';
 import 'package:svr/views/services/service_screen.dart';

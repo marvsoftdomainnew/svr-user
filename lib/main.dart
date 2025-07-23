@@ -20,7 +20,6 @@ import 'package:svr/viewmodels/services_controller.dart';
 import 'package:svr/viewmodels/update_quantity_controller.dart';
 import 'package:svr/viewmodels/updateprofile_controller.dart';
 import 'package:svr/viewmodels/user_profile_controller.dart';
-import 'package:svr/views/orders/order_screen.dart';
 import 'package:svr/views/profile/profile_screen.dart';
 import 'Constants/app_keys.dart';
 

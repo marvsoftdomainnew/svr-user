@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:svr/Constants/api_constants.dart';
 import 'package:svr/Constants/app_colors.dart';
 import 'package:svr/models/response/product_response.dart';
 import 'package:svr/roots/app_routes.dart';
@@ -9,7 +10,7 @@ import 'package:svr/viewmodels/product_controller.dart';
 import 'package:svr/views/dashboard/product_details_screen.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key}); 
+  const HomeScreen({super.key});
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -208,7 +209,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final isInCart = cartProvider.cartItems.any(
       (item) => item.productId == product.id,
     );
-  final screenWidth = MediaQuery.of(context).size.width;
+    final screenWidth = MediaQuery.of(context).size.width;
 
     return Container(
       width: screenWidth * 0.45,
@@ -241,7 +242,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     image: DecorationImage(
                       image:
                           product.productImage.isNotEmpty
-                              ? NetworkImage(product.productImage.first)
+                              ? NetworkImage(
+                                '${ApiConstants.imageurl}/${product.productImage.first}',
+                              )
                               : const NetworkImage(
                                     'https://www.irawaters.net/assets/images/products/parashu-ultra-secure.jpg',
                                   )
@@ -354,6 +357,4 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
-
-
 }

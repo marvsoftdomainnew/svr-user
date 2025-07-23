@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:svr/Constants/api_constants.dart';
 import 'package:svr/Constants/app_colors.dart';
 import 'package:svr/viewmodels/cart_item_list_controller.dart';
 import 'package:svr/viewmodels/remove_cart_item_provider.dart';
@@ -52,7 +53,35 @@ class _CartScreenState extends State<CartScreen> {
             cartProvider.isLoading
                 ? const Center(child: CircularProgressIndicator())
                 : cartProvider.cartItems.isEmpty
-                ? const Center(child: Text("Your cart is empty"))
+                ? Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.shopping_cart_outlined,
+                        size: 100,
+                        color: Colors.grey.shade400,
+                      ),
+                      const SizedBox(height: 24),
+                      const Text(
+                        'Nothing in Your Cart?',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      const Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 32.0),
+                        child: Text(
+                          "That's okay, take your time and browse through our products until you find what you're looking for.",
+                          textAlign: TextAlign.center,
+                          style: TextStyle(color: Colors.grey, fontSize: 14),
+                        ),
+                      ),
+                    ],
+                  ),
+                )
                 : Stack(
                   children: [
                     Padding(
@@ -74,13 +103,16 @@ class _CartScreenState extends State<CartScreen> {
                                   ClipRRect(
                                     borderRadius: BorderRadius.circular(8),
                                     child: Image.network(
-                                      item.product.imageUrl ??
-                                          'https://www.irawaters.net/assets/images/products/parashu-ultra-secure.jpg',
+                                      (item.product.imageUrl != null &&
+                                              item.product.imageUrl!.isNotEmpty ==true)
+                                          ? '${ApiConstants.imageurl}/${item.product.imageUrl?[0]}'
+                                          : 'https://www.irawaters.net/assets/images/products/parashu-ultra-secure.jpg',
                                       width: 70,
                                       height: 70,
                                       fit: BoxFit.cover,
                                     ),
                                   ),
+
                                   const SizedBox(width: 12),
                                   Expanded(
                                     child: Column(
@@ -138,7 +170,6 @@ class _CartScreenState extends State<CartScreen> {
                                           ],
                                         ),
                                         const SizedBox(height: 6),
-
                                         Text(
                                           '₹${item.product.salePrice}',
                                           style: const TextStyle(
@@ -146,9 +177,7 @@ class _CartScreenState extends State<CartScreen> {
                                             fontWeight: FontWeight.bold,
                                           ),
                                         ),
-
                                         const SizedBox(height: 8),
-
                                         Row(
                                           children: [
                                             IconButton(

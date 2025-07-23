@@ -27,34 +27,10 @@ class ProductProvider with ChangeNotifier {
         _errorMessage = response.message;
       }
     } catch (e) {
-      // _errorMessage = 'Something went wrong';
       debugPrint('🛑 Error: $e');
     } finally {
       _isLoading = false;
       notifyListeners();
     }
   }
- 
-  // Future<void> fetchProducts() async {
-  //   _isLoading = true;
-  //   _errorMessage = '';
-  //   notifyListeners();
-
-  //   try {
-  //     final response = await _productRepo.fetchProducts(); // ✅ correct repo call
-
-  //     if (response.status) {
-  //       _productList = response.data; // ✅ correct internal assignment
-  //     } else {
-  //       _errorMessage = response.message;
-  //     }
-  //   } catch (e, stackTrace) {
-  //     _errorMessage = 'Something went wrong';
-  //     debugPrint("🛑 Error in fetchProducts: $e");
-  //     debugPrintStack(stackTrace: stackTrace);
-  //   } finally {
-  //     _isLoading = false;
-  //     notifyListeners();
-  //   }
-  // }
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:provider/provider.dart';
 import 'package:svr/models/response/services_response.dart';
 import 'package:svr/viewmodels/book_services_controller.dart';
@@ -64,11 +65,14 @@ class _ServiceDetailState extends State<ServiceDetail> {
               //   ),
               // ),
               const SizedBox(height: 16),
-        
+
               // Service info
               Text(
                 widget.service.name,
-                style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               const SizedBox(height: 8),
               Text(
@@ -85,14 +89,14 @@ class _ServiceDetailState extends State<ServiceDetail> {
                 ),
               ),
               const SizedBox(height: 24),
-        
+
               // Comment Section
               const Text(
                 "Add Comment",
                 style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
               ),
               const SizedBox(height: 8),
-              TextField(
+              TextFormField(
                 controller: _commentController,
                 maxLines: 4,
                 maxLength: 100, // Approx. 100 words
@@ -119,7 +123,8 @@ class _ServiceDetailState extends State<ServiceDetail> {
                   }
                 },
               ),
-              const SizedBox(height: 80),
+           
+           
             ],
           ),
         ),
@@ -132,70 +137,60 @@ class _ServiceDetailState extends State<ServiceDetail> {
           color: Colors.white,
           child: CustomButton(
             text: "Book Service",
-        
+
             onPressed: () async {
-  final comment = _commentController.text.trim();
+              final comment = _commentController.text.trim();
 
-  if (comment.isEmpty) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text("Please enter a comment before booking."),
-        backgroundColor: Colors.red,
-      ),
-    );
-    return; // stop further execution
-  }
+              if (comment.isEmpty) {
+                Fluttertoast.showToast(
+                  msg: "Please enter a comment before booking.",
+                  backgroundColor: AppColors.alertRed,
+                );
 
-  // if (_wordCount(comment) > _maxWords) {
-  //   ScaffoldMessenger.of(context).showSnackBar(
-  //     const SnackBar(
-  //       content: Text("Comment exceeds 100-word limit."),
-  //       backgroundColor: Colors.red,
-  //     ),
-  //   );
-  //   return;
-  // }
+                // ScaffoldMessenger.of(context).showSnackBar(
+                //   const SnackBar(
+                //     content: Text("Please enter a comment before booking."),
+                //     backgroundColor: Colors.red,
+                //   ),
+                // );
+                return; // stop further execution
+              }
 
-  final bookingProvider = Provider.of<ServicesBookingProvider>(
-    context,
-    listen: false,
-  );
+              final bookingProvider = Provider.of<ServicesBookingProvider>(
+                context,
+                listen: false,
+              );
 
-  showDialog(
-    context: context,
-    barrierDismissible: false,
-    builder: (_) => const Center(child: CircularProgressIndicator()),
-  );
+              showDialog(
+                context: context,
+                barrierDismissible: false,
+                builder:
+                    (_) => const Center(child: CircularProgressIndicator()),
+              );
 
-  await bookingProvider.bookService(
-    serviceId: widget.service.id,
-    description: comment,
-  );
+              await bookingProvider.bookService(
+                serviceId: widget.service.id,
+                description: comment,
+              );
 
-  Navigator.pop(context); // Close loading dialog
+              Navigator.pop(context); // Close loading dialog
 
-  if (bookingProvider.errorMessage.isNotEmpty) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(bookingProvider.errorMessage),
-        backgroundColor: Colors.red,
-      ),
-    );
-  } else {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          bookingProvider.bookingResponse?.message ?? 'Service booked!',
-        ),
-        backgroundColor: Colors.green,
-      ),
-    );
+              if (bookingProvider.errorMessage.isNotEmpty) {
+                Fluttertoast.showToast(
+                  msg: bookingProvider.errorMessage,
+                  backgroundColor: AppColors.alertRed,
+                );
+              } else {
+                Fluttertoast.showToast(
+                  msg:
+                      bookingProvider.bookingResponse?.message ??
+                      'Service booked!',
+                  backgroundColor: Colors.green,
+                );
+                Navigator.pop(context); 
+              }
+            },
 
-    Navigator.pop(context);
-  }
-},
-
-            
             borderRadius: 12,
             height: 50,
             width: double.infinity,

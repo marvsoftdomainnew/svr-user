@@ -1,5 +1,4 @@
 import 'package:dio/dio.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:svr/Constants/app_keys.dart';
 import 'package:svr/services/sharedpreferences_service.dart';
 import '../constants/api_constants.dart';

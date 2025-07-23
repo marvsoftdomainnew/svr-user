@@ -39,6 +39,17 @@ class _OrderScreenState extends State<OrderScreen>
     });
   }
 
+  final int _maxWords = 100;
+  int _currentWordCount = 0;
+
+  int _wordCount(String text) {
+    return text
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((word) => word.isNotEmpty)
+        .length;
+  }
+
   void _showCancelConfirmation(
     BuildContext context,
     String id, {
@@ -83,21 +94,32 @@ class _OrderScreenState extends State<OrderScreen>
                     ),
                     const SizedBox(height: 12),
                     TextFormField(
-                      controller: reasonController,
-                      maxLines: 3,
-                      validator: (value) {
-                        if (value == null || value.trim().isEmpty) {
-                          return 'Please enter a reason';
-                        }
-                        return null;
-                      },
+                      maxLines: 4,
+                      maxLength: 50, // Approx. 100 words
                       decoration: InputDecoration(
-                        hintText: 'Enter cancellation reason',
+                        hintText: 'Write your comment here...',
+                        fillColor: Colors.white,
+                        filled: true,
+                        contentPadding: const EdgeInsets.all(16),
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: BorderSide(color: Colors.grey.shade300),
                         ),
                       ),
+                      onChanged: (text) {
+                        final words = _wordCount(text);
+                        setState(() => _currentWordCount = words);
+                        if (words > _maxWords) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text("Maximum 50 chartors allowed."),
+                              backgroundColor: Colors.red,
+                            ),
+                          );
+                        }
+                      },
                     ),
+
                     const SizedBox(height: 20),
 
                     Row(
@@ -168,7 +190,7 @@ class _OrderScreenState extends State<OrderScreen>
                               },
                               child: const Text(
                                 "Confirm Cancel",
-                                style: TextStyle(color: AppColors.white),
+                                style: TextStyle(color: AppColors.white, fontWeight: FontWeight.bold),
                               ),
                             ),
                           ),

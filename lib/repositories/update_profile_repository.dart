@@ -1,4 +1,3 @@
-import 'package:dio/dio.dart';
 import 'package:svr/Constants/api_constants.dart';
 import 'package:svr/models/request/update_profile_request.dart';
 import 'package:svr/models/response/update_profile_response.dart';

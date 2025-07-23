@@ -48,7 +48,10 @@ class Product {
       salePrice: json['salePrice'].toString(),
       discount: json['discount'] ?? '',
       description: json['description'] ?? '',
-      productImage: List<String>.from(json['product_image'] ?? []),
+      productImage:
+          (json['product_image'] as List)
+              .map((e) => e['image'].toString())
+              .toList(),
     );
   }
 }

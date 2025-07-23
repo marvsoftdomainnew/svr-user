@@ -29,7 +29,7 @@ class ProfileProvider with ChangeNotifier {
       if (response.status == true && response.data != null) {
         _profile = response.data;
       } else {
-        _errorMessage = response.message ?? 'Failed to load profile';
+        _errorMessage = response.message;
         SnackbarUtil.showError('Error', _errorMessage);
       }
     } catch (e) {

@@ -29,17 +29,17 @@ class BookedServiceListProvider with ChangeNotifier {
     // ✅ Categorize them
     final active = all
         .where((e) {
-          final status = (e.status ?? '').toLowerCase();
+          final status = (e.status).toLowerCase();
           return status != "completed" && status != "cancelled";
         })
         .toList();
 
     final completed = all
-        .where((e) => (e.status ?? '').toLowerCase() == "completed")
+        .where((e) => (e.status).toLowerCase() == "completed")
         .toList();
 
     final cancelled = all
-        .where((e) => (e.status ?? '').toLowerCase() == "cancelled")
+        .where((e) => (e.status).toLowerCase() == "cancelled")
         .toList();
 
     // ✅ Combine in order: Active → Completed → Cancelled
