@@ -4,13 +4,25 @@ class SharedPreferencesService {
   static SharedPreferencesService? _instance;
   static SharedPreferences? _preferences;
 
+
   static Future<SharedPreferencesService> getInstance() async {
-    if (_instance == null) {
-      _instance = SharedPreferencesService();
-      await _instance!._initPreferences();
-    }
-    return _instance!;
+  if (_instance == null) {
+    _instance = SharedPreferencesService();
   }
+  if (_preferences == null) {
+    await _instance!._initPreferences();
+  }
+  return _instance!;
+}
+
+
+  // static Future<SharedPreferencesService> getInstance() async {
+  //   if (_instance == null) {
+  //     _instance = SharedPreferencesService();
+  //     await _instance!._initPreferences();
+  //   }
+  //   return _instance!;
+  // }
 
   Future<void> _initPreferences() async {
     _preferences = await SharedPreferences.getInstance();

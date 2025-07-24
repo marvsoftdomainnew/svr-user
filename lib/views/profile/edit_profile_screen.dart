@@ -7,9 +7,14 @@ import 'package:svr/models/request/update_profile_request.dart';
 import 'package:svr/viewmodels/updateprofile_controller.dart';
 import 'package:svr/widgets/custom_button.dart';
 import '../../Constants/app_colors.dart';
+import '../../Constants/app_keys.dart';
+import '../../roots/app_routes.dart';
+import '../../services/sharedpreferences_service.dart';
 
 class EditProfileScreen extends StatefulWidget {
-  const EditProfileScreen({super.key});
+  final bool isFromOtp;
+
+  const EditProfileScreen({super.key, this.isFromOtp = false});
 
   @override
   _EditProfileScreenState createState() => _EditProfileScreenState();
@@ -53,16 +58,34 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         landmark: _landmarkController.text.trim(),
         pincode: _pincodeController.text.trim(),
         address: _addressController.text.trim(),
-        image: "", // base64 if needed later
+        image: "", // If you want to pass base64 image later
       );
 
       final success = await controller.updateProfile(request);
 
       if (success) {
+        final prefs = await SharedPreferencesService.getInstance();
+        await prefs.setBool(AppKeys.isProfileCompleted, true);
+        print("✅ isProfileCompleted = true SAVED in SharedPreferences");
+
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text("Profile updated successfully")),
         );
-        Navigator.pop(context, true);
+
+        if (widget.isFromOtp == true) {
+          try {
+            Navigator.pushNamed(
+              context,
+              AppRoutes.dashboard,
+            );
+          } catch (e) {
+            print("Navigation error: $e");
+            _showErrorDialog("Navigation failed. Please try again.");
+          }
+        }
+        else {
+          Navigator.pop(context, true);
+        }
       } else {
         _showErrorDialog(controller.errorMessage ?? "Something went wrong");
       }
@@ -104,92 +127,94 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         ),
         elevation: 1,
       ),
-      body: Stack(
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: SingleChildScrollView(
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  children: [
-                    Center(
-                      child: GestureDetector(
-                        onTap: _pickImage,
-                        child: CircleAvatar(
-                          radius: 60,
-                          backgroundColor: Colors.grey.shade200,
-                          backgroundImage:
-                              _image != null
-                                  ? FileImage(File(_image!.path))
-                                  : null,
-                          child:
-                              _image == null
-                                  ? Icon(
-                                    Icons.camera_alt,
-                                    size: 40,
-                                    color: Colors.grey.shade700,
-                                  )
-                                  : null,
+      body: SafeArea(
+        child: Stack(
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: SingleChildScrollView(
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    children: [
+                      Center(
+                        child: GestureDetector(
+                          onTap: _pickImage,
+                          child: CircleAvatar(
+                            radius: 60,
+                            backgroundColor: Colors.grey.shade200,
+                            backgroundImage:
+                                _image != null
+                                    ? FileImage(File(_image!.path))
+                                    : null,
+                            child:
+                                _image == null
+                                    ? Icon(
+                                      Icons.camera_alt,
+                                      size: 40,
+                                      color: Colors.grey.shade700,
+                                    )
+                                    : null,
+                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 20),
-                    _buildTextField(
-                      'Name',
-                      _nameController,
-                      TextInputType.name,
-                    ),
-                    const SizedBox(height: 15),
-                    _buildTextField(
-                      'Email',
-                      _emailController,
-                      TextInputType.emailAddress,
-                    ),
-                    const SizedBox(height: 15),
-                    _buildTextField(
-                      'City',
-                      _cityController,
-                      TextInputType.text,
-                    ),
-                    const SizedBox(height: 15),
-                    _buildTextField(
-                      'Building Name',
-                      _buildingNameController,
-                      TextInputType.text,
-                    ),
-                    const SizedBox(height: 15),
-                    _buildTextField(
-                      'Landmark',
-                      _landmarkController,
-                      TextInputType.text,
-                    ),
-                    const SizedBox(height: 15),
-                    _buildTextField(
-                      'Pincode',
-                      _pincodeController,
-                      TextInputType.number,
-                    ),
-                    const SizedBox(height: 15),
-                    _buildTextField(
-                      'Address',
-                      _addressController,
-                      TextInputType.text,
-                      maxLines: 3,
-                    ),
-                    const SizedBox(height: 30),
-                    CustomButton(
-                      text: "Save Changes",
-                      onPressed: _onSaveChanges,
-                    ),
-                    const SizedBox(height: 30),
-                  ],
+                      const SizedBox(height: 20),
+                      _buildTextField(
+                        'Name',
+                        _nameController,
+                        TextInputType.name,
+                      ),
+                      const SizedBox(height: 15),
+                      _buildTextField(
+                        'Email',
+                        _emailController,
+                        TextInputType.emailAddress,
+                      ),
+                      const SizedBox(height: 15),
+                      _buildTextField(
+                        'City',
+                        _cityController,
+                        TextInputType.text,
+                      ),
+                      const SizedBox(height: 15),
+                      _buildTextField(
+                        'Building Name',
+                        _buildingNameController,
+                        TextInputType.text,
+                      ),
+                      const SizedBox(height: 15),
+                      _buildTextField(
+                        'Landmark',
+                        _landmarkController,
+                        TextInputType.text,
+                      ),
+                      const SizedBox(height: 15),
+                      _buildTextField(
+                        'Pincode',
+                        _pincodeController,
+                        TextInputType.number,
+                      ),
+                      const SizedBox(height: 15),
+                      _buildTextField(
+                        'Address',
+                        _addressController,
+                        TextInputType.text,
+                        maxLines: 3,
+                      ),
+                      const SizedBox(height: 30),
+                      CustomButton(
+                        text: "Save Changes",
+                        onPressed: _onSaveChanges,
+                      ),
+                      const SizedBox(height: 30),
+                    ],
+                  ),
                 ),
               ),
             ),
-          ),
-          if (isLoading) const Center(child: CircularProgressIndicator()),
-        ],
+            if (isLoading) const Center(child: CircularProgressIndicator()),
+          ],
+        ),
       ),
     );
   }
@@ -227,10 +252,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           return '$label cannot be empty';
         }
 
-        if (label == "Pincode") {
-          if (value.length != 6 || int.tryParse(value) == null) {
-            return 'Pincode must be 6 digits';
-          }
+        if (label == "Pincode" &&
+            (value.length != 6 || int.tryParse(value) == null)) {
+          return 'Pincode must be 6 digits';
         }
 
         return null;

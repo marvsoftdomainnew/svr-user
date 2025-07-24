@@ -31,10 +31,17 @@ Future<void> main() async {
       prefsService.getBool(AppKeys.onboardingComplete) ?? false;
   final isLoggedIn = prefsService.getBool(AppKeys.isLoggedIn) ?? false;
 
-  final initialRoute =
-      onboardingComplete
-          ? (isLoggedIn ? AppRoutes.dashboard : AppRoutes.login)
-          : AppRoutes.onboarding;
+  final isProfileCompleted =
+      prefsService.getBool(AppKeys.isProfileCompleted) ?? false;
+
+  final initialRoute = onboardingComplete
+      ? (isLoggedIn
+      ? (isProfileCompleted
+      ? AppRoutes.dashboard
+      : AppRoutes.editprofile)
+      : AppRoutes.login)
+      : AppRoutes.onboarding;
+print("isProfileCompleted: ${prefsService.getBool(AppKeys.isProfileCompleted)}");
 
   final appStateProvider = await AppStateProvider.create();
 

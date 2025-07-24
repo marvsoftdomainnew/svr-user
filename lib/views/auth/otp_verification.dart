@@ -18,6 +18,7 @@ class OtpVerification extends StatefulWidget {
 class _OtpVerificationScreenState extends State<OtpVerification> {
   final TextEditingController _otpController = TextEditingController();
   late SharedPreferencesService preferencesService;
+
   // final AppController _appController = Get.put(AppController());
   final FocusNode _focusNode = FocusNode();
 
@@ -37,9 +38,11 @@ class _OtpVerificationScreenState extends State<OtpVerification> {
     _setSystemUIOverlayStyle();
     _focusNode.requestFocus();
   }
+
   Future<void> _initializePreferencesService() async {
     preferencesService = await SharedPreferencesService.getInstance();
   }
+
   // void _initializeArguments() {
   //   final args = Get.arguments as Map<String, dynamic>? ?? {};
   //   token = args['token'];
@@ -127,11 +130,26 @@ class _OtpVerificationScreenState extends State<OtpVerification> {
             text: 'Verify OTP',
             onPressed: () async {
               await preferencesService.setBool(AppKeys.isLoggedIn, true);
-              Navigator.pushNamedAndRemoveUntil(
-                context,
-                AppRoutes.dashboard,
-                (route) => false,
-              );
+              final prefs = await SharedPreferencesService.getInstance();
+
+              bool isProfileCompleted =
+                  prefs.getBool(AppKeys.isProfileCompleted) ?? false;
+
+              if (isProfileCompleted) {
+                Navigator.pushNamedAndRemoveUntil(
+                  context,
+                  AppRoutes.dashboard,
+                  (route) => false,
+                );
+              } else {
+                Navigator.pushNamedAndRemoveUntil(
+                  context,
+                  AppRoutes.editprofile,
+
+                  arguments: {'isFromOtp': true},
+                  (route) => false,
+                );
+              }
             },
           ),
           const SizedBox(height: 5),
@@ -242,43 +260,4 @@ class _OtpVerificationScreenState extends State<OtpVerification> {
       isVerifyButtonEnabled = _otpController.text.length == 6;
     });
   }
-
-  // void _verifyOtp() {
-  //   if (isFromChangePassword) {
-  //     _verifyChangePasswordOtp();
-  //   } else if (isFromAdharVerify) {
-  //     _verifyAdharKyc();
-  //   } else {
-  //     _verifyEmailOtp();
-  //   }
-  // }
-
-  // void _verifyChangePasswordOtp() {
-  //   if (newPassword == null) {
-  //     Util.debugPrint("New password is missing!");
-  //     return;
-  //   }
-  //   final otp = int.tryParse(_otpController.text);
-  //   final request = ChangepasswordRequest(newPassword: newPassword!, otp: otp!);
-  //   _appController.verifyChangePasswordOtp(context, request);
-  // }
-  //
-  // void _verifyAdharKyc() {
-  //   final otp = int.tryParse(_otpController.text);
-  //   final request = VerfyAadharRequest(
-  //     aadharNo: aadharNumber!,
-  //     otp: otp!,
-  //     clientId: clientId!,
-  //   );
-  //   _appController.verifyAdhar(context, request);
-  // }
-
-  // void _verifyEmailOtp() {
-  //   if (token == null) {
-  //     Util.debugPrint("Token is missing!");
-  //     return;
-  //   }
-  //   final request = VerifyEmailRequest(otp: _otpController.text);
-  //   _appController.emailVerify(context, request, token!);
-  // }
 }

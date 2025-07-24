@@ -5,6 +5,7 @@ import 'package:svr/services/sharedpreferences_service.dart';
 import 'package:svr/viewmodels/user_profile_controller.dart';
 import 'package:svr/views/profile/edit_profile_screen.dart';
 import '../../Constants/app_colors.dart';
+import '../../Constants/app_keys.dart';
 
 class ProfileScreen extends StatefulWidget {
   final File? profileImage;
@@ -18,13 +19,31 @@ class ProfileScreen extends StatefulWidget {
 class _ProfileScreenState extends State<ProfileScreen> {
   late SharedPreferencesService prefsService;
 
+
+
   @override
   void initState() {
-    super.initState();
-    Future.delayed(Duration.zero, () {
-      Provider.of<ProfileProvider>(context, listen: false).fetchProfile();
-    });
+  super.initState();
+
+  _markProfileCompleted(); // 👈 call this method
+
+  Future.delayed(Duration.zero, () {
+  Provider.of<ProfileProvider>(context, listen: false).fetchProfile();
+  });
   }
+
+  Future<void> _markProfileCompleted() async {
+  prefsService = await SharedPreferencesService.getInstance();
+  await prefsService.setBool(AppKeys.isProfileCompleted, true);
+  }
+
+  // @override
+  // void initState() {
+  //   super.initState();
+  //   Future.delayed(Duration.zero, () {
+  //     Provider.of<ProfileProvider>(context, listen: false).fetchProfile();
+  //   });
+  // }
 
   @override
   Widget build(BuildContext context) {

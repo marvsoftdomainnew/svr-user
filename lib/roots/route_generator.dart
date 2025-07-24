@@ -5,6 +5,7 @@ import 'package:svr/views/services/service_screen.dart';
 import '../views/dashboard/dashboard_screen.dart';
 import '../views/auth/login_or_signup_screen.dart';
 import '../views/onboarding/onboarding_screen.dart';
+import '../views/profile/edit_profile_screen.dart';
 import 'app_routes.dart';
 
 class RouteGenerator {
@@ -18,6 +19,8 @@ class RouteGenerator {
         return _buildPageRoute(OnboardingScreen(), settings);
       case AppRoutes.profile:
         return _buildPageRoute(ProfileScreen(), settings);
+      case AppRoutes.editprofile:
+        return _buildPageRoute(EditProfileScreen(), settings);
       case AppRoutes.bookService:
         final args = settings.arguments as Map<String, dynamic>?;
         return _buildPageRoute(
