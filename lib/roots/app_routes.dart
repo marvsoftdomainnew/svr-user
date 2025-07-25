@@ -7,4 +7,5 @@ class AppRoutes {
   static const String cartscreen = '/cartscreen';
   static const String Orderscreen = '/orderscreen';
   static const String editprofile = '/editprofilepage';
+  static const String otpVerification = '/otpVerification'; 
 }

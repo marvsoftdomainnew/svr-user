@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:svr/Constants/app_colors.dart';
 import 'package:svr/models/response/cart_item_list_response.dart';
 import 'package:svr/roots/app_routes.dart';
+import 'package:svr/viewmodels/payment_controller.dart';
 import 'package:svr/viewmodels/place_order_controller.dart';
 import 'package:svr/viewmodels/product_controller.dart';
 import 'package:svr/viewmodels/remove_cart_item_provider.dart';
@@ -102,35 +103,6 @@ class _BillingScreenState extends State<BillingScreen> {
       );
     }
   }
-
-  // void _changeAddress() {
-  //   TextEditingController controller = TextEditingController(
-  //     text: selectedAddress ?? "",
-  //   );
-  //   showDialog(
-  //     context: context,
-  //     builder:
-  //         (_) => AlertDialog(
-  //           title: const Text("Change Address"),
-  //           content: TextFormField(controller: controller, maxLines: 3),
-  //           actions: [
-  //             TextButton(
-  //               onPressed: () => Navigator.pop(context),
-  //               child: const Text("Cancel"),
-  //             ),
-  //             ElevatedButton(
-  //               onPressed: () {
-  //                 setState(() {
-  //                   selectedAddress = controller.text;
-  //                 });
-  //                 Navigator.pop(context);
-  //               },
-  //               child: const Text("Save"),
-  //             ),
-  //           ],
-  //         ),
-  //   );
-  // }
 
   @override
   Widget build(BuildContext context) {
@@ -429,8 +401,6 @@ class _BillingScreenState extends State<BillingScreen> {
                       ),
                     ),
                   ),
-               
-               
                 ],
               ),
             ),
@@ -468,17 +438,57 @@ class _BillingScreenState extends State<BillingScreen> {
                   ),
                   ElevatedButton(
                     onPressed:
-                        placeOrderController.isLoading ? null : _placeOrder,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.amber[700],
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 30,
-                        vertical: 14,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
+                        placeOrderController.isLoading
+                            ? null
+                            : () {
+                              final profile =
+                                  Provider.of<ProfileProvider>(
+                                    context,
+                                    listen: false,
+                                  ).profile;
+                              final paymentProvider =
+                                  Provider.of<PaymentProvider>(
+                                    context,
+                                    listen: false,
+                                  );
+
+                              if (profile == null) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text("User profile not loaded"),
+                                  ),
+                                );
+                                return;
+                              }
+
+                              // You need to generate or fetch the orderId here. For now, using a timestamp as a simple example.
+
+                              paymentProvider.openCheckout(
+                                amount: totalAmount,
+                                name: profile.name ?? "SVR User",
+                                contact: profile.mobile ?? "0000000000",
+                                email: profile.email ?? "test@example.com",
+                                onPaymentSuccess: () async {
+                                  await _placeOrder(); // Call your existing API
+                                },
+                                onPaymentFailure: () {
+                                  // Optionally handle failure
+                                }, 
+                              );
+                            },
+
+                    // onPressed:
+                    //     placeOrderController.isLoading ? null : _placeOrder,
+                    // style: ElevatedButton.styleFrom(
+                    //   backgroundColor: Colors.amber[700],
+                    //   padding: const EdgeInsets.symmetric(
+                    //     horizontal: 30,
+                    //     vertical: 14,
+                    //   ),
+                    //   shape: RoundedRectangleBorder(
+                    //     borderRadius: BorderRadius.circular(8),
+                    //   ),
+                    // ),
                     child:
                         placeOrderController.isLoading
                             ? const SizedBox(

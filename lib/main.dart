@@ -7,18 +7,20 @@ import 'package:svr/utils/thems/app_theme.dart';
 import 'package:svr/viewmodels/add_to_cart_provider.dart';
 import 'package:svr/viewmodels/app_state_provider.dart';
 import 'package:svr/viewmodels/book_services_controller.dart';
-import 'package:svr/viewmodels/booked_service_list_provider.dart' show BookedServiceListProvider;
+import 'package:svr/viewmodels/booked_service_list_provider.dart'
+    show BookedServiceListProvider;
 import 'package:svr/viewmodels/cancel_order_controller.dart';
 import 'package:svr/viewmodels/cancel_service_controller.dart';
 import 'package:svr/viewmodels/cart_item_list_controller.dart';
 import 'package:svr/viewmodels/login_or_signup_viewmodel.dart';
 import 'package:svr/viewmodels/order_list_provider.dart';
+import 'package:svr/viewmodels/payment_controller.dart';
 import 'package:svr/viewmodels/place_order_controller.dart';
 import 'package:svr/viewmodels/product_controller.dart';
 import 'package:svr/viewmodels/remove_cart_item_provider.dart';
 import 'package:svr/viewmodels/services_controller.dart';
 import 'package:svr/viewmodels/update_quantity_controller.dart';
-import 'package:svr/viewmodels/updateprofile_controller.dart';
+import 'package:svr/viewmodels/update_profile_controller.dart';
 import 'package:svr/viewmodels/user_profile_controller.dart';
 import 'package:svr/views/profile/profile_screen.dart';
 import 'Constants/app_keys.dart';
@@ -34,14 +36,17 @@ Future<void> main() async {
   final isProfileCompleted =
       prefsService.getBool(AppKeys.isProfileCompleted) ?? false;
 
-  final initialRoute = onboardingComplete
-      ? (isLoggedIn
-      ? (isProfileCompleted
-      ? AppRoutes.dashboard
-      : AppRoutes.editprofile)
-      : AppRoutes.login)
-      : AppRoutes.onboarding;
-print("isProfileCompleted: ${prefsService.getBool(AppKeys.isProfileCompleted)}");
+  final initialRoute =
+      onboardingComplete
+          ? (isLoggedIn
+              ? (isProfileCompleted
+                  ? AppRoutes.dashboard
+                  : AppRoutes.editprofile)
+              : AppRoutes.login)
+          : AppRoutes.onboarding;
+  print(
+    "isProfileCompleted: ${prefsService.getBool(AppKeys.isProfileCompleted)}",
+  );
 
   final appStateProvider = await AppStateProvider.create();
 
@@ -67,9 +72,10 @@ print("isProfileCompleted: ${prefsService.getBool(AppKeys.isProfileCompleted)}")
         ChangeNotifierProvider(create: (_) => RemoveCartItemController()),
         ChangeNotifierProvider(create: (_) => UpdateCartQuantityController()),
         ChangeNotifierProvider(create: (_) => OrderPlaceController()),
-        ChangeNotifierProvider(create: (_) => BookedServiceListProvider()), 
+        ChangeNotifierProvider(create: (_) => BookedServiceListProvider()),
         ChangeNotifierProvider(create: (_) => CancelServiceController()),
         ChangeNotifierProvider(create: (_) => CancelOrderController()),
+        ChangeNotifierProvider(create: (context) => PaymentProvider(context)),
       ],
       child: MyApp(initialRoute: initialRoute),
     ),

@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import 'package:svr/models/request/update_profile_request.dart';
-import 'package:svr/viewmodels/updateprofile_controller.dart';
+import 'package:svr/viewmodels/update_profile_controller.dart';
 import 'package:svr/widgets/custom_button.dart';
 import '../../Constants/app_colors.dart';
 import '../../Constants/app_keys.dart';

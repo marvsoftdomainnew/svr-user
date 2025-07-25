@@ -37,8 +37,11 @@ dependencies:
   image_picker: ^1.1.2
   fluttertoast:
   carousel_slider:
+  razorpay_flutter:
+    
 
-  
+
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
