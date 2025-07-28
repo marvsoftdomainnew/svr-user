@@ -3,5 +3,5 @@ class AppKeys {
   static const String onboardingComplete = "onboarding_complete";
   static const String token = 'auth_token';
   static const String user = 'user_data';
-  static const String isProfileCompleted = 'user_profile';
+  static const String isProfileComplete = 'user_profile';
 }

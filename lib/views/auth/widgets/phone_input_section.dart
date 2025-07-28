@@ -79,7 +79,7 @@ class PhoneInputSection extends StatelessWidget {
                 child: CircularProgressIndicator(
                   valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
                   strokeWidth: 2.0,
-                ),
+                ), 
               )
                   : null,
             ),

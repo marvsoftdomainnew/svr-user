@@ -19,22 +19,20 @@ class ProfileScreen extends StatefulWidget {
 class _ProfileScreenState extends State<ProfileScreen> {
   late SharedPreferencesService prefsService;
 
-
-
   @override
   void initState() {
-  super.initState();
+    super.initState();
 
-  _markProfileCompleted(); // 👈 call this method
+    _markProfileCompleted(); // 👈 call this method
 
-  Future.delayed(Duration.zero, () {
-  Provider.of<ProfileProvider>(context, listen: false).fetchProfile();
-  });
+    Future.delayed(Duration.zero, () {
+      Provider.of<ProfileProvider>(context, listen: false).fetchProfile();
+    });
   }
 
   Future<void> _markProfileCompleted() async {
-  prefsService = await SharedPreferencesService.getInstance();
-  await prefsService.setBool(AppKeys.isProfileCompleted, true);
+    prefsService = await SharedPreferencesService.getInstance();
+    await prefsService.setBool(AppKeys.isProfileComplete, true);
   }
 
   // @override
@@ -118,7 +116,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           onTap: () async {
                             final result = await Navigator.of(context).push(
                               MaterialPageRoute(
-                                builder: (_) => const EditProfileScreen(),
+                                builder: (_) => EditProfileScreen(),
                               ),
                             );
 

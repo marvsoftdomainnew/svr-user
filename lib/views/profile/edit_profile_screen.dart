@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import 'package:svr/models/request/update_profile_request.dart';
@@ -12,15 +13,13 @@ import '../../roots/app_routes.dart';
 import '../../services/sharedpreferences_service.dart';
 
 class EditProfileScreen extends StatefulWidget {
-  final bool isFromOtp;
-
-  const EditProfileScreen({super.key, this.isFromOtp = false});
-
   @override
   _EditProfileScreenState createState() => _EditProfileScreenState();
 }
 
 class _EditProfileScreenState extends State<EditProfileScreen> {
+  bool isFromOtp = false;
+
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
@@ -65,25 +64,27 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
       if (success) {
         final prefs = await SharedPreferencesService.getInstance();
-        await prefs.setBool(AppKeys.isProfileCompleted, true);
-        print("✅ isProfileCompleted = true SAVED in SharedPreferences");
+        await prefs.setBool(AppKeys.isProfileComplete, true);
+        print("✅ isProfileComplete = true SAVED in SharedPreferences");
 
-        ScaffoldMessenger.of(context).showSnackBar(  
-          const SnackBar(content: Text("Profile updated successfully")),
+        Fluttertoast.showToast(
+          msg: "Profile updated successfully",
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+          backgroundColor: AppColors.successGreen,
+          textColor: Colors.white,
+          fontSize: 16.0,
         );
 
-        if (widget.isFromOtp == true) {
+        if (isFromOtp == true) {
           try {
-            Navigator.pushNamed(
-              context,
-              AppRoutes.dashboard,
-            );
-          } catch (e) {
-            print("Navigation error: $e");
+            Navigator.pushReplacementNamed(context, AppRoutes.dashboard);
+          } catch (e, stack) {
+            print("❌ Navigation error: $e");
+            print(stack);
             _showErrorDialog("Navigation failed. Please try again.");
           }
-        }
-        else {
+        } else {
           Navigator.pop(context, true);
         }
       } else {
@@ -110,20 +111,33 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final args =
+        ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
+    if (args != null && args['isFromOtp'] == true) {
+      isFromOtp = true;
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final isLoading = context.watch<UpdateProfileController>().isLoading;
 
     return Scaffold(
       appBar: AppBar(
         backgroundColor: AppColors.white,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.black),
-          onPressed: () => Navigator.pop(context),
-        ),
+        leading:
+            isFromOtp
+                ? null
+                : IconButton(
+                  icon: const Icon(Icons.arrow_back, color: AppColors.black),
+                  onPressed: () => Navigator.pop(context),
+                ),
         centerTitle: true,
-        title: const Text(
-          'Edit Profile',
-          style: TextStyle(color: AppColors.black),
+        title: Text(
+          isFromOtp ? 'Complete Profile' : 'Edit Profile',
+          style: const TextStyle(color: AppColors.black),
         ),
         elevation: 1,
       ),
@@ -203,9 +217,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       ),
                       const SizedBox(height: 30),
                       CustomButton(
-                        text: "Save Changes",
+                        text: isFromOtp ? "Submit" : "Save Changes",
                         onPressed: _onSaveChanges,
                       ),
+
                       const SizedBox(height: 30),
                     ],
                   ),

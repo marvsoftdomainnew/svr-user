@@ -132,10 +132,10 @@ class _OtpVerificationScreenState extends State<OtpVerification> {
               await preferencesService.setBool(AppKeys.isLoggedIn, true);
               final prefs = await SharedPreferencesService.getInstance();
 
-              bool isProfileCompleted =
-                  prefs.getBool(AppKeys.isProfileCompleted) ?? false;
+              bool isProfileComplete =
+                  prefs.getBool(AppKeys.isProfileComplete) ?? false;
 
-              if (isProfileCompleted) {
+              if (isProfileComplete) {
                 Navigator.pushNamedAndRemoveUntil(
                   context,
                   AppRoutes.dashboard,
