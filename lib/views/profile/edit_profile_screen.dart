@@ -68,7 +68,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         await prefs.setBool(AppKeys.isProfileCompleted, true);
         print("✅ isProfileCompleted = true SAVED in SharedPreferences");
 
-        ScaffoldMessenger.of(context).showSnackBar(
+        ScaffoldMessenger.of(context).showSnackBar(  
           const SnackBar(content: Text("Profile updated successfully")),
         );
 
