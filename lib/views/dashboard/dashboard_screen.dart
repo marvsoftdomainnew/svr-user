@@ -58,43 +58,45 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ),
         child: Scaffold(
           body: _pages[_selectedIndex],
-          bottomNavigationBar: BottomNavigationBar(
-            elevation: 0,
-            backgroundColor: Colors.white,
-            selectedItemColor: Theme.of(context).primaryColor,
-            unselectedItemColor: Colors.grey,
-            selectedFontSize: 12,
-            unselectedFontSize: 12,
-            type: BottomNavigationBarType.fixed,
-            currentIndex: _selectedIndex,
-            onTap: _onItemTapped,
-            items: const [
-              BottomNavigationBarItem(
-                icon: Icon(Icons.home_outlined),
-                activeIcon: Icon(Icons.home),
-                label: 'Home',
-              ),
-              BottomNavigationBarItem(
-                icon: Icon(Icons.miscellaneous_services_outlined),
-                activeIcon: Icon(Icons.miscellaneous_services),
-                label: 'Service',
-              ),
-              BottomNavigationBarItem(
-                icon: Icon(Icons.card_travel_outlined),
-                activeIcon: Icon(Icons.card_travel),
-                label: 'Cart',
-              ),
-              BottomNavigationBarItem(
-                icon: Icon(Icons.shopping_cart_outlined),
-                activeIcon: Icon(Icons.shopping_cart),
-                label: 'Order',
-              ),
-              BottomNavigationBarItem(
-                icon: Icon(Icons.attach_money_outlined),
-                activeIcon: Icon(Icons.attach_money),
-                label: 'Transaction',
-              ),
-            ],
+          bottomNavigationBar: SafeArea(
+            child: BottomNavigationBar(
+              elevation: 0,
+              backgroundColor: Colors.white,
+              selectedItemColor: Theme.of(context).primaryColor,
+              unselectedItemColor: Colors.grey,
+              selectedFontSize: 12,
+              unselectedFontSize: 12,
+              type: BottomNavigationBarType.fixed,
+              currentIndex: _selectedIndex,
+              onTap: _onItemTapped,
+              items: const [
+                BottomNavigationBarItem(
+                  icon: Icon(Icons.home_outlined),
+                  activeIcon: Icon(Icons.home),
+                  label: 'Home',
+                ),
+                BottomNavigationBarItem(
+                  icon: Icon(Icons.miscellaneous_services_outlined),
+                  activeIcon: Icon(Icons.miscellaneous_services),
+                  label: 'Service',
+                ),
+                BottomNavigationBarItem(
+                  icon: Icon(Icons.card_travel_outlined),
+                  activeIcon: Icon(Icons.card_travel),
+                  label: 'Cart',
+                ),
+                BottomNavigationBarItem(
+                  icon: Icon(Icons.shopping_cart_outlined),
+                  activeIcon: Icon(Icons.shopping_cart),
+                  label: 'Order',
+                ),
+                BottomNavigationBarItem(
+                  icon: Icon(Icons.attach_money_outlined),
+                  activeIcon: Icon(Icons.attach_money),
+                  label: 'Transaction',
+                ),
+              ],
+            ),
           ),
         ),
       ),

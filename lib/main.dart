@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:svr/roots/app_routes.dart';
 import 'package:svr/roots/route_generator.dart';
 import 'package:svr/services/sharedpreferences_service.dart';
+import 'package:svr/utils/helpers/system_ui_helpers.dart';
 import 'package:svr/utils/thems/app_theme.dart';
 import 'package:svr/viewmodels/add_to_cart_provider.dart';
 import 'package:svr/viewmodels/app_state_provider.dart';
@@ -27,6 +28,7 @@ import 'Constants/app_keys.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  setSystemUI();
   final prefsService = await SharedPreferencesService.getInstance();
 
   final onboardingComplete =

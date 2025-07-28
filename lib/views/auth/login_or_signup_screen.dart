@@ -76,13 +76,14 @@ class _LoginOrSignupScreenState extends State<LoginOrSignupScreen> {
       await viewModel.login(_mobileController.text);
 
       if (viewModel.errorMessage.isEmpty) {
-        Navigator.push(
+        Navigator.pushAndRemoveUntil(
           context,
           MaterialPageRoute(
             builder:
                 (context) =>
                     OtpVerification(phoneNumber: _mobileController.text),
           ),
+          (Route<dynamic> route) => false, // ⬅️ This line is required
         );
       } else {
         final isSuccess = viewModel.errorMessage.toLowerCase().contains(
