@@ -102,14 +102,24 @@ class Product {
 
   factory Product.fromJson(Map<String, dynamic> json) {
     return Product(
-      id: json['id'],
-      name: json['name'],
-      salePrice: json['salePrice'],
-      discount: json['discount'],
-      imageUrl: json['imageUrl'],
-      gst: json['gst'],
-      unit: json['unit'],
+      id: json['id'] ?? '',
+      name: json['name'] ?? '',
+      salePrice: json['salePrice'].toString(),
+      discount: json['discount'].toString(),
+      gst: json['gst'].toString(),
+      unit: json['unit'] ?? '',
+      imageUrl: json['imageUrl']?.toString(),
     );
+
+    // return Product(
+    //   id: json['id'],
+    //   name: json['name'],
+    //   salePrice: json['salePrice'],
+    //   discount: json['discount'],
+    //   imageUrl: json['imageUrl'],
+    //   gst: json['gst'],
+    //   unit: json['unit'],
+    // );
   }
 
   Map<String, dynamic> toJson() {

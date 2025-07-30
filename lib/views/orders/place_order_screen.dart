@@ -473,22 +473,22 @@ class _BillingScreenState extends State<BillingScreen> {
                                 },
                                 onPaymentFailure: () {
                                   // Optionally handle failure
-                                }, 
+                                },
                               );
                             },
 
                     // onPressed:
                     //     placeOrderController.isLoading ? null : _placeOrder,
-                    // style: ElevatedButton.styleFrom(
-                    //   backgroundColor: Colors.amber[700],
-                    //   padding: const EdgeInsets.symmetric(
-                    //     horizontal: 30,
-                    //     vertical: 14,
-                    //   ),
-                    //   shape: RoundedRectangleBorder(
-                    //     borderRadius: BorderRadius.circular(8),
-                    //   ),
-                    // ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.amber[700],
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 30,
+                        vertical: 8,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(25),
+                      ),
+                    ),
                     child:
                         placeOrderController.isLoading
                             ? const SizedBox(
@@ -498,7 +498,10 @@ class _BillingScreenState extends State<BillingScreen> {
                             )
                             : const Text(
                               "Place Order",
-                              style: TextStyle(color: Colors.black),
+                              style: TextStyle(
+                                color: AppColors.white,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                   ),
                 ],

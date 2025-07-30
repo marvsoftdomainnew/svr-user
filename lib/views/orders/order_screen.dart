@@ -93,9 +93,11 @@ class _OrderScreenState extends State<OrderScreen>
                       ),
                     ),
                     const SizedBox(height: 12),
+
                     TextFormField(
+                      controller: reasonController, // 🔧 ADD THIS
                       maxLines: 4,
-                      maxLength: 50, // Approx. 100 words
+                      maxLength: 50,
                       decoration: InputDecoration(
                         hintText: 'Write your comment here...',
                         fillColor: Colors.white,
@@ -106,13 +108,21 @@ class _OrderScreenState extends State<OrderScreen>
                           borderSide: BorderSide(color: Colors.grey.shade300),
                         ),
                       ),
+                      validator: (value) {
+                        if (value == null || value.trim().isEmpty) {
+                          return 'Please enter a cancellation reason.';
+                        }
+                        return null;
+                      },
                       onChanged: (text) {
                         final words = _wordCount(text);
                         setState(() => _currentWordCount = words);
                         if (words > _maxWords) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
-                              content: Text("Maximum 50 chartors allowed."),
+                              content: Text(
+                                "Maximum 50 characters allowed.",
+                              ), // also correct typo: "chartors"
                               backgroundColor: Colors.red,
                             ),
                           );
@@ -120,6 +130,32 @@ class _OrderScreenState extends State<OrderScreen>
                       },
                     ),
 
+                    // TextFormField(
+                    //   maxLines: 4,
+                    //   maxLength: 50, // Approx. 100 words
+                    //   decoration: InputDecoration(
+                    //     hintText: 'Write your comment here...',
+                    //     fillColor: Colors.white,
+                    //     filled: true,
+                    //     contentPadding: const EdgeInsets.all(16),
+                    //     border: OutlineInputBorder(
+                    //       borderRadius: BorderRadius.circular(12),
+                    //       borderSide: BorderSide(color: Colors.grey.shade300),
+                    //     ),
+                    //   ),
+                    //   onChanged: (text) {
+                    //     final words = _wordCount(text);
+                    //     setState(() => _currentWordCount = words);
+                    //     if (words > _maxWords) {
+                    //       ScaffoldMessenger.of(context).showSnackBar(
+                    //         const SnackBar(
+                    //           content: Text("Maximum 50 chartors allowed."),
+                    //           backgroundColor: Colors.red,
+                    //         ),
+                    //       );
+                    //     }
+                    //   },
+                    // ),
                     const SizedBox(height: 20),
 
                     Row(
@@ -190,7 +226,10 @@ class _OrderScreenState extends State<OrderScreen>
                               },
                               child: const Text(
                                 "Confirm Cancel",
-                                style: TextStyle(color: AppColors.white, fontWeight: FontWeight.bold),
+                                style: TextStyle(
+                                  color: AppColors.white,
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
                             ),
                           ),
