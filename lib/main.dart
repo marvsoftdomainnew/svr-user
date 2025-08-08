@@ -1,3 +1,5 @@
+import 'package:device_preview/device_preview.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:svr/roots/app_routes.dart';
@@ -8,8 +10,7 @@ import 'package:svr/utils/thems/app_theme.dart';
 import 'package:svr/viewmodels/add_to_cart_provider.dart';
 import 'package:svr/viewmodels/app_state_provider.dart';
 import 'package:svr/viewmodels/book_services_controller.dart';
-import 'package:svr/viewmodels/booked_service_list_provider.dart'
-    show BookedServiceListProvider;
+import 'package:svr/viewmodels/booked_service_list_provider.dart';
 import 'package:svr/viewmodels/cancel_order_controller.dart';
 import 'package:svr/viewmodels/cancel_service_controller.dart';
 import 'package:svr/viewmodels/cart_item_list_controller.dart';
@@ -56,7 +57,9 @@ Future<void> main() async {
     MultiProvider(
       providers: [
         Provider<SharedPreferencesService>.value(value: prefsService),
-        ChangeNotifierProvider<AppStateProvider>.value(value: appStateProvider),
+        ChangeNotifierProvider<AppStateProvider>.value(
+          value: appStateProvider,
+        ),
         ChangeNotifierProvider<LoginOrSignupViewModel>(
           create: (_) => LoginOrSignupViewModel(),
         ),
@@ -72,12 +75,18 @@ Future<void> main() async {
         ChangeNotifierProvider(create: (_) => CartItemController()),
         ChangeNotifierProvider(create: (_) => OrderListProvider()),
         ChangeNotifierProvider(create: (_) => RemoveCartItemController()),
-        ChangeNotifierProvider(create: (_) => UpdateCartQuantityController()),
+        ChangeNotifierProvider(
+          create: (_) => UpdateCartQuantityController(),
+        ),
         ChangeNotifierProvider(create: (_) => OrderPlaceController()),
-        ChangeNotifierProvider(create: (_) => BookedServiceListProvider()),
+        ChangeNotifierProvider(
+          create: (_) => BookedServiceListProvider(),
+        ),
         ChangeNotifierProvider(create: (_) => CancelServiceController()),
         ChangeNotifierProvider(create: (_) => CancelOrderController()),
-        ChangeNotifierProvider(create: (context) => PaymentProvider(context)),
+        ChangeNotifierProvider(
+          create: (context) => PaymentProvider(context),
+        ),
       ],
       child: MyApp(initialRoute: initialRoute),
     ),
@@ -94,6 +103,8 @@ class MyApp extends StatelessWidget {
     return Consumer<AppStateProvider>(
       builder: (context, appState, _) {
         return MaterialApp(
+          builder: DevicePreview.appBuilder,
+          useInheritedMediaQuery: true,
           debugShowCheckedModeBanner: false,
           title: 'SVR',
           theme: AppTheme.lightTheme,

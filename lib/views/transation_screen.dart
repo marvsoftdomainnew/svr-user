@@ -53,6 +53,7 @@ class _TransationScreenState extends State<TransationScreen> {
           itemBuilder: (context, index) {
             final tx = transactions[index];
             return Card(
+              color: AppColors.white,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),
@@ -72,6 +73,7 @@ class _TransationScreenState extends State<TransationScreen> {
                           style: const TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 16,
+                            color: AppColors.black
                           ),
                         ),
                         Container(

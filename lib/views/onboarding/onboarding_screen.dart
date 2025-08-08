@@ -71,7 +71,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       children: [
         Image.asset(
           page["image"]!,
-          fit: BoxFit.cover,
+          fit: BoxFit.fill,
         ),
         Container(color: Colors.black.withOpacity(0.2)),
         Padding(
@@ -108,23 +108,23 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: SafeArea(
-        child: Stack(
-          children: [
-            PageView.builder(
-              controller: _pageController,
-              itemCount: _pages.length,
-              onPageChanged: (index) {
-                setState(() => _currentIndex = index);
-              },
-              itemBuilder: (_, index) => _buildPage(_pages[index]),
-            ),
-            Align(
-              alignment: Alignment.bottomCenter,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 20),
-                width: double.infinity,
-                color: AppColors.lightPrimary.withOpacity(0.6),
+      body: Stack(
+        children: [
+          PageView.builder(
+            controller: _pageController,
+            itemCount: _pages.length,
+            onPageChanged: (index) {
+              setState(() => _currentIndex = index);
+            },
+            itemBuilder: (_, index) => _buildPage(_pages[index]),
+          ),
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 24.0),
+              width: double.infinity,
+              color: AppColors.lightPrimary.withOpacity(0.4),
+              child: SafeArea(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -143,17 +143,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         ),
                       ),
                     ),
-                    const SizedBox(height: 20),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        // Skip Button
                         TextButton(
                           onPressed: _skip,
                           child: const Text("Skip", style: TextStyle(color: AppColors.darkprimary,
                           fontSize: 20)),
                         ),
-                        // Next Button or Get Started Button (based on page index)
                         TextButton(
                           onPressed: _nextPage,
                           child: Text(
@@ -167,8 +164,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 ),
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

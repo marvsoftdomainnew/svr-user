@@ -38,8 +38,7 @@ dependencies:
   fluttertoast:
   carousel_slider:
   razorpay_flutter:
-    
-
+  device_preview:
 
 
 dev_dependencies:
