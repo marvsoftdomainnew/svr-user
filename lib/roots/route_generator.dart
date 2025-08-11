@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:svr/views/auth/login_or_signup_screen%20copy.dart';
+import 'package:svr/views/auth/otp_verification%20copy.dart';
 import 'package:svr/views/auth/otp_verification.dart';
 import 'package:svr/views/dashboard/cart_screen.dart';
 import 'package:svr/views/profile/profile_screen.dart';
@@ -22,7 +24,7 @@ class RouteGenerator {
         return _buildPageRoute(ProfileScreen(), settings);
       case AppRoutes.editprofile:
         return _buildPageRoute(EditProfileScreen(), settings);
-        case AppRoutes.otpVerification:
+      case AppRoutes.otpVerification:
         final args = settings.arguments as Map<String, dynamic>?;
         final phoneNumber = args?['phoneNumber'] ?? '';
         return _buildPageRoute(OtpVerification(phoneNumber: phoneNumber), settings);

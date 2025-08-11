@@ -43,12 +43,12 @@ class PhoneKeypad extends StatelessWidget {
           ),
         Row(
           children: [
-            numButton('.', isEnabled: false),
+            numButton('', isEnabled: false),
             numButton('0'),
             Expanded(
               flex: 1,
               child: IconButton(
-                icon: const Icon(Icons.backspace_outlined),
+                icon: Icon(Icons.backspace_outlined),
                 onPressed: onBackspace,
               ),
             ),

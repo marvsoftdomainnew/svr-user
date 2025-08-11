@@ -31,7 +31,6 @@ class PhoneInputSection extends StatelessWidget {
               'Enter your Mobile Number',
               style: TextStyle(
                 fontSize: 22,
-                color: Colors.black,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -47,13 +46,13 @@ class PhoneInputSection extends StatelessWidget {
             ),
             const SizedBox(height: 30),
             TextField(
+              
               controller: controller,
               focusNode: focusNode,
               readOnly: true,
               showCursor: true,
               style: const TextStyle(
                 fontSize: 22,
-                color: AppColors.black,
                 fontWeight: FontWeight.w600,
               ),
               decoration: const InputDecoration(
