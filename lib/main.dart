@@ -108,7 +108,7 @@ class MyApp extends StatelessWidget {
           debugShowCheckedModeBanner: false,
           title: 'SVR',
           theme: AppTheme.lightTheme,
-          darkTheme: AppTheme.darkTheme,
+          darkTheme: AppTheme.lightTheme,
           themeMode: appState.themeMode,
           initialRoute: initialRoute,
           onGenerateRoute: RouteGenerator.generateRoute,

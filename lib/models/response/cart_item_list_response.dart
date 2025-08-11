@@ -81,6 +81,46 @@ class CartItem {
   }
 }
 
+class ProductImage {
+  final String id;
+  final String productId;
+  final String image;
+  final String status;
+  final String createdAt;
+  final String updatedAt;
+
+  ProductImage({
+    required this.id,
+    required this.productId,
+    required this.image,
+    required this.status,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+
+  factory ProductImage.fromJson(Map<String, dynamic> json) {
+    return ProductImage(
+      id: json['id'] ?? '',
+      productId: json['productId'] ?? '',
+      image: json['image'] ?? '',
+      status: json['status'] ?? '',
+      createdAt: json['created_at'] ?? '',
+      updatedAt: json['updated_at'] ?? '',
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'productId': productId,
+      'image': image,
+      'status': status,
+      'created_at': createdAt,
+      'updated_at': updatedAt,
+    };
+  }
+}
+
 class Product {
   final String id;
   final String name;
@@ -88,7 +128,7 @@ class Product {
   final String discount;
   final String gst;
   final String unit;
-  final String? imageUrl;
+  final List<ProductImage> productImages;
 
   Product({
     required this.id,
@@ -97,7 +137,7 @@ class Product {
     required this.discount,
     required this.gst,
     required this.unit,
-    this.imageUrl,
+    required this.productImages,
   });
 
   factory Product.fromJson(Map<String, dynamic> json) {
@@ -108,18 +148,10 @@ class Product {
       discount: json['discount'].toString(),
       gst: json['gst'].toString(),
       unit: json['unit'] ?? '',
-      imageUrl: json['imageUrl']?.toString(),
+      productImages: (json['product_image'] as List<dynamic>? ?? [])
+          .map((img) => ProductImage.fromJson(img))
+          .toList(),
     );
-
-    // return Product(
-    //   id: json['id'],
-    //   name: json['name'],
-    //   salePrice: json['salePrice'],
-    //   discount: json['discount'],
-    //   imageUrl: json['imageUrl'],
-    //   gst: json['gst'],
-    //   unit: json['unit'],
-    // );
   }
 
   Map<String, dynamic> toJson() {
@@ -128,9 +160,9 @@ class Product {
       'name': name,
       'salePrice': salePrice,
       'discount': discount,
-      'imageUrl': imageUrl,
       'gst': gst,
       'unit': unit,
+      'product_image': productImages.map((e) => e.toJson()).toList(),
     };
   }
 }

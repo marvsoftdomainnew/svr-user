@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:svr/Constants/api_constants.dart';
 import 'package:svr/Constants/app_colors.dart';
 import 'package:svr/models/response/cart_item_list_response.dart';
 import 'package:svr/roots/app_routes.dart';
@@ -176,7 +177,9 @@ class _BillingScreenState extends State<BillingScreen> {
                                 color: Colors.grey[200],
                                 image: DecorationImage(
                                   image: NetworkImage(
-                                    item.product.imageUrl ?? '',
+                                    item.product.productImages.isNotEmpty
+                                        ? '${ApiConstants.imageurl}/${item.product.productImages[0].image}'
+                                        : 'https://www.irawaters.net/assets/images/products/parashu-ultra-secure.jpg',
                                   ),
                                   fit: BoxFit.cover,
                                 ),

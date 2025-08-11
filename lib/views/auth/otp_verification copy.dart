@@ -158,8 +158,10 @@ class _OtpVerificationScreenState extends State<OtpVerification> {
                 child: Pinput(
                   length: 6,
                   controller: otpController,
+                  // cursorColor: AppColors.primary,
                   defaultPinTheme: defaultPinTheme,
                   focusedPinTheme: focusedPinTheme,
+                  // cursorColor: Colors.red,
                   submittedPinTheme: defaultPinTheme.copyWith(
                     decoration: defaultPinTheme.decoration!.copyWith(
                       color: Colors.blue.shade50,

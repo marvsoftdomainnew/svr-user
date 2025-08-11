@@ -103,14 +103,26 @@ class _CartScreenState extends State<CartScreen> {
                                   ClipRRect(
                                     borderRadius: BorderRadius.circular(8),
                                     child: Image.network(
-                                      (item.product.imageUrl != null &&
-                                              item.product.imageUrl!.isNotEmpty ==true)
-                                          ? '${ApiConstants.imageurl}/${item.product.imageUrl?[0]}'
+                                      (item.product.productImages != null &&
+                                              item
+                                                  .product
+                                                  .productImages!
+                                                  .isNotEmpty)
+                                          ? '${ApiConstants.imageurl}/${item.product.productImages![0].image}'
                                           : 'https://www.irawaters.net/assets/images/products/parashu-ultra-secure.jpg',
                                       width: 70,
                                       height: 70,
                                       fit: BoxFit.cover,
                                     ),
+
+                                    // Image.network(
+                                    //   item.product.productImages.isNotEmpty
+                                    //       ? '${ApiConstants.imageurl}/${item.product.productImages[0].image}'
+                                    //       : 'https://www.irawaters.net/assets/images/products/parashu-ultra-secure.jpg',
+                                    //   width: 70,
+                                    //   height: 70,
+                                    //   fit: BoxFit.cover,
+                                    // ),
                                   ),
 
                                   const SizedBox(width: 12),
