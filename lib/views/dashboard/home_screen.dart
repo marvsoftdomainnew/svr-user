@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:provider/provider.dart';
 import 'package:svr/Constants/api_constants.dart';
 import 'package:svr/Constants/app_colors.dart';
@@ -332,16 +333,17 @@ class _HomeScreenState extends State<HomeScreen> {
                                 // Refresh cart
                                 await cartProvider.fetchCartItems();
 
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text(addToCartController.message),
-                                  ),
+                                Fluttertoast.showToast(
+                                  msg: addToCartController.message,
+                                  toastLength: Toast.LENGTH_SHORT,
+                                  gravity: ToastGravity.BOTTOM,
                                 );
                               } else {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text(addToCartController.message),
-                                  ),
+                                Fluttertoast.showToast(
+                                  msg: addToCartController.message,
+                                  toastLength: Toast.LENGTH_SHORT,
+                                  gravity: ToastGravity.BOTTOM,
+                                  // content: Text(addToCartController.message),
                                 );
                               }
                             },

@@ -16,7 +16,7 @@ class OrderScreen extends StatefulWidget {
 }
 
 class _OrderScreenState extends State<OrderScreen>
-    with TickerProviderStateMixin {
+    with TickerProviderStateMixin{
   late TabController _tabController;
 
   @override

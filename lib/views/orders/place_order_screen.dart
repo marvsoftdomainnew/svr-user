@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:provider/provider.dart';
 import 'package:svr/Constants/api_constants.dart';
 import 'package:svr/Constants/app_colors.dart';
@@ -91,9 +92,11 @@ class _BillingScreenState extends State<BillingScreen> {
 
     final success = await controller.placeOrder(requestData);
 
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(controller.responseMessage)));
+    Fluttertoast.showToast(
+      msg: controller.responseMessage,
+      toastLength: Toast.LENGTH_SHORT,
+      gravity: ToastGravity.BOTTOM,
+      );
 
     if (success) {
       await productController.fetchProducts();
@@ -152,7 +155,6 @@ class _BillingScreenState extends State<BillingScreen> {
                   ),
 
                   const SizedBox(height: 10),
-
                   /// Cart Items
                   ..._cartItems.map((item) {
                     final price = double.tryParse(item.product.salePrice) ?? 0;
@@ -160,10 +162,9 @@ class _BillingScreenState extends State<BillingScreen> {
                         double.tryParse(item.product.discount) ?? 0;
                     final gstPercent = double.tryParse(item.product.gst) ?? 0;
                     final offerPrice = price * (1 - discountPercent / 100);
-
                     return Card(
                       margin: const EdgeInsets.only(bottom: 10),
-                      child: Padding(
+                      child: Padding(  
                         padding: const EdgeInsets.all(12),
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -186,7 +187,6 @@ class _BillingScreenState extends State<BillingScreen> {
                               ),
                             ),
                             const SizedBox(width: 12),
-
                             /// Product Info
                             Expanded(
                               child: Column(
