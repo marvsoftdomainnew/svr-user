@@ -106,9 +106,9 @@ class _CartScreenState extends State<CartScreen> {
                                       (item.product.productImages != null &&
                                               item
                                                   .product
-                                                  .productImages!
+                                                  .productImages
                                                   .isNotEmpty)
-                                          ? '${ApiConstants.imageurl}/${item.product.productImages![0].image}'
+                                          ? '${ApiConstants.imageurl}/${item.product.productImages[0].image}'
                                           : 'https://www.irawaters.net/assets/images/products/parashu-ultra-secure.jpg',
                                       width: 70,
                                       height: 70,

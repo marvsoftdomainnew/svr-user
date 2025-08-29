@@ -49,7 +49,7 @@ class LoginOrSignupViewModel extends ChangeNotifier {
         final userJson = jsonEncode(_response?.data?.user);
         await preferencesService.setString(AppKeys.user, userJson);
 
-        bool isProfileComplete = _response?.data?.user?.isProfileComplete == 1;
+        bool isProfileComplete = _response?.data?.user.isProfileComplete == 1;
         await preferencesService.setBool(
           AppKeys.isProfileComplete,
           isProfileComplete,

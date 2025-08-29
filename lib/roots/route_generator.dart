@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:svr/views/auth/login_or_signup_screen%20copy.dart';
 import 'package:svr/views/auth/otp_verification%20copy.dart';
-import 'package:svr/views/auth/otp_verification.dart';
 import 'package:svr/views/dashboard/cart_screen.dart';
 import 'package:svr/views/profile/profile_screen.dart';
 import 'package:svr/views/services/service_screen.dart';
 import '../views/dashboard/dashboard_screen.dart';
-import '../views/auth/login_or_signup_screen.dart';
 import '../views/onboarding/onboarding_screen.dart';
 import '../views/profile/edit_profile_screen.dart';
 import 'app_routes.dart';
