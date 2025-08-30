@@ -22,6 +22,23 @@ class OrderPlacedResponse {
 }
 
 class OrderData {
+  final OrderDetails order;
+  final String razorpayKey;
+
+  OrderData({
+    required this.order,
+    required this.razorpayKey,
+  });
+
+  factory OrderData.fromJson(Map<String, dynamic> json) {
+    return OrderData(
+      order: OrderDetails.fromJson(json['order'] ?? {}),
+      razorpayKey: json['razorpay_key'] ?? '',
+    );
+  }
+}
+
+class OrderDetails {
   final String userId;
   final String orderNo;
   final double amount;
@@ -29,7 +46,7 @@ class OrderData {
   final String updatedAt;
   final String createdAt;
 
-  OrderData({
+  OrderDetails({
     required this.userId,
     required this.orderNo,
     required this.amount,
@@ -38,8 +55,8 @@ class OrderData {
     required this.createdAt,
   });
 
-  factory OrderData.fromJson(Map<String, dynamic> json) {
-    return OrderData(
+  factory OrderDetails.fromJson(Map<String, dynamic> json) {
+    return OrderDetails(
       userId: json['userId'] ?? '',
       orderNo: json['orderNo'] ?? '',
       amount: (json['amount'] ?? 0).toDouble(),

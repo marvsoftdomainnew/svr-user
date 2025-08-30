@@ -180,7 +180,6 @@ class _BillingScreenState extends State<BillingScreen> {
               child: ListView(
                 padding: const EdgeInsets.all(12),
                 children: [
-                  // Address Card
                   Card(
                     child: ListTile(
                       leading: const Icon(
@@ -193,7 +192,6 @@ class _BillingScreenState extends State<BillingScreen> {
                   ),
                   const SizedBox(height: 10),
 
-                  // Service or Cart Items
                   if (isServiceBooking)
                     Card(
                       child: Padding(
@@ -556,6 +554,9 @@ class _BillingScreenState extends State<BillingScreen> {
                                   name: profile.name ?? "SVR User",
                                   contact: profile.mobile ?? "0000000000",
                                   email: profile.email ?? "test@example.com",
+                                  razorpayKey: orderData.razorpayKey,
+                                  orderId: orderDetails.id, // ✅ backend se aaya
+
                                   onPaymentSuccess: () async {
                                     await _placeOrder();
                                   },

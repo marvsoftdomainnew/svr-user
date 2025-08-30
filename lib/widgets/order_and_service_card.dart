@@ -22,81 +22,109 @@ class OrderCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: onTap,
-      child: Container(
-        margin: const EdgeInsets.symmetric(vertical: 8),
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          border: Border.all(color: Colors.grey.shade300),
-          borderRadius: BorderRadius.circular(8),
+      child: Card(
+        elevation: 3,
+        margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
         ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (type == OrderType.order)
-              ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: Image.network(
-                  'https://www.irawaters.net/assets/images/products/parashu-ultra-secure.jpg',
-                  width: 80,
-                  height: 80,
-                  fit: BoxFit.cover,
-                  errorBuilder:
-                      (_, __, ___) => Container(
-                        width: 80,
-                        height: 80,
-                        color: Colors.grey[300],
-                        child: const Icon(Icons.broken_image),
-                      ),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (type == OrderType.order)
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: Image.network(
+                    'https://www.irawaters.net/assets/images/products/parashu-ultra-secure.jpg',
+                    width: 72,
+                    height: 72,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => Container(
+                      width: 72,
+                      height: 72,
+                      color: Colors.grey[200],
+                      child: const Icon(Icons.broken_image, color: Colors.grey),
+                    ),
+                  ),
                 ),
+              if (type == OrderType.order) const SizedBox(width: 14),
+              Expanded(
+                child: type == OrderType.order
+                    ? _buildOrderInfo(data as Order)
+                    : _buildServiceInfo(data as ServiceBooking),
               ),
-            
-            const SizedBox(width: 12),
-            Expanded(
-              child:
-                  type == OrderType.order
-                      ? _buildOrderInfo(data as Order)
-                      : _buildServiceInfo(data as ServiceBooking),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
 
-  Widget buildStatusButton(String? status) {
+  /// Status chip instead of plain button
+  Widget buildStatusChip(String? status) {
     final lowerStatus = (status ?? '').toLowerCase();
 
-    if (lowerStatus == 'cancelled') {
-      return ElevatedButton(
-        onPressed: null,
-        child: const Text("Cancelled", style: TextStyle(color: Colors.grey)),
-        style: OutlinedButton.styleFrom(
-          side: const BorderSide(color: Colors.grey),
-          visualDensity: VisualDensity.compact,
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        ),
-      );
-    } else if (lowerStatus == 'completed') {
-      return OutlinedButton.icon(
-        onPressed: null,
-        label: const Text("Completed", style: TextStyle(color: Colors.green)),
-        style: OutlinedButton.styleFrom(
-          side: const BorderSide(color: Colors.green),
-          visualDensity: VisualDensity.compact,
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        ),
-      );
-    } else {
-      return OutlinedButton.icon(
-        onPressed: onCancel,
-        label: const Text("Cancel", style: TextStyle(color: Colors.red)),
-        style: OutlinedButton.styleFrom(
-          side: const BorderSide(color: Colors.red),
-          visualDensity: VisualDensity.compact,
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        ),
-      );
+    Color bg = Colors.grey.shade200;
+    Color fg = Colors.grey.shade700;
+    IconData icon = Icons.info_outline;
+
+    switch (lowerStatus) {
+      case 'pending':
+        bg = Colors.orange.shade100;
+        fg = Colors.orange.shade800;
+        icon = Icons.hourglass_bottom;
+        break;
+      case 'accepted':
+        bg = Colors.blue.shade100;
+        fg = Colors.blue.shade800;
+        icon = Icons.check_circle_outline;
+        break;
+      case 'completed':
+        bg = Colors.green.shade100;
+        fg = Colors.green.shade800;
+        icon = Icons.done_all;
+        break;
+      case 'cancelled':
+        bg = Colors.red.shade100;
+        fg = Colors.red.shade800;
+        icon = Icons.cancel_outlined;
+        break;
+      case 'processing':
+        bg = Colors.amber.shade100;
+        fg = Colors.amber.shade800;
+        icon = Icons.sync;
+        break;
+      case 'verified':
+        bg = Colors.purple.shade100;
+        fg = Colors.purple.shade800;
+        icon = Icons.verified;
+        break;
     }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(30),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 16, color: fg),
+          const SizedBox(width: 4),
+          Text(
+            (status ?? '').toUpperCase(),
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: fg,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _buildOrderInfo(Order order) {
@@ -104,20 +132,18 @@ class OrderCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Order No: ${order.orderNo}',
-          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-        ),
-        const SizedBox(height: 4),
-        Text("Amount: ₹${order.amount}"),
-        Text("Pay Mode: ${order.payMode}"),
-        Text(
-          "Status: ${order.status}",
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            color: getStatusColor(order.status),
+          "Order #${order.orderNo}",
+          style: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w700,
           ),
         ),
-        // Bottom-right aligned button
+        const SizedBox(height: 6),
+        Text("Amount: ₹${order.amount}",
+            style: const TextStyle(fontSize: 14)),
+        Text("Pay Mode: ${order.payMode}",
+            style: const TextStyle(fontSize: 14, color: Colors.black87)),
+        const SizedBox(height: 8),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
@@ -125,7 +151,7 @@ class OrderCard extends StatelessWidget {
               order.createdAt.split("T").first,
               style: const TextStyle(fontSize: 12, color: Colors.grey),
             ),
-            buildStatusButton(order.status),
+            buildStatusChip(order.status),
           ],
         ),
       ],
@@ -133,60 +159,31 @@ class OrderCard extends StatelessWidget {
   }
 
   Widget _buildServiceInfo(ServiceBooking booking) {
-    return Row(
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Left: Service info
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                booking.service.name,
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text("Rate: ₹${booking.service.rate}"),
-              Text(
-                "Status: ${booking.status}",
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  color: getStatusColor(booking.status),
-                ),
-              ),
-              Text(
-                "Booked on: ${booking.createdAt.split("T").first}",
-                style: const TextStyle(fontSize: 12, color: Colors.grey),
-              ),
-            ],
+        Text(
+          booking.service.name,
+          style: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w700,
           ),
         ),
-        const SizedBox(width: 8),
-        // Right: Status button
-        buildStatusButton(booking.status),
+        const SizedBox(height: 6),
+        Text("Rate: ₹${booking.service.rate}",
+            style: const TextStyle(fontSize: 14)),
+        const SizedBox(height: 6),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              "Booked on: ${booking.createdAt.split("T").first}",
+              style: const TextStyle(fontSize: 12, color: Colors.grey),
+            ),
+            buildStatusChip(booking.status),
+          ],
+        ),
       ],
     );
-  }
-
-  Color getStatusColor(String? status) {
-    switch (status?.toLowerCase()) {
-      case 'pending':
-        return Colors.orange;
-      case 'accepted':
-        return Colors.blue;
-      case 'completed':
-        return Colors.green;
-      case 'cancelled':
-        return Colors.red;
-      case 'processing':
-        return Colors.amber;
-      case 'verified':
-        return Colors.purple;
-      default:
-        return Colors.grey;
-    }
   }
 }
