@@ -303,7 +303,7 @@ class _BillingScreenState extends State<BillingScreen> {
                                         ),
                                       ],
                                     ),
-                                    const SizedBox(height: 8),
+                                    const SizedBox(height: 4),
                                     Row(
                                       mainAxisAlignment:
                                           MainAxisAlignment.spaceBetween,
@@ -313,6 +313,7 @@ class _BillingScreenState extends State<BillingScreen> {
                                             IconButton(
                                               icon: const Icon(
                                                 Icons.remove_circle_outline,
+                                                size: 20,
                                               ),
                                               onPressed: () async {
                                                 if (item.quantity > 1 &&
@@ -345,6 +346,7 @@ class _BillingScreenState extends State<BillingScreen> {
                                             IconButton(
                                               icon: const Icon(
                                                 Icons.add_circle_outline,
+                                                size: 20,
                                               ),
                                               onPressed: () async {
                                                 if (!updateController

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:svr/Constants/app_colors.dart';
 import 'package:svr/models/response/booked_services_response.dart';
 import 'package:svr/models/response/order_list_response.dart';
 
@@ -49,13 +48,8 @@ class OrderCard extends StatelessWidget {
                         child: const Icon(Icons.broken_image),
                       ),
                 ),
-              )
-            else
-              const Icon(
-                Icons.cleaning_services,
-                color: AppColors.primary,
-                size: 50,
               ),
+            
             const SizedBox(width: 12),
             Expanded(
               child:
