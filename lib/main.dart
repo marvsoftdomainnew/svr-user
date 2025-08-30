@@ -15,6 +15,7 @@ import 'package:svr/viewmodels/cancel_service_controller.dart';
 import 'package:svr/viewmodels/cart_item_list_controller.dart';
 import 'package:svr/viewmodels/login_or_signup_viewmodel.dart';
 import 'package:svr/viewmodels/order_list_provider.dart';
+import 'package:svr/viewmodels/otp_verify_viewmodel.dart';
 import 'package:svr/viewmodels/payment_controller.dart';
 import 'package:svr/viewmodels/place_order_controller.dart';
 import 'package:svr/viewmodels/product_controller.dart';
@@ -86,6 +87,7 @@ Future<void> main() async {
         ChangeNotifierProvider(
           create: (context) => PaymentProvider(context),
         ),
+        ChangeNotifierProvider(create:  (context) => VerifyOtpViewModel())
       ],
       child: MyApp(initialRoute: initialRoute),
     ),

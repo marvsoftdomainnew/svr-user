@@ -1,269 +1,140 @@
-// import 'package:flutter/material.dart';
-// import 'package:flutter/services.dart';
-// import '../../Constants/app_colors.dart';
-// import '../../Constants/app_keys.dart';
-// import '../../roots/app_routes.dart';
-// import '../../services/sharedpreferences_service.dart';
-// import '../../utils/helpers/orientation_lock.dart';
-// import '../../widgets/custom_button.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:pinput/pinput.dart';
+import 'package:provider/provider.dart';
+import 'package:svr/constants/app_colors.dart';
+import 'package:svr/roots/app_routes.dart';
+import 'package:svr/viewmodels/otp_verify_viewmodel.dart';
+import 'package:svr/widgets/custom_button.dart';
 
-// class OtpVerification extends StatefulWidget {
-//   const OtpVerification({Key? key, required String phoneNumber})
-//     : super(key: key);
+class OtpVerification extends StatefulWidget {
+  final String phoneNumber;
+  final String otp; // server se aaya OTP (testing ke liye show kar sakte ho)
 
-//   @override
-//   State<OtpVerification> createState() => _OtpVerificationScreenState();
-// }
+  const OtpVerification({
+    Key? key,
+    required this.phoneNumber,
+     required this.otp,
+  }) : super(key: key);
 
-// class _OtpVerificationScreenState extends State<OtpVerification> {
-//   final TextEditingController _otpController = TextEditingController();
-//   late SharedPreferencesService preferencesService;
+  @override
+  State<OtpVerification> createState() => _OtpVerificationScreenState();
+}
 
-//   // final AppController _appController = Get.put(AppController());
-//   final FocusNode _focusNode = FocusNode();
+class _OtpVerificationScreenState extends State<OtpVerification> {
+  final TextEditingController otpController = TextEditingController();
+  final FocusNode _focusNode = FocusNode();
+  bool isVerifyButtonEnabled = false;
 
-//   bool isVerifyButtonEnabled = false;
-//   late final bool isFromChangePassword;
-//   late final bool isFromAdharVerify;
-//   late final String? newPassword;
-//   late final String? token;
-//   late final String? clientId;
-//   late final int? aadharNumber;
+  @override
+  void initState() {
+    super.initState();
+    _focusNode.requestFocus();
+    _setSystemUIOverlayStyle();
+  }
 
-//   @override
-//   void initState() {
-//     super.initState();
-//     _initializePreferencesService();
-//     // _initializeArguments();
-//     _setSystemUIOverlayStyle();
-//     _focusNode.requestFocus();
-//   }
+  void _setSystemUIOverlayStyle() {
+    SystemChrome.setSystemUIOverlayStyle(
+      const SystemUiOverlayStyle(
+        statusBarColor: AppColors.white,
+        statusBarIconBrightness: Brightness.dark,
+      ),
+    );
+  }
 
-//   Future<void> _initializePreferencesService() async {
-//     preferencesService = await SharedPreferencesService.getInstance();
-//   }
+  @override
+  void dispose() {
+    otpController.dispose();
+    _focusNode.dispose();
+    super.dispose();
+  }
 
-//   // void _initializeArguments() {
-//   //   final args = Get.arguments as Map<String, dynamic>? ?? {};
-//   //   token = args['token'];
-//   //   isFromChangePassword = args['isFromChangePassword'] ?? false;
-//   //   newPassword = args['NewPassword'];
-//   //   isFromAdharVerify = args['isFromAdharVerify'] ?? false;
-//   //   clientId = args['client_id'];
-//   //   aadharNumber = args['aadhar_number'];
-//   // }
+  @override
+  Widget build(BuildContext context) {
+    final otpVM = Provider.of<VerifyOtpViewModel>(context);
 
-//   void _setSystemUIOverlayStyle() {
-//     SystemChrome.setSystemUIOverlayStyle(
-//       const SystemUiOverlayStyle(
-//         statusBarColor: AppColors.white,
-//         statusBarIconBrightness: Brightness.dark,
-//       ),
-//     );
-//   }
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text("OTP Verification"),
+        centerTitle: true,
+      ),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Image.asset("lib/assets/images/otp.png", width: 200),
+              const SizedBox(height: 16),
+              Text(
+                "We have sent a 6-digit code to ${widget.phoneNumber}",
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 8),
+              Text("Your OTP is: ${widget.otp}", style: const TextStyle(color: Colors.red)),
+              const SizedBox(height: 30),
 
-//   @override
-//   void dispose() {
-//     _otpController.dispose();
-//     _focusNode.dispose();
-//     _setSystemUIOverlayStyle();
-//     super.dispose();
-//   }
+              // ✅ Pinput
+              Pinput(
+                length: 6,
+                controller: otpController,
+                focusNode: _focusNode,
+                defaultPinTheme: PinTheme(
+                  width: 50,
+                  height: 60,
+                  textStyle: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                  decoration: BoxDecoration(
+                    border: Border.all(color: Colors.grey.shade400),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                onChanged: (_) => _updateVerifyButtonState(),
+              ),
+              const SizedBox(height: 40),
 
-//   @override
-//   Widget build(BuildContext context) {
-//     return OrientationLock(
-//       child: Scaffold(
-//         appBar: AppBar(
-//           title: const Text(
-//             'OTP verification',
-//             style: TextStyle(fontSize: 22, fontWeight: FontWeight.w600),
-//           ),
-//           centerTitle: true,
-//           leading: IconButton(
-//             icon: const Icon(Icons.arrow_back),
-//             onPressed: () {
-//               if (Navigator.canPop(context)) {
-//                 Navigator.pop(context);
-//               } else {
-//                 print("Nothing to pop!");
-//               }
-//             },
-//           ),
-//           // backgroundColor: Colors.white,
-//           // foregroundColor: Colors.black,
-//           // elevation: 0,
-//         ),
-//         body: SafeArea(
-//           child: Column(
-//             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-//             children: [_buildOtpInputSection(), _buildKeypadSection()],
-//           ),
-//         ),
-//       ),
-//     );
-//   }
+              // ✅ Verify Button
+              CustomButton(
+                backgroundColor: AppColors.primary,
+                borderRadius: 25,
+                text: otpVM.isLoading ? "Verifying..." : "Verify OTP",
+                onPressed: isVerifyButtonEnabled && !otpVM.isLoading
+                    ? () async {
+                        await otpVM.verifyOtp(widget.phoneNumber, otpController.text.trim());
 
-//   Widget _buildOtpInputSection() {
-//     return Padding(
-//       padding: const EdgeInsets.symmetric(horizontal: 16),
-//       child: Column(
-//         crossAxisAlignment: CrossAxisAlignment.start,
-//         children: [
-//           const SizedBox(height: 40),
-//           const Text(
-//             'OTP verification',
-//             style: TextStyle(fontSize: 22, fontWeight: FontWeight.w600),
-//           ),
-//           const SizedBox(height: 5),
-//           const Text(
-//             'We have sent a 6-digit code to your registered mobile number.\nIf you do not receive the email, please check your Spam folder.',
-//             style: TextStyle(
-//               fontSize: 14,
-//               fontFamily: 'Nunito',
-//               color: AppColors.grey,
-//               fontWeight: FontWeight.w400,
-//             ),
-//           ),
-//           const SizedBox(height: 30),
-//           _buildOtpField(),
-//           const SizedBox(height: 120),
-//           CustomButton(
-//             // label: 'Verify OTP',
-//             // onPressed: isVerifyButtonEnabled ? _verifyOtp : null,
-//             // isEnabled: isVerifyButtonEnabled,
-//             backgroundColor: AppColors.primary,
-//             text: 'Verify OTP',
-//             onPressed: () async {
-//               await preferencesService.setBool(AppKeys.isLoggedIn, true);
-//               final prefs = await SharedPreferencesService.getInstance();
+                        if (otpVM.errorMessage.isEmpty) {
+                          bool isProfileComplete = otpVM.response?.data?.user?.isProfileComplete == 1;
+                          if (isProfileComplete) {
+                            Navigator.pushNamedAndRemoveUntil(
+                              context,
+                              AppRoutes.dashboard,
+                              (route) => false,
+                            );
+                          } else {
+                            Navigator.pushNamedAndRemoveUntil(
+                              context,
+                              AppRoutes.editprofile,
+                              arguments: {'isFromOtp': true},
+                              (route) => false,
+                            );
+                          }
+                        } else {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text(otpVM.errorMessage)),
+                          );
+                        }
+                      }
+                    : null,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 
-//               bool isProfileComplete =
-//                   prefs.getBool(AppKeys.isProfileComplete) ?? false;
-
-//               if (isProfileComplete) {
-//                 Navigator.pushNamedAndRemoveUntil(
-//                   context,
-//                   AppRoutes.dashboard,
-//                   (route) => false,
-//                 );
-//               } else {
-//                 Navigator.pushNamedAndRemoveUntil(
-//                   context,
-//                   AppRoutes.editprofile,
-
-//                   arguments: {'isFromOtp': true},
-//                   (route) => false,
-//                 );
-//               }
-//             },
-//           ),
-//           const SizedBox(height: 5),
-//         ],
-//       ),
-//     );
-//   }
-
-//   Widget _buildOtpField() {
-//     return TextField(
-//       controller: _otpController,
-//       focusNode: _focusNode,
-//       readOnly: true,
-//       showCursor: true,
-//       textAlign: TextAlign.center,
-//       style: const TextStyle(
-//         fontSize: 22,
-//         color: AppColors.black,
-//         fontWeight: FontWeight.w600,
-//       ),
-//       decoration: const InputDecoration(
-//         hintText: 'Enter 6-digit OTP',
-//         hintStyle: TextStyle(
-//           fontSize: 22,
-//           color: AppColors.grey,
-//           fontWeight: FontWeight.w600,
-//         ),
-//         border: InputBorder.none,
-//         focusedBorder: InputBorder.none,
-//         contentPadding: EdgeInsets.symmetric(vertical: 10.0),
-//       ),
-//     );
-//   }
-
-//   Widget _buildKeypadSection() {
-//     return Column(
-//       children: [
-//         ...List.generate(3, (i) => _buildKeypadRow(1 + 3 * i)),
-//         _buildSpecialKeypadRow(),
-//       ],
-//     );
-//   }
-
-//   Widget _buildKeypadRow(int start) {
-//     return Row(
-//       children: List.generate(
-//         3,
-//         (index) => _buildNumButton((start + index).toString()),
-//       ),
-//     );
-//   }
-
-//   Widget _buildSpecialKeypadRow() {
-//     return Row(
-//       children: [
-//         const Spacer(),
-//         _buildNumButton('0'),
-//         Expanded(flex: 1, child: _buildBackspaceButton()),
-//       ],
-//     );
-//   }
-
-//   Widget _buildNumButton(String text) {
-//     return Expanded(
-//       child: Padding(
-//         padding: const EdgeInsets.all(7.0),
-//         child: TextButton(
-//           onPressed: () {
-//             if (_otpController.text.length < 6) {
-//               setState(() {
-//                 _otpController.text += text;
-//                 _updateVerifyButtonState();
-//               });
-//             }
-//           },
-//           child: Text(
-//             text,
-//             style: const TextStyle(
-//               fontSize: 24,
-//               fontWeight: FontWeight.w400,
-//               color: AppColors.primary,
-//             ),
-//           ),
-//         ),
-//       ),
-//     );
-//   }
-
-//   Widget _buildBackspaceButton() {
-//     return IconButton(
-//       icon: const Icon(Icons.backspace_outlined),
-//       onPressed: () {
-//         if (_otpController.text.isNotEmpty) {
-//           setState(() {
-//             _otpController.text = _otpController.text.substring(
-//               0,
-//               _otpController.text.length - 1,
-//             );
-//             _updateVerifyButtonState();
-//           });
-//         }
-//       },
-//     );
-//   }
-
-//   void _updateVerifyButtonState() {
-//     setState(() {
-//       isVerifyButtonEnabled = _otpController.text.length == 6;
-//     });
-//   }
-// }
+  void _updateVerifyButtonState() {
+    setState(() {
+      isVerifyButtonEnabled = otpController.text.length == 6;
+    });
+  }
+}

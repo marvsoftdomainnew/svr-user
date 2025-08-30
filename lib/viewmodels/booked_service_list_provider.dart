@@ -11,10 +11,10 @@ class BookedServiceListProvider with ChangeNotifier {
 
   bool get isLoading => _isLoading;
   String get message => _message;
-  List<ServiceBooking> get orders => _bookedservices;
+  List<ServiceBooking> get services => _bookedservices;
   int get orderCount => _bookedservices.length;
 
-  Future<void> fetchOrders() async {
+  Future<void> fetchBookedServices() async {
   _isLoading = true;
   _message = '';
   notifyListeners();

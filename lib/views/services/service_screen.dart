@@ -5,7 +5,7 @@ import 'package:svr/viewmodels/services_controller.dart';
 import 'package:svr/views/services/service_detail.dart';
 
 class ServiceScreen extends StatefulWidget {
- final bool fromAddedButton;
+  final bool fromAddedButton;
 
   const ServiceScreen({super.key, this.fromAddedButton = false});
 
@@ -26,7 +26,11 @@ class _ServiceScreenState extends State<ServiceScreen> {
       appBar: AppBar(
         title: const Text(
           "Our Services",
-          style: TextStyle(color: AppColors.white, fontWeight: FontWeight.bold),
+          style: TextStyle(
+            color: AppColors.white,
+            fontWeight: FontWeight.bold,
+            fontSize: 22,
+          ),
         ),
         backgroundColor: AppColors.primary,
         elevation: 0.5,
@@ -40,15 +44,23 @@ class _ServiceScreenState extends State<ServiceScreen> {
             }
 
             if (provider.errorMessage.isNotEmpty) {
-              return Center(child: Text(provider.errorMessage));
+              return Center(
+                  child: Text(
+                provider.errorMessage,
+                style: const TextStyle(fontSize: 16, color: Colors.red),
+              ));
             }
 
             if (provider.servicesList.isEmpty) {
-              return const Center(child: Text("No services available"));
+              return const Center(
+                  child: Text(
+                "No services available",
+                style: TextStyle(fontSize: 16, color: Colors.grey),
+              ));
             }
 
             return ListView.builder(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               itemCount: provider.servicesList.length,
               itemBuilder: (context, index) {
                 final service = provider.servicesList[index];
@@ -63,14 +75,23 @@ class _ServiceScreenState extends State<ServiceScreen> {
                   },
                   child: Container(
                     margin: const EdgeInsets.symmetric(vertical: 8),
-                    padding: const EdgeInsets.all(12),
+                    padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      border: Border.all(color: Colors.grey.shade300),
-                      borderRadius: BorderRadius.circular(8),
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(16),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black12.withOpacity(0.1),
+                          blurRadius: 10,
+                          spreadRadius: 2,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
                     ),
                     child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // Left side: Service details
+                        // Left: Service Info
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -79,36 +100,62 @@ class _ServiceScreenState extends State<ServiceScreen> {
                                 service.name,
                                 style: const TextStyle(
                                   fontSize: 18,
-                                  fontWeight: FontWeight.bold,
+                                  fontWeight: FontWeight.w700,
                                 ),
                               ),
-                              const SizedBox(height: 4),
+                              const SizedBox(height: 6),
                               Text(
                                 "₹${service.rate}",
                                 style: const TextStyle(
                                   fontSize: 16,
+                                  fontWeight: FontWeight.w600,
                                   color: Colors.green,
                                 ),
                               ),
-                              const SizedBox(height: 4),
+                              const SizedBox(height: 6),
                               Text(
-                                service.description ?? 'No description',
+                                service.description ?? "No description",
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
-                                  fontSize: 12,
+                                  fontSize: 13,
                                   color: AppColors.textGrey,
+                                ),
+                              ),
+                              const SizedBox(height: 10),
+                              // Modern status / badge example
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 8, vertical: 4),
+                                decoration: BoxDecoration(
+                                  color: AppColors.primary.withOpacity(0.1),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Text(
+                                  "Available",
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: AppColors.primary,
+                                    fontWeight: FontWeight.w600,
+                                  ),
                                 ),
                               ),
                             ],
                           ),
                         ),
                         const SizedBox(width: 12),
-                        // Right side: Arrow icon
-                        const Icon(
-                          Icons.arrow_forward_ios,
-                          size: 16,
-                          color: AppColors.black,
+                        // Right: arrow icon inside circle
+                        Container(
+                          padding: const EdgeInsets.all(6),
+                          decoration: BoxDecoration(
+                            color: AppColors.primary.withOpacity(0.1),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.arrow_forward_ios,
+                            size: 16,
+                            color: AppColors.primary,
+                          ),
                         ),
                       ],
                     ),

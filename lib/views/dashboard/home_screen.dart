@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:provider/provider.dart';
 import 'package:svr/Constants/api_constants.dart';
@@ -6,9 +7,15 @@ import 'package:svr/Constants/app_colors.dart';
 import 'package:svr/models/response/product_response.dart';
 import 'package:svr/roots/app_routes.dart';
 import 'package:svr/viewmodels/add_to_cart_provider.dart';
+import 'package:svr/viewmodels/booked_service_list_provider.dart';
 import 'package:svr/viewmodels/cart_item_list_controller.dart';
 import 'package:svr/viewmodels/product_controller.dart';
+import 'package:svr/viewmodels/services_controller.dart';
 import 'package:svr/views/dashboard/product_details_screen.dart';
+import 'package:svr/views/dashboard/show_all_products_screen.dart';
+import 'package:svr/views/services/service_detail.dart';
+import 'package:svr/views/services/service_screen.dart';
+import 'package:svr/widgets/bookedservice_card.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -19,32 +26,50 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   @override
+  @override
   void initState() {
     super.initState();
-    Provider.of<ProductProvider>(context, listen: false).fetchProducts();
-    Provider.of<CartItemController>(context, listen: false).fetchCartItems();
+    Future.microtask(() {
+      context.read<ProductProvider>().fetchProducts();
+      context.read<CartItemController>().fetchCartItems();
+      context.read<ServicesProvider>().fetchServices();
+      context.read<BookedServiceListProvider>().fetchBookedServices();
+    });
+  }
+
+  String formatDateTime(String isoString) {
+    try {
+      final dateTime =
+          DateTime.parse(isoString).toLocal(); // convert to local time
+      return DateFormat('dd-MM-yyyy  hh:mm a').format(dateTime);
+    } catch (e) {
+      return isoString; // fallback agar parse fail ho
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    final size = MediaQuery.of(context).size;
+    final width = size.width;
+    final height = size.height;
+
     return Scaffold(
-      // backgroundColor: Colors.white,
+      backgroundColor: Colors.grey.shade50,
       appBar: AppBar(
         backgroundColor: AppColors.primary,
+        elevation: 2,
         automaticallyImplyLeading: false,
-        elevation: 0,
-        title: const Text(
+        title: Text(
           "SVR",
           style: TextStyle(
-            fontSize: 26,
-            fontWeight: FontWeight.w700,
-            color: AppColors.white,
-            letterSpacing: 0.5,
+            fontSize: width * 0.065, // responsive font
+            fontWeight: FontWeight.w800,
+            color: Colors.white,
           ),
         ),
         actions: [
           Padding(
-            padding: const EdgeInsets.only(right: 12.0),
+            padding: EdgeInsets.only(right: width * 0.03),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -56,37 +81,44 @@ class _HomeScreenState extends State<HomeScreen> {
                       arguments: {'fromAddedButton': true},
                     );
                   },
-                  icon: const Icon(Icons.design_services, color: Colors.white),
-                  label: const Text(
+                  icon: Icon(
+                    Icons.design_services,
+                    color: Colors.white,
+                    size: width * 0.05,
+                  ),
+                  label: Text(
                     "Book Services",
                     style: TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.w500,
+                      fontSize: width * 0.035,
                     ),
                   ),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: Colors.white,
-                    side: const BorderSide(color: Colors.white),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: width * 0.03,
+                      vertical: height * 0.007,
                     ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(30),
+                    side: const BorderSide(
+                      // 👈 border ka color yahan set hota hai
+                      color: AppColors.white,
+                      width: 1.5,
                     ),
-                    textStyle: const TextStyle(fontSize: 14),
+                    textStyle: TextStyle(fontSize: width * 0.03),
                   ),
                 ),
-                const SizedBox(
-                  width: 10,
-                ), // You could also use Spacer/Flexible/Expanded here if needed
+                SizedBox(width: width * 0.03),
                 InkWell(
                   onTap: () => Navigator.pushNamed(context, AppRoutes.profile),
                   borderRadius: BorderRadius.circular(100),
-                  child: const CircleAvatar(
-                    radius: 20,
+                  child: CircleAvatar(
+                    radius: width * 0.05,
                     backgroundColor: AppColors.lighterPrimary,
-                    child: Icon(Icons.person, color: Colors.black),
+                    child: Icon(
+                      Icons.person,
+                      color: Colors.black,
+                      size: width * 0.06,
+                    ),
                   ),
                 ),
               ],
@@ -104,59 +136,157 @@ class _HomeScreenState extends State<HomeScreen> {
               return Center(
                 child: Text(
                   provider.errorMessage,
-                  style: const TextStyle(color: Colors.red),
+                  style: TextStyle(color: Colors.red, fontSize: width * 0.04),
                 ),
               );
             } else if (provider.productList.isEmpty) {
-              return const Center(child: Text('No products available.'));
+              return Center(
+                child: Text(
+                  'No products available.',
+                  style: TextStyle(fontSize: width * 0.04),
+                ),
+              );
             }
 
-            return SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  bannerHeader(),
-                  const Padding(
-                    padding: EdgeInsets.all(16.0),
-                    child: Text(
-                      'Best-Selling Water Purifiers',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
+            return RefreshIndicator(
+              onRefresh: () async {
+                await provider.fetchProducts();
+              },
+              child: SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    bannerHeader(width, height),
+
+                    Consumer<BookedServiceListProvider>(
+                      builder: (context, bookedProvider, _) {
+                        if (bookedProvider.isLoading) {
+                          return const Center(
+                            child: CircularProgressIndicator(),
+                          );
+                        }
+
+                        if (bookedProvider.services.isEmpty) {
+                          return const SizedBox.shrink();
+                        }
+
+                        // 🔹 Filter active bookings
+                        final activeBookings =
+                            bookedProvider.services
+                                .where(
+                                  (s) =>
+                                      s.status.toLowerCase() != "completed" &&
+                                      s.status.toLowerCase() != "cancelled",
+                                )
+                                .toList();
+
+                        if (activeBookings.isEmpty) {
+                          return const SizedBox.shrink();
+                        }
+
+                        final latestActive = activeBookings.first;
+
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            sectionTitle(
+                              "Your Booked Services",
+                              MediaQuery.of(context).size.width,
+                            ),
+                            BookedServiceCard(
+                              id: latestActive.id,
+                              title: latestActive.service.name,
+                              date: latestActive.service.description,
+                              time: formatDateTime(latestActive.createdAt),
+                              rate: latestActive.service.rate,
+                              status: latestActive.status,
+                              onCancel: () {
+                                // cancel logic
+                              },
+                            ),
+                          ],
+                        );
+                      },
+                    ),
+                    sectionTitle(
+                      "Quick Services",
+                      width,
+                      buttonText: "View All",
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder:
+                                (_) => ServiceScreen(fromAddedButton: true),
+                          ),
+                        );
+                      },
+                    ),
+                    SizedBox(
+                      height: 120,
+                      child: Consumer<ServicesProvider>(
+                        builder: (context, serviceProvider, _) {
+                          if (serviceProvider.isLoading) {
+                            return const Center(
+                              child: CircularProgressIndicator(),
+                            );
+                          } else if (serviceProvider.errorMessage.isNotEmpty) {
+                            return Center(
+                              child: Text(serviceProvider.errorMessage),
+                            );
+                          } else if (serviceProvider.servicesList.isEmpty) {
+                            return const Center(
+                              child: Text("No services available."),
+                            );
+                          }
+
+                          return ListView.builder(
+                            scrollDirection: Axis.horizontal,
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            itemCount: serviceProvider.servicesList.length,
+                            itemBuilder: (context, index) {
+                              final service =
+                                  serviceProvider.servicesList[index];
+                              return serviceCard(
+                                title: service.name,
+                                rate: service.rate,
+                                description: service.description!,
+                                width: width,
+                                height: height,
+                                onTap: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder:
+                                          (_) =>
+                                              ServiceDetail(service: service),
+                                    ),
+                                  );
+                                },
+                                // service.description,
+                              );
+                            },
+                          );
+                        },
                       ),
                     ),
-                  ),
-                  SizedBox(
-                    height: 250,
-                    child: ListView.builder(
-                      scrollDirection: Axis.horizontal,
-                      itemCount: provider.productList.length,
-                      itemBuilder:
-                          (context, index) =>
-                              productItem(provider.productList[index]),
+                    sectionTitle(
+                      "Best-Selling Water Purifiers",
+                      width,
+                      buttonText: "View All",
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => AllProductsScreen(),
+                          ),
+                        );
+                      },
                     ),
-                  ),
-                  const Padding(
-                    padding: EdgeInsets.all(16.0),
-                    child: Text(
-                      'Featured Water Purifiers',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                  SizedBox(
-                    height: 260,
-                    child: ListView.builder(
-                      scrollDirection: Axis.horizontal,
-                      itemCount: provider.productList.length,
-                      itemBuilder:
-                          (context, index) =>
-                              productItem(provider.productList[index]),
-                    ),
-                  ),
-                ],
+                    horizontalProductList(provider.productList, width, height),
+                  ],
+                ),
               ),
             );
           },
@@ -165,38 +295,104 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget bannerHeader() {
+  /// Section Title
+  Widget sectionTitle(
+    String text,
+    double width, {
+    String? buttonText,
+    VoidCallback? onPressed,
+  }) {
+    return Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: width * 0.04,
+        vertical: width * 0.03,
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          // Title
+          Text(
+            text,
+            style: TextStyle(
+              fontSize: width * 0.05,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+
+          // ✅ Optional Button
+          if (buttonText != null)
+            TextButton(
+              onPressed: onPressed,
+              child: Text(
+                buttonText,
+                style: TextStyle(
+                  fontSize: width * 0.04,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.blue,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// Modern Banner
+  Widget bannerHeader(double width, double height) {
     return Container(
-      margin: const EdgeInsets.all(5),
+      margin: EdgeInsets.all(width * 0.03),
+      height: height * 0.25,
       clipBehavior: Clip.hardEdge,
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(12)),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(width * 0.05),
+      ),
       child: Stack(
         children: [
-          Container(
-            height: 200,
+          Image.network(
+            'https://media.licdn.com/dms/image/v2/C511BAQHrD9w5-duPUw/company-background_10000/company-background_10000/0/1584495789993/ropoint_cover?e=2147483647&v=beta&t=yfr2zPpjTSl5r4P6Le93dA6b93Yukaempyj5n2I4jLM',
+            height: height * 0.25,
             width: double.infinity,
-            decoration: const BoxDecoration(
-              image: DecorationImage(
-                image: NetworkImage(
-                  'https://media.licdn.com/dms/image/v2/C511BAQHrD9w5-duPUw/company-background_10000/company-background_10000/0/1584495789993/ropoint_cover?e=2147483647&v=beta&t=yfr2zPpjTSl5r4P6Le93dA6b93Yukaempyj5n2I4jLM',
-                ),
-                fit: BoxFit.cover,
+            fit: BoxFit.cover,
+          ),
+          Container(
+            height: height * 0.25,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  Colors.black.withOpacity(0.6),
+                  Colors.transparent,
+                  Colors.black.withOpacity(0.5),
+                ],
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
               ),
             ),
           ),
-          Container(
-            height: 200,
-            width: double.infinity,
-            color: Colors.black.withOpacity(0.2),
-            alignment: Alignment.center,
-            padding: const EdgeInsets.all(16),
-            child: const Text(
-              'IF YOU NEED ANY RO WATER PURIFIER SOLUTION,\nWE ARE AVAILABLE FOR YOU\n\n09999988877',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
+          Positioned.fill(
+            child: Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    "IF YOU NEED ANY RO WATER PURIFIER SOLUTION,\nWE ARE AVAILABLE FOR YOU",
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: width * 0.035,
+                      fontWeight: FontWeight.w600,
+                      height: 1.4,
+                    ),
+                  ),
+                  SizedBox(height: height * 0.01),
+                  Text(
+                    "09999988877",
+                    style: TextStyle(
+                      color: Colors.orangeAccent,
+                      fontSize: width * 0.045,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -205,160 +401,289 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget productItem(Product product) {
+  /// Horizontal Product List
+  Widget horizontalProductList(
+    List<Product> products,
+    double width,
+    double height,
+  ) {
+    return SizedBox(
+      height: height * 0.33, // responsive
+      child: ListView.separated(
+        padding: EdgeInsets.symmetric(horizontal: width * 0.04),
+        scrollDirection: Axis.horizontal,
+        itemCount: products.length,
+        separatorBuilder: (_, __) => SizedBox(width: width * 0.01),
+        itemBuilder:
+            (context, index) => productItem(products[index], width, height),
+      ),
+    );
+  }
+
+  /// Product Card
+  Widget productItem(Product product, double width, double height) {
     final cartProvider = Provider.of<CartItemController>(context);
     final isInCart = cartProvider.cartItems.any(
       (item) => item.productId == product.id,
     );
-    final screenWidth = MediaQuery.of(context).size.width;
 
-    return Container(
-      width: screenWidth * 0.45,
-      margin: const EdgeInsets.symmetric(horizontal: 7),
-      child: InkWell(
-        onTap: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (_) => ProductDetailScreen(product: product),
-            ),
-          );
-        },
-        borderRadius: BorderRadius.circular(12),
-        child: Card(
-          color: AppColors.white,
-          elevation: 1,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+    return InkWell(
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => ProductDetailScreen(product: product),
           ),
-          child: Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  height: 100,
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(8),
-                    image: DecorationImage(
-                      image:
-                          product.productImage.isNotEmpty
-                              ? NetworkImage(
-                                '${ApiConstants.imageurl}/${product.productImage.first}',
-                              )
-                              : const NetworkImage(
-                                    'https://www.irawaters.net/assets/images/products/parashu-ultra-secure.jpg',
-                                  )
-                                  as ImageProvider,
-                      fit: BoxFit.cover,
+        );
+      },
+      borderRadius: BorderRadius.circular(width * 0.04),
+      child: Container(
+        width: width * 0.45,
+        margin: EdgeInsets.symmetric(
+          vertical: height * 0.01,
+          horizontal: width * 0.01,
+        ),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(width * 0.04),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black12,
+              blurRadius: width * 0.02,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.vertical(
+                top: Radius.circular(width * 0.04),
+              ),
+              child: Image.network(
+                product.productImage.isNotEmpty
+                    ? '${ApiConstants.imageurl}/${product.productImage.first}'
+                    : 'https://www.irawaters.net/assets/images/products/parashu-ultra-secure.jpg',
+                height: height * 0.15,
+                width: double.infinity,
+                fit: BoxFit.cover,
+              ),
+            ),
+
+            /// Content
+            Padding(
+              padding: EdgeInsets.all(width * 0.025),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    product.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: width * 0.035,
                     ),
                   ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  product.name,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.black,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  product.description,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: Colors.grey, fontSize: 12),
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      '₹${product.salePrice}',
-                      style: const TextStyle(
-                        color: Colors.orange,
-                        fontWeight: FontWeight.bold,
-                      ),
+                  SizedBox(height: height * 0.005),
+                  Text(
+                    product.description,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: Colors.grey,
+                      fontSize: width * 0.03,
                     ),
-                    if (product.discount != "0.00" && product.discount != "0")
+                  ),
+                  SizedBox(height: height * 0.001),
+
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
                       Text(
-                        "Save ${product.discount}%",
-                        style: const TextStyle(
-                          // decoration: TextDecoration.lineThrough,
-                          fontSize: 10,
+                        "₹${product.salePrice}",
+                        style: TextStyle(
+                          color: Colors.orange,
+                          fontWeight: FontWeight.bold,
+                          fontSize: width * 0.04,
                         ),
                       ),
-                  ],
-                ),
-                const Spacer(),
-
-                // ✅ Add / Added Button
-                SizedBox(
-                  width: double.infinity,
-                  child:
-                      isInCart
-                          ? OutlinedButton.icon(
-                            onPressed: () {
-                              Navigator.pushNamed(
-                                context,
-                                AppRoutes.cartscreen,
-                                arguments: {'fromAddedButton': true},
-                              );
-                            },
-                            icon: const Icon(
-                              Icons.check_circle,
+                      if (product.discount != "0.00" && product.discount != "0")
+                        Container(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: width * 0.02,
+                            vertical: height * 0.003,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.green.withOpacity(0.15),
+                            borderRadius: BorderRadius.circular(width * 0.025),
+                          ),
+                          child: Text(
+                            "Save ${product.discount}%",
+                            style: TextStyle(
                               color: Colors.green,
-                            ),
-                            label: const Text(
-                              'Go to Cart',
-                              style: TextStyle(color: Colors.green),
-                            ),
-                            style: OutlinedButton.styleFrom(
-                              side: const BorderSide(color: Colors.green),
-                            ),
-                          )
-                          : ElevatedButton(
-                            onPressed: () async {
-                              final addToCartController =
-                                  Provider.of<AddToCartController>(
-                                    context,
-                                    listen: false,
-                                  );
-
-                              final success = await addToCartController
-                                  .addToCart(product.id.toString());
-
-                              if (success) {
-                                // Refresh cart
-                                await cartProvider.fetchCartItems();
-
-                                Fluttertoast.showToast(
-                                  msg: addToCartController.message,
-                                  toastLength: Toast.LENGTH_SHORT,
-                                  gravity: ToastGravity.BOTTOM,
-                                );
-                              } else {
-                                Fluttertoast.showToast(
-                                  msg: addToCartController.message,
-                                  toastLength: Toast.LENGTH_SHORT,
-                                  gravity: ToastGravity.BOTTOM,
-                                  // content: Text(addToCartController.message),
-                                );
-                              }
-                            },
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.primary,
-                            ),
-                            child: const Text(
-                              'Add to Cart',
-                              style: TextStyle(color: AppColors.white),
+                              fontSize: width * 0.025,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
+                        ),
+                    ],
+                  ),
+                  SizedBox(height: height * 0.01),
+
+                  /// Add to Cart / Go to Cart
+                  SizedBox(
+                    width: double.infinity,
+                    child: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 300),
+                      child:
+                          isInCart
+                              ? OutlinedButton.icon(
+                                key: const ValueKey("cart"),
+                                onPressed:
+                                    () => Navigator.pushNamed(
+                                      context,
+                                      AppRoutes.cartscreen,
+                                    ),
+                                icon: Icon(
+                                  Icons.check_circle,
+                                  color: Colors.green,
+                                  size: width * 0.05,
+                                ),
+                                label: Text(
+                                  'Go to Cart',
+                                  style: TextStyle(
+                                    color: Colors.green,
+                                    fontSize: width * 0.035,
+                                  ),
+                                ),
+                              )
+                              : ElevatedButton(
+                                key: const ValueKey("add"),
+                                onPressed: () async {
+                                  final addToCartController =
+                                      Provider.of<AddToCartController>(
+                                        context,
+                                        listen: false,
+                                      );
+
+                                  final success = await addToCartController
+                                      .addToCart(product.id.toString());
+
+                                  if (success) {
+                                    await cartProvider.fetchCartItems();
+                                  }
+                                  Fluttertoast.showToast(
+                                    msg: addToCartController.message,
+                                  );
+                                },
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: AppColors.primary,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(
+                                      width * 0.03,
+                                    ),
+                                  ),
+                                ),
+                                child: Text(
+                                  "Add to Cart",
+                                  style: TextStyle(
+                                    color: AppColors.white,
+                                    fontSize: width * 0.035,
+                                  ),
+                                ),
+                              ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget serviceCard({
+    required String title,
+    required String rate,
+    required String description,
+    required double width,
+    required double height,
+    VoidCallback? onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        width: width * 0.5,
+        margin: const EdgeInsets.only(right: 14, bottom: 10),
+        padding: EdgeInsets.all(width * 0.04),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            /// 🔹 Title
+            Text(
+              title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontWeight: FontWeight.w700,
+                fontSize: width * 0.04,
+                color: Colors.black87,
+              ),
+            ),
+
+            SizedBox(height: height * 0.006),
+
+            Text(
+              description,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: Colors.grey.shade600,
+                fontSize: width * 0.032,
+                height: 1.3,
+              ),
+            ),
+            const Spacer(),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  "₹$rate",
+                  style: TextStyle(
+                    color: Colors.orange.shade700,
+                    fontWeight: FontWeight.bold,
+                    fontSize: width * 0.042,
+                  ),
+                ),
+                Container(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: width * 0.04,
+                    vertical: height * 0.004,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.blue.shade50,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    "Book Now",
+                    style: TextStyle(
+                      color: Colors.blue.shade700,
+                      fontSize: width * 0.03,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ),
               ],
             ),
-          ),
+          ],
         ),
       ),
     );

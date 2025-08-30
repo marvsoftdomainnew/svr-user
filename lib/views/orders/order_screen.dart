@@ -34,7 +34,7 @@ class _OrderScreenState extends State<OrderScreen>
         Provider.of<BookedServiceListProvider>(
           context,
           listen: false,
-        ).fetchOrders();
+        ).fetchBookedServices();
       }
     });
   }
@@ -209,7 +209,7 @@ class _OrderScreenState extends State<OrderScreen>
                                     Provider.of<BookedServiceListProvider>(
                                       context,
                                       listen: false,
-                                    ).fetchOrders();
+                                    ).fetchBookedServices();
                                   }
 
                                   Navigator.pop(context);
@@ -244,7 +244,10 @@ class _OrderScreenState extends State<OrderScreen>
         );
       },
     );
+  
   }
+
+
 
   @override
   void dispose() {
@@ -332,12 +335,12 @@ class _OrderScreenState extends State<OrderScreen>
               await Provider.of<BookedServiceListProvider>(
                 context,
                 listen: false,
-              ).fetchOrders();
+              ).fetchBookedServices();
             },
             child:
                 bookedProvider.isLoading
                     ? const Center(child: CircularProgressIndicator())
-                    : bookedProvider.orders.isEmpty
+                    : bookedProvider.services.isEmpty
                     ? Center(
                       child: Text(
                         bookedProvider.message.isNotEmpty
@@ -347,9 +350,9 @@ class _OrderScreenState extends State<OrderScreen>
                     )
                     : ListView.builder(
                       padding: const EdgeInsets.all(12),
-                      itemCount: bookedProvider.orders.length,
+                      itemCount: bookedProvider.services.length,
                       itemBuilder: (context, index) {
-                        final booking = bookedProvider.orders[index];
+                        final booking = bookedProvider.services[index];
                         return OrderCard(
                           data: booking,
                           type: OrderType.service,
@@ -365,6 +368,7 @@ class _OrderScreenState extends State<OrderScreen>
                       },
                     ),
           ),
+        
         ],
       ),
     );

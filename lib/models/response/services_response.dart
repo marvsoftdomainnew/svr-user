@@ -33,7 +33,7 @@ class Service {
     required this.id,
     required this.name,
     required this.rate,
-    this.description,
+     this.description,
   });
 
   factory Service.fromJson(Map<String, dynamic> json) {
