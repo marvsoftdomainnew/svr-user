@@ -22,9 +22,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   void initState() {
     super.initState();
-
-    _markProfileCompleted(); // 👈 call this method
-
+    _markProfileCompleted();
     Future.delayed(Duration.zero, () {
       Provider.of<ProfileProvider>(context, listen: false).fetchProfile();
     });
@@ -34,14 +32,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     prefsService = await SharedPreferencesService.getInstance();
     await prefsService.setBool(AppKeys.isProfileComplete, true);
   }
-
-  // @override
-  // void initState() {
-  //   super.initState();
-  //   Future.delayed(Duration.zero, () {
-  //     Provider.of<ProfileProvider>(context, listen: false).fetchProfile();
-  //   });
-  // }
 
   @override
   Widget build(BuildContext context) {
@@ -63,6 +53,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         final profile = provider.profile;
 
         return Scaffold(
+          backgroundColor: Colors.grey[50],
           appBar: AppBar(
             backgroundColor: AppColors.white,
             leading: IconButton(
@@ -72,12 +63,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
             centerTitle: true,
             title: const Text(
               'Profile',
-              style: TextStyle(color: AppColors.black),
+              style: TextStyle(
+                color: AppColors.black,
+                fontWeight: FontWeight.bold,
+              ),
             ),
             elevation: 1,
             actions: [
               IconButton(
-                icon: const Icon(Icons.logout, color: AppColors.black),
+                icon: const Icon(Icons.logout, color: Colors.redAccent),
                 onPressed: () {
                   _showLogoutDialog(context, provider);
                 },
@@ -86,32 +80,44 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
           body: SafeArea(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.all(16.0),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
               child: Column(
                 children: [
                   Stack(
                     children: [
                       Center(
-                        child: CircleAvatar(
-                          radius: 60,
-                          backgroundColor: Colors.grey.shade200,
-                          backgroundImage:
-                              widget.profileImage != null
-                                  ? FileImage(widget.profileImage!)
-                                  : null,
-                          child:
-                              widget.profileImage == null
-                                  ? Icon(
-                                    Icons.person,
-                                    size: 60,
-                                    color: Colors.grey.shade700,
-                                  )
-                                  : null,
+                        child: Container(
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black12,
+                                blurRadius: 8,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
+                          ),
+                          child: CircleAvatar(
+                            radius: 60,
+                            backgroundColor: Colors.grey.shade200,
+                            backgroundImage:
+                                widget.profileImage != null
+                                    ? FileImage(widget.profileImage!)
+                                    : null,
+                            child:
+                                widget.profileImage == null
+                                    ? Icon(
+                                      Icons.person,
+                                      size: 60,
+                                      color: Colors.grey.shade700,
+                                    )
+                                    : null,
+                          ),
                         ),
                       ),
                       Positioned(
-                        top: 0,
-                        right: 0,
+                        bottom: 0,
+                        right: MediaQuery.of(context).size.width / 2 - 50,
                         child: GestureDetector(
                           onTap: () async {
                             final result = await Navigator.of(context).push(
@@ -120,7 +126,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               ),
                             );
 
-                            // After EditScreen is popped, refresh the profile
                             if (result == true) {
                               Provider.of<ProfileProvider>(
                                 context,
@@ -128,29 +133,32 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               ).fetchProfile();
                             }
                           },
-
                           child: Container(
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
+                              horizontal: 14,
                               vertical: 6,
                             ),
                             decoration: BoxDecoration(
-                              color: AppColors.lighterPrimary,
-                              borderRadius: BorderRadius.circular(20),
+                              color: AppColors.primary,
+                              borderRadius: BorderRadius.circular(25),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black12,
+                                  blurRadius: 4,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ],
                             ),
                             child: Row(
                               children: const [
-                                Icon(
-                                  Icons.edit,
-                                  size: 18,
-                                  color: AppColors.darkprimary,
-                                ),
-                                SizedBox(width: 4),
+                                Icon(Icons.edit, size: 18, color: Colors.white),
+                                SizedBox(width: 6),
                                 Text(
                                   "Edit",
                                   style: TextStyle(
-                                    color: AppColors.darkprimary,
+                                    color: Colors.white,
                                     fontSize: 14,
+                                    fontWeight: FontWeight.bold,
                                   ),
                                 ),
                               ],
@@ -160,15 +168,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 20),
-                  _buildInfoTile("Name", profile?.name ?? "N/A"),
-                  _buildInfoTile("Email", profile?.email ?? "N/A"),
-                  _buildInfoTile("Mobile", profile?.mobile ?? "N/A"),
-                  _buildInfoTile("City", profile?.city ?? "N/A"),
-                  _buildInfoTile("Building", profile?.buildingName ?? "N/A"),
-                  _buildInfoTile("Landmark", profile?.landmark ?? "N/A"),
-                  _buildInfoTile("Pincode", profile?.pincode ?? "N/A"),
-                  _buildInfoTile("Address", profile?.address ?? "N/A"),
+                  const SizedBox(height: 30),
+                  _buildInfoCard("Name", profile?.name ?? "N/A"),
+                  _buildInfoCard("Email", profile?.email ?? "N/A"),
+                  _buildInfoCard("Mobile", profile?.mobile ?? "N/A"),
+                  _buildInfoCard("City", profile?.city ?? "N/A"),
+                  _buildInfoCard("Building", profile?.buildingName ?? "N/A"),
+                  _buildInfoCard("Landmark", profile?.landmark ?? "N/A"),
+                  _buildInfoCard("Pincode", profile?.pincode ?? "N/A"),
+                  _buildInfoCard("Address", profile?.address ?? "N/A"),
                 ],
               ),
             ),
@@ -183,21 +191,33 @@ class _ProfileScreenState extends State<ProfileScreen> {
       context: context,
       builder: (BuildContext dialogContext) {
         return AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
           title: const Text('Confirm Logout'),
           content: const Text('Are you sure you want to logout?'),
           actions: [
             TextButton(
               onPressed: () {
-                Navigator.of(dialogContext).pop(); // Close dialog
+                Navigator.of(dialogContext).pop();
               },
               child: const Text('Cancel'),
             ),
-            TextButton(
+            ElevatedButton(
               onPressed: () {
-                Navigator.of(dialogContext).pop(); // Close dialog
-                provider.logout(context); // Proceed with logout
+                Navigator.of(dialogContext).pop();
+                provider.logout(context);
               },
-              child: const Text('Logout', style: TextStyle(color: Colors.red)),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.redAccent,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+              child: const Text(
+                'Logout',
+                style: TextStyle(color: AppColors.white),
+              ),
             ),
           ],
         );
@@ -205,15 +225,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Widget _buildInfoTile(String title, String value) {
+  Widget _buildInfoCard(String title, String value) {
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(10),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.lightestPrimary,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppColors.lighterPrimary),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black12.withOpacity(0.05),
+            blurRadius: 8,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -226,7 +252,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               fontSize: 14,
             ),
           ),
-          const SizedBox(height: 5),
+          const SizedBox(height: 6),
           Text(
             value,
             style: const TextStyle(

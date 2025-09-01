@@ -9,6 +9,8 @@ class ApiConstants {
   static const String profileUrl = "$baseUrl/user/profile";
   static const String updateprofileUrl = "$baseUrl/user/profile/edit-profile";
   static const String products = "$baseUrl/user/products";
+  static const String productverifyPaymentUrl =
+      "$baseUrl/user/transaction/store-product-transaction";
   static const String servicesurl = "$baseUrl/user/services";
   static const String bookserviceurl = "$baseUrl/user/service/book-service";
   static const String bookedserviceUrl = "$baseUrl/user/services/bookings";

@@ -4,20 +4,21 @@
 // import 'package:svr/Constants/api_constants.dart';
 // import 'package:svr/Constants/app_colors.dart';
 // import 'package:svr/models/response/cart_item_list_response.dart';
-// import 'package:svr/viewmodels/book_services_controller.dart';
+// import 'package:svr/roots/app_routes.dart';
 // import 'package:svr/viewmodels/payment_controller.dart';
 // import 'package:svr/viewmodels/place_order_controller.dart';
 // import 'package:svr/viewmodels/product_controller.dart';
 // import 'package:svr/viewmodels/remove_cart_item_provider.dart';
 // import 'package:svr/viewmodels/update_quantity_controller.dart';
 // import 'package:svr/viewmodels/user_profile_controller.dart';
+// import 'package:svr/viewmodels/book_services_controller.dart';
 // import 'package:svr/views/services/service_detail.dart';
 
 // class BillingScreen extends StatefulWidget {
 //   final List<CartItem>? cartItems;
-//   final List<BillingServiceItem>? serviceItems; // For services
+//   final BillingServiceItem? serviceItem;
 
-//   const BillingScreen({super.key, this.serviceItems, this.cartItems});
+//   const BillingScreen({super.key, this.cartItems, this.serviceItem});
 
 //   @override
 //   State<BillingScreen> createState() => _BillingScreenState();
@@ -27,12 +28,14 @@
 //   late List<CartItem> _cartItems;
 //   String? selectedAddress;
 
+//   // Payment mode: 'cod' or 'online'
+//   String selectedPaymentMode = 'cod';
+
 //   @override
 //   void initState() {
 //     super.initState();
 //     _cartItems = widget.cartItems ?? [];
 
-//     // Load initial address from profile
 //     WidgetsBinding.instance.addPostFrameCallback((_) {
 //       final profile =
 //           Provider.of<ProfileProvider>(context, listen: false).profile;
@@ -42,7 +45,7 @@
 //     });
 //   }
 
-//   bool get isServiceBooking => widget.serviceItems != null && widget.serviceItems!.isNotEmpty;
+//   bool get isServiceBooking => widget.serviceItem != null;
 
 //   double get originalTotal => _cartItems.fold(
 //         0.0,
@@ -67,25 +70,13 @@
 
 //   double get totalAmount {
 //     if (isServiceBooking) {
-//       // Sum of all service item prices
-//       return widget.serviceItems!.fold(
-//         0.0,
-//         (sum, item) => sum + (double.tryParse(item.price) ?? 0),
-//       );
+//       return double.tryParse(widget.serviceItem!.service.rate) ?? 0.0;
 //     } else {
 //       return originalTotal - totalDiscount + totalGST;
 //     }
 //   }
 
 //   Future<void> _placeOrder() async {
-//     final profile =
-//         Provider.of<ProfileProvider>(context, listen: false).profile;
-//     if (profile == null) {
-//       Fluttertoast.showToast(
-//           msg: "User profile not loaded", backgroundColor: Colors.red);
-//       return;
-//     }
-
 //     if (isServiceBooking) {
 //       final bookingProvider =
 //           Provider.of<ServicesBookingProvider>(context, listen: false);
@@ -96,44 +87,45 @@
 //         builder: (_) => const Center(child: CircularProgressIndicator()),
 //       );
 
-//       bool hasError = false;
-//       for (var serviceItem in widget.serviceItems!) {
-//         final success = await bookingProvider.bookService(
-//           serviceId: serviceItem.id,
-//           description: serviceItem.comment,
-//         );
-//         if (!success) hasError = true;
-//       }
+//       await bookingProvider.bookService(
+//         serviceId: widget.serviceItem!.service.id,
+//         description: widget.serviceItem!.comment,
+//       );
 
 //       Navigator.pop(context);
 
-//       if (hasError) {
+//       if (bookingProvider.errorMessage.isNotEmpty) {
 //         Fluttertoast.showToast(
 //           msg: bookingProvider.errorMessage,
 //           backgroundColor: Colors.red,
 //         );
 //       } else {
 //         Fluttertoast.showToast(
-//           msg: 'Service booked successfully!',
+//           msg: bookingProvider.bookingResponse?.message ?? 'Service booked!',
 //           backgroundColor: Colors.green,
 //         );
 //         Navigator.pop(context);
 //       }
 //     } else {
-//       final controller =
-//           Provider.of<OrderPlaceController>(context, listen: false);
-//       final productController =
-//           Provider.of<ProductProvider>(context, listen: false);
+//       final controller = Provider.of<OrderPlaceController>(
+//         context,
+//         listen: false,
+//       );
+//       final productController = Provider.of<ProductProvider>(
+//         context,
+//         listen: false,
+//       );
 
-//       final items = _cartItems
-//           .map(
-//             (item) => {
-//               "product_id": item.product.id,
-//               "quantity": item.quantity,
-//               "price": item.product.salePrice,
-//             },
-//           )
-//           .toList();
+//       final items =
+//           _cartItems
+//               .map(
+//                 (item) => {
+//                   "product_id": item.product.id,
+//                   "quantity": item.quantity,
+//                   "price": item.product.salePrice,
+//                 },
+//               )
+//               .toList();
 
 //       final requestData = {
 //         "total_amount": totalAmount.toStringAsFixed(2),
@@ -165,7 +157,6 @@
 //     final placeOrderController = Provider.of<OrderPlaceController>(context);
 //     final removeController = Provider.of<RemoveCartItemController>(context);
 //     final updateController = Provider.of<UpdateCartQuantityController>(context);
-//     final paymentProvider = Provider.of<PaymentProvider>(context);
 
 //     return Scaffold(
 //       appBar: AppBar(
@@ -190,36 +181,33 @@
 //                   ),
 //                   const SizedBox(height: 10),
 
-//                   // Service Items
+//                   // Service or Cart Items
 //                   if (isServiceBooking)
-//                     ...widget.serviceItems!.map((serviceItem) {
-//                       return Card(
-//                         child: Padding(
-//                           padding: const EdgeInsets.all(12),
-//                           child: Column(
-//                             crossAxisAlignment: CrossAxisAlignment.start,
-//                             children: [
-//                               Text(serviceItem.name,
-//                                   style: const TextStyle(
-//                                       fontWeight: FontWeight.bold, fontSize: 16)),
-//                               const SizedBox(height: 4),
-//                               Text(serviceItem.comment),
-//                               const SizedBox(height: 8),
-//                               Text(
-//                                 "Price: ₹${serviceItem.price}",
+//                     Card(
+//                       child: Padding(
+//                         padding: const EdgeInsets.all(12),
+//                         child: Column(
+//                           crossAxisAlignment: CrossAxisAlignment.start,
+//                           children: [
+//                             Text(widget.serviceItem!.service.name,
 //                                 style: const TextStyle(
-//                                     fontWeight: FontWeight.bold, color: Colors.green),
-//                               ),
-//                             ],
-//                           ),
+//                                     fontWeight: FontWeight.bold, fontSize: 16)),
+//                             const SizedBox(height: 4),
+//                             Text(widget.serviceItem!.comment),
+//                             const SizedBox(height: 8),
+//                             Text(
+//                               "Price: ₹${widget.serviceItem!.service.rate}",
+//                               style: const TextStyle(
+//                                   fontWeight: FontWeight.bold, color: Colors.green),
+//                             ),
+//                           ],
 //                         ),
-//                       );
-//                     })
+//                       ),
+//                     )
 //                   else
 //                     ..._cartItems.map((item) {
 //                       final price = double.tryParse(item.product.salePrice) ?? 0;
-//                       final discountPercent =
-//                           double.tryParse(item.product.discount) ?? 0;
+//                       final discountPercent = double.tryParse(item.product.discount) ?? 0;
 //                       final gstPercent = double.tryParse(item.product.gst) ?? 0;
 //                       final offerPrice = price * (1 - discountPercent / 100);
 //                       return Card(
@@ -293,14 +281,6 @@
 //                                           ),
 //                                         ),
 //                                       ],
-//                                     ),
-//                                     const SizedBox(height: 4),
-//                                     Text(
-//                                       "Delivery by Jul 26, Sat",
-//                                       style: TextStyle(
-//                                         fontSize: 12,
-//                                         color: Colors.grey[700],
-//                                       ),
 //                                     ),
 //                                   ],
 //                                 ),
@@ -383,6 +363,22 @@
 //               ),
 //             ),
 
+//             // Payment mode selection (modern toggle)
+//             Container(
+//               margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+//               padding: const EdgeInsets.all(4),
+//               decoration: BoxDecoration(
+//                 color: Colors.grey.shade200,
+//                 borderRadius: BorderRadius.circular(12),
+//               ),
+//               child: Row(
+//                 children: [
+//                   _paymentOption("Pay on Delivery", 'cod'),
+//                   _paymentOption("Online Payment", 'online'),
+//                 ],
+//               ),
+//             ),
+
 //             // Bottom Button
 //             Container(
 //               width: double.infinity,
@@ -391,132 +387,103 @@
 //                 color: Colors.white,
 //                 boxShadow: [BoxShadow(blurRadius: 4, color: Colors.black12)],
 //               ),
-//               child: Row(
-//                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
-//                 children: [
-//                   Column(
-//                     crossAxisAlignment: CrossAxisAlignment.start,
-//                     children: [
-//                       Text(
-//                         "₹${totalAmount.toStringAsFixed(2)}",
-//                         style: const TextStyle(
-//                           fontSize: 16,
-//                           fontWeight: FontWeight.bold,
-//                         ),
-//                       ),
-//                       if (!isServiceBooking)
-//                         Text(
-//                           "₹${originalTotal.toStringAsFixed(2)}",
-//                           style: const TextStyle(
-//                             fontSize: 12,
-//                             decoration: TextDecoration.lineThrough,
-//                             color: Colors.grey,
-//                           ),
-//                         ),
-//                     ],
-//                   ),
-//                   ElevatedButton(
-//                     onPressed: placeOrderController.isLoading
-//                         ? null
-//                         : () {
-//                             final profile =
-//                                 Provider.of<ProfileProvider>(context, listen: false).profile;
-//                             final paymentProvider =
-//                                 Provider.of<PaymentProvider>(context, listen: false);
+//               child: ElevatedButton(
+//                 onPressed: placeOrderController.isLoading
+//                     ? null
+//                     : () async {
+//                         final profile =
+//                             Provider.of<ProfileProvider>(context, listen: false).profile;
+//                         final paymentProvider =
+//                             Provider.of<PaymentProvider>(context, listen: false);
 
-//                             if (profile == null) {
-//                               ScaffoldMessenger.of(context).showSnackBar(
-//                                 const SnackBar(
-//                                   content: Text("User profile not loaded"),
-//                                 ),
-//                               );
-//                               return;
-//                             }
-
-//                             paymentProvider.openCheckout(
-//                               amount: totalAmount,
-//                               name: profile.name ?? "SVR User",
-//                               contact: profile.mobile ?? "0000000000",
-//                               email: profile.email ?? "test@example.com",
-//                               onPaymentSuccess: () async {
-//                                 await _placeOrder();
-//                               },
-//                               onPaymentFailure: () {
-//                                 // optionally handle failure
-//                               },
-//                             );
-//                           },
-//                     style: ElevatedButton.styleFrom(
-//                       backgroundColor: Colors.amber[700],
-//                       padding: const EdgeInsets.symmetric(
-//                         horizontal: 30,
-//                         vertical: 8,
-//                       ),
-//                       shape: RoundedRectangleBorder(
-//                         borderRadius: BorderRadius.circular(25),
-//                       ),
-//                     ),
-//                     child: placeOrderController.isLoading
-//                         ? const SizedBox(
-//                             height: 20,
-//                             width: 20,
-//                             child: CircularProgressIndicator(strokeWidth: 2),
-//                           )
-//                         : const Text(
-//                             "Place Order",
-//                             style: TextStyle(
-//                               color: AppColors.white,
-//                               fontWeight: FontWeight.bold,
+//                         if (profile == null) {
+//                           ScaffoldMessenger.of(context).showSnackBar(
+//                             const SnackBar(
+//                               content: Text("User profile not loaded"),
 //                             ),
-//                           ),
-//                   ),
-                
-//                   // ElevatedButton(
+//                           );
+//                           return;
+//                         }
 
-//                   //   onPressed: placeOrderController.isLoading
-//                   //       ? null
-//                   //       : () {
-//                   //           paymentProvider.openCheckout(
-//                   //             amount: totalAmount,
-//                   //             name: profile?.name ?? "SVR User",
-//                   //             contact: profile?.mobile ?? "0000000000",
-//                   //             email: profile?.email ?? "test@example.com",
-//                   //             onPaymentSuccess: () async {
-//                   //               await _placeOrder();
-//                   //             },
-//                   //             onPaymentFailure: () {},
-//                   //           );
-//                   //         },
-//                   //   style: ElevatedButton.styleFrom(
-//                   //     backgroundColor: Colors.amber[700],
-//                   //     padding: const EdgeInsets.symmetric(
-//                   //       horizontal: 30,
-//                   //       vertical: 8,
-//                   //     ),
-//                   //     shape: RoundedRectangleBorder(
-//                   //       borderRadius: BorderRadius.circular(25),
-//                   //     ),
-//                   //   ),
-//                   //   child: placeOrderController.isLoading
-//                   //       ? const SizedBox(
-//                   //           height: 20,
-//                   //           width: 20,
-//                   //           child: CircularProgressIndicator(strokeWidth: 2),
-//                   //         )
-//                   //       : const Text(
-//                   //           "Place Order",
-//                   //           style: TextStyle(
-//                   //             color: AppColors.white,
-//                   //             fontWeight: FontWeight.bold,
-//                   //           ),
-//                   //         ),
-//                   // ),
-                
-                
-//                 ],
+//                         if (selectedPaymentMode == 'online') {
+//                           // Online Payment → Pay Now
+//                           paymentProvider.openCheckout(
+//                             amount: totalAmount,
+//                             name: profile.name ?? "SVR User",
+//                             contact: profile.mobile ?? "0000000000",
+//                             email: profile.email ?? "test@example.com",
+//                             onPaymentSuccess: () async {
+//                               await _placeOrder();
+//                             },
+//                             onPaymentFailure: () {
+//                               Fluttertoast.showToast(
+//                                   msg: "Payment failed", backgroundColor: Colors.red);
+//                             },
+//                           );
+//                         } else {
+//                           // COD → Place Order
+//                           await _placeOrder();
+//                         }
+//                       },
+//                 style: ElevatedButton.styleFrom(
+//                   backgroundColor: Colors.amber[700],
+//                   padding: const EdgeInsets.symmetric(
+//                     horizontal: 30,
+//                     vertical: 14,
+//                   ),
+//                   shape: RoundedRectangleBorder(
+//                     borderRadius: BorderRadius.circular(25),
+//                   ),
+//                 ),
+//                 child: placeOrderController.isLoading
+//                     ? const SizedBox(
+//                         height: 20,
+//                         width: 20,
+//                         child: CircularProgressIndicator(strokeWidth: 2),
+//                       )
+//                     : Text(
+//                         selectedPaymentMode == 'online' ? "Pay Now" : "Place Order",
+//                         style: const TextStyle(
+//                           color: AppColors.white,
+//                           fontWeight: FontWeight.bold,
+//                           fontSize: 16,
+//                         ),
+//                       ),
 //               ),
+           
+           
 //             ),
 //           ],
+//         ),
+//       ),
+//     );
+//   }
+
+//   Widget _paymentOption(String label, String mode) {
+//     final bool isSelected = selectedPaymentMode == mode;
+//     return Expanded(
+//       child: GestureDetector(
+//         onTap: () {
+//           setState(() {
+//             selectedPaymentMode = mode;
+//           });
+//         },
+//         child: AnimatedContainer(
+//           duration: const Duration(milliseconds: 250),
+//           padding: const EdgeInsets.symmetric(vertical: 12),
+//           decoration: BoxDecoration(
+//             color: isSelected ? AppColors.primary : Colors.transparent,
+//             borderRadius: BorderRadius.circular(10),
+//           ),
+//           child: Center(
+//             child: Text(
+//               label,
+//               style: TextStyle(
+//                 color: isSelected ? Colors.white : Colors.black87,
+//                 fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+//               ),
+//             ),
+//           ),
 //         ),
 //       ),
 //     );

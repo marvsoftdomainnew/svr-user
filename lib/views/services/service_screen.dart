@@ -5,6 +5,8 @@ import 'package:svr/viewmodels/services_controller.dart';
 import 'package:svr/views/services/service_detail.dart';
 import 'package:svr/widgets/product_warenty_card.dart';
 
+import '../../widgets/warrenty_claim_bottom_sheet.dart';
+
 class ServiceScreen extends StatefulWidget {
   final bool fromAddedButton;
 
@@ -33,6 +35,7 @@ class _ServiceScreenState extends State<ServiceScreen> {
             fontSize: 22,
           ),
         ),
+        centerTitle: true,
         backgroundColor: AppColors.primary,
         elevation: 0.5,
         automaticallyImplyLeading: widget.fromAddedButton,
@@ -52,9 +55,23 @@ class _ServiceScreenState extends State<ServiceScreen> {
                     warrantyStartDate: "2024-08-01",
                     lastServiceDate: "2025-07-15",
                     remainingServices: 3,
-                    buttonText: "Claim Now", 
+                    buttonText: "Claim Now",
                     onClaim: () {
-                      print("Claim button pressed");
+                      showModalBottomSheet(
+                        context: context,
+                        isScrollControlled: true,
+                        backgroundColor: Colors.white,
+                        shape: const RoundedRectangleBorder(
+                          borderRadius: BorderRadius.vertical(
+                            top: Radius.circular(20),
+                          ),
+                        ),
+                        builder:
+                            (context) => ClaimBottomSheet(
+                              productName:
+                                  "Water Purifier X100", // pass dynamically
+                            ),
+                      );
                     },
                   ),
                   WarrantyCard(
@@ -65,8 +82,21 @@ class _ServiceScreenState extends State<ServiceScreen> {
                     remainingServices: 2,
                     buttonText: "Claim Now", // 👈 user decides
                     onClaim: () {
-                      // 👈 user decides
-                      print("Claim button pressed");
+                      showModalBottomSheet(
+                        context: context,
+                        isScrollControlled: true,
+                        backgroundColor: Colors.white,
+                        shape: const RoundedRectangleBorder(
+                          borderRadius: BorderRadius.vertical(
+                            top: Radius.circular(20),
+                          ),
+                        ),
+                        builder:
+                            (context) => ClaimBottomSheet(
+                              productName:
+                                  "Water Purifier X100", // pass dynamically
+                            ),
+                      );
                     },
                   ),
                   WarrantyCard(
@@ -77,8 +107,21 @@ class _ServiceScreenState extends State<ServiceScreen> {
                     remainingServices: 1,
                     buttonText: "Claim Now", // 👈 user decides
                     onClaim: () {
-                      // 👈 user decides
-                      print("Claim button pressed");
+                      showModalBottomSheet(
+                        context: context,
+                        isScrollControlled: true,
+                        backgroundColor: Colors.white,
+                        shape: const RoundedRectangleBorder(
+                          borderRadius: BorderRadius.vertical(
+                            top: Radius.circular(20),
+                          ),
+                        ),
+                        builder:
+                            (context) => ClaimBottomSheet(
+                              productName:
+                                  "Water Purifier X100", // pass dynamically
+                            ),
+                      );
                     },
                   ),
                 ],

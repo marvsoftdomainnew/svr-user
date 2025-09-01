@@ -128,62 +128,100 @@ class OrderCard extends StatelessWidget {
   }
 
   Widget _buildOrderInfo(Order order) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          "Order #${order.orderNo}",
-          style: const TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        const SizedBox(height: 6),
-        Text("Amount: ₹${order.amount}",
-            style: const TextStyle(fontSize: 14)),
-        Text("Pay Mode: ${order.payMode}",
-            style: const TextStyle(fontSize: 14, color: Colors.black87)),
-        const SizedBox(height: 8),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              order.createdAt.split("T").first,
-              style: const TextStyle(fontSize: 12, color: Colors.grey),
-            ),
-            buildStatusChip(order.status),
-          ],
-        ),
-      ],
-    );
-  }
+  final statusLower = (order.status ?? '').toLowerCase();
+  final canCancel = onCancel != null && statusLower != 'cancelled' && statusLower != 'shipped';
 
-  Widget _buildServiceInfo(ServiceBooking booking) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          booking.service.name,
-          style: const TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        const SizedBox(height: 6),
-        Text("Rate: ₹${booking.service.rate}",
-            style: const TextStyle(fontSize: 14)),
-        const SizedBox(height: 6),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              "Booked on: ${booking.createdAt.split("T").first}",
-              style: const TextStyle(fontSize: 12, color: Colors.grey),
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Expanded(
+            child: Text(
+              "Order #${order.orderNo}",
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+              ),
             ),
-            buildStatusChip(booking.status),
-          ],
-        ),
-      ],
-    );
-  }
+          ),
+          if (canCancel)
+            OutlinedButton(
+              onPressed: onCancel,
+              style: OutlinedButton.styleFrom(
+                foregroundColor: Colors.red,
+              ),
+              child: const Text("Cancel"),
+            ),
+        ],
+      ),
+      const SizedBox(height: 6),
+      Text("Amount: ₹${order.amount}", style: const TextStyle(fontSize: 14)),
+      Text("Pay Mode: ${order.payMode ?? 'N/A'}",
+          style: const TextStyle(fontSize: 14, color: Colors.black87)),
+      const SizedBox(height: 8),
+      Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            order.createdAt.split("T").first,
+            style: const TextStyle(fontSize: 12, color: Colors.grey),
+          ),
+          buildStatusChip(order.status),
+        ],
+      ),
+    ],
+  );
+}
+
+
+ Widget _buildServiceInfo(ServiceBooking booking) {
+  final statusLower = (booking.status ?? '').toLowerCase();
+  final canCancel = onCancel != null && statusLower != 'cancelled' && statusLower != 'shipped';
+
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Expanded(
+            child: Text(
+              booking.service.name,
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+          if (canCancel)
+            OutlinedButton(
+              onPressed: onCancel,
+              style: OutlinedButton.styleFrom(
+                foregroundColor: Colors.red,
+              ),
+              child: const Text("Cancel"),
+            ),
+        ],
+      ),
+      const SizedBox(height: 6),
+      Text("Rate: ₹${booking.service.rate}",
+          style: const TextStyle(fontSize: 14)),
+      const SizedBox(height: 6),
+      Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            "Booked on: ${booking.createdAt.split("T").first}",
+            style: const TextStyle(fontSize: 12, color: Colors.grey),
+          ),
+          buildStatusChip(booking.status),
+        ],
+      ),
+    ],
+  );
+}
+
+
 }
