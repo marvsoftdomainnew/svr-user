@@ -11,6 +11,7 @@ class RazorpayVerifyRequest {
     required this.amount,
   });
 
+  // JSON me convert karne ke liye
   Map<String, dynamic> toJson() {
     return {
       "rzpOrderId": rzpOrderId,
@@ -20,12 +21,13 @@ class RazorpayVerifyRequest {
     };
   }
 
+  // Agar response ya saved JSON se banana ho
   factory RazorpayVerifyRequest.fromJson(Map<String, dynamic> json) {
     return RazorpayVerifyRequest(
-      rzpOrderId: json["rzpOrderId"] ?? "",
-      rzpPaymentId: json["rzpPaymentId"] ?? "",
-      rzpSignature: json["rzpSignature"] ?? "",
-      amount: json["amount"] ?? 0,
+      rzpOrderId: json['rzpOrderId'] ?? '',
+      rzpPaymentId: json['rzpPaymentId'] ?? '',
+      rzpSignature: json['rzpSignature'] ?? '',
+      amount: json['amount'] ?? 0,
     );
   }
 }

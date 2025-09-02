@@ -3,7 +3,7 @@ import 'package:svr/models/response/product_sucess_payment_response.dart';
 import 'package:svr/repositories/verify_payment_repo.dart';
 
 
-class RazorpayVerifyProvider extends ChangeNotifier {
+class VerifyProductPaymentProvider extends ChangeNotifier {
   final RazorpayVerifyRepo _repo = RazorpayVerifyRepo();
 
   bool _isLoading = false;

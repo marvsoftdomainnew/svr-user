@@ -2,7 +2,7 @@ class RazorpayVerifyResponse {
   final bool status;
   final int statusCode;
   final String message;
-  final RazorpayTransactionData? data;
+  final RazorpayVerifyData? data;
 
   RazorpayVerifyResponse({
     required this.status,
@@ -13,17 +13,17 @@ class RazorpayVerifyResponse {
 
   factory RazorpayVerifyResponse.fromJson(Map<String, dynamic> json) {
     return RazorpayVerifyResponse(
-      status: json["status"] ?? false,
-      statusCode: json["statusCode"] ?? 0,
-      message: json["message"] ?? "",
-      data: json["data"] != null
-          ? RazorpayTransactionData.fromJson(json["data"])
+      status: json['status'] ?? false,
+      statusCode: json['statusCode'] ?? 0,
+      message: json['message'] ?? '',
+      data: json['data'] != null
+          ? RazorpayVerifyData.fromJson(json['data'])
           : null,
     );
   }
 }
 
-class RazorpayTransactionData {
+class RazorpayVerifyData {
   final String userId;
   final String orderId;
   final String rzpOrderId;
@@ -35,7 +35,7 @@ class RazorpayTransactionData {
   final String updatedAt;
   final String createdAt;
 
-  RazorpayTransactionData({
+  RazorpayVerifyData({
     required this.userId,
     required this.orderId,
     required this.rzpOrderId,
@@ -48,18 +48,18 @@ class RazorpayTransactionData {
     required this.createdAt,
   });
 
-  factory RazorpayTransactionData.fromJson(Map<String, dynamic> json) {
-    return RazorpayTransactionData(
-      userId: json["userId"] ?? "",
-      orderId: json["orderId"] ?? "",
-      rzpOrderId: json["rzpOrderId"] ?? "",
-      rzpPaymentId: json["rzpPaymentId"] ?? "",
-      rzpSignature: json["rzpSignature"] ?? "",
-      txnNo: json["txnNo"] ?? "",
-      amount: json["amount"] ?? 0,
-      id: json["id"] ?? "",
-      updatedAt: json["updated_at"] ?? "",
-      createdAt: json["created_at"] ?? "",
+  factory RazorpayVerifyData.fromJson(Map<String, dynamic> json) {
+    return RazorpayVerifyData(
+      userId: json['userId'] ?? '',
+      orderId: json['orderId'] ?? '',
+      rzpOrderId: json['rzpOrderId'] ?? '',
+      rzpPaymentId: json['rzpPaymentId'] ?? '',
+      rzpSignature: json['rzpSignature'] ?? '',
+      txnNo: json['txnNo'] ?? '',
+      amount: json['amount'] ?? 0,
+      id: json['id'] ?? '',
+      updatedAt: json['updated_at'] ?? '',
+      createdAt: json['created_at'] ?? '',
     );
   }
 }

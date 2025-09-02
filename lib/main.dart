@@ -1,7 +1,6 @@
 import 'package:device_preview/device_preview.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:svr/repositories/place_order_repo.dart';
 import 'package:svr/roots/app_routes.dart';
 import 'package:svr/roots/route_generator.dart';
 import 'package:svr/services/sharedpreferences_service.dart';
@@ -25,7 +24,7 @@ import 'package:svr/viewmodels/services_controller.dart';
 import 'package:svr/viewmodels/update_quantity_controller.dart';
 import 'package:svr/viewmodels/update_profile_controller.dart';
 import 'package:svr/viewmodels/user_profile_controller.dart';
-import 'package:svr/viewmodels/verify_payment_provider.dart';
+import 'package:svr/viewmodels/verify_product_payment_provider.dart';
 import 'package:svr/views/profile/profile_screen.dart';
 import 'Constants/app_keys.dart';
 
@@ -76,20 +75,13 @@ Future<void> main() async {
         ChangeNotifierProvider(create: (_) => OrderListProvider()),
         ChangeNotifierProvider(create: (_) => RemoveCartItemController()),
         ChangeNotifierProvider(create: (_) => UpdateCartQuantityController()),
-        ChangeNotifierProvider(create: (_) => OrderPlaceController()),
+        ChangeNotifierProvider(create: (_) => PlaceOrderController()),
         ChangeNotifierProvider(create: (_) => BookedServiceListProvider()),
         ChangeNotifierProvider(create: (_) => CancelServiceController()),
         ChangeNotifierProvider(create: (_) => CancelOrderController()),
-        ChangeNotifierProvider(
-          create:
-              (context) => PaymentProvider(
-                context, // BuildContext
-                OrderPlaceRepo(), // Repository instance
-              ),
-        ),
-
+        ChangeNotifierProvider(create: (_) => PaymentProvider()),
         ChangeNotifierProvider(create: (context) => VerifyOtpViewModel()),
-        ChangeNotifierProvider(create: (_) => RazorpayVerifyProvider()),
+        ChangeNotifierProvider(create: (_) => VerifyProductPaymentProvider()),
       ],
       child: MyApp(initialRoute: initialRoute),
     ),

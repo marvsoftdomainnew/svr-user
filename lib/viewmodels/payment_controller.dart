@@ -1,61 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:razorpay_flutter/razorpay_flutter.dart';
 import 'package:fluttertoast/fluttertoast.dart';
-import 'package:svr/repositories/place_order_repo.dart';
-import '../models/response/place_order_response.dart';
+
+typedef PaymentSuccessCallback = void Function(
+  String paymentId,
+  String orderId,
+  String signature,
+);
 
 class PaymentProvider with ChangeNotifier {
   late Razorpay _razorpay;
-  final BuildContext context;
-  final OrderPlaceRepo orderRepo;
+  late PaymentSuccessCallback _onSuccess;
+  late VoidCallback _onFailure;
 
-  PaymentProvider(this.context, this.orderRepo) {
+  PaymentProvider() {
     _razorpay = Razorpay();
     _razorpay.on(Razorpay.EVENT_PAYMENT_SUCCESS, _handlePaymentSuccess);
     _razorpay.on(Razorpay.EVENT_PAYMENT_ERROR, _handlePaymentError);
     _razorpay.on(Razorpay.EVENT_EXTERNAL_WALLET, _handleExternalWallet);
-  }
-
-  late VoidCallback _onSuccess;
-  late VoidCallback _onFailure;
-
-  /// 🔹 Pay via backend (fetch key + orderId)
-  Future<void> payFromBackend({
-    required Map<String, dynamic> orderRequest,
-    required String name,
-    required String contact,
-    required String email,
-    required VoidCallback onPaymentSuccess,
-    required VoidCallback onPaymentFailure,
-  }) async {
-    try {
-      final OrderPlacedResponse orderResponse = await orderRepo.placeOrder(
-        request: orderRequest,
-      );
-
-      if (orderResponse.status && orderResponse.data != null) {
-        String orderId = orderResponse.data!.order.id; 
-        double amount = orderResponse.data!.order.amount; 
-        String razorpayKey = orderResponse.data!.razorpayKey;
-
-        openCheckout(
-          amount: amount,
-          name: name,
-          contact: contact,
-          email: email,
-          razorpayKey: razorpayKey,
-          orderId: orderId,
-          onPaymentSuccess: onPaymentSuccess,
-          onPaymentFailure: onPaymentFailure,
-        );
-      } else {
-        Fluttertoast.showToast(msg: orderResponse.message);
-        onPaymentFailure();
-      }
-    } catch (e) {
-      Fluttertoast.showToast(msg: "Error: $e");
-      onPaymentFailure();
-    }
   }
 
   void openCheckout({
@@ -63,22 +25,17 @@ class PaymentProvider with ChangeNotifier {
     required String name,
     required String contact,
     required String email,
+    required String orderNo,
     required String razorpayKey,
-    required String orderId,
-    required VoidCallback onPaymentSuccess,
+    required PaymentSuccessCallback onPaymentSuccess,
     required VoidCallback onPaymentFailure,
   }) {
-    if (orderId.isEmpty) {
-      Fluttertoast.showToast(msg: "Order ID is missing!");
-      return;
-    }
-
     var options = {
-      'key': "rzp_test_abxlaqxeELQipK",
+      'key': razorpayKey,
       'amount': (amount * 100).toInt(),
       'name': name,
       'description': 'Order Payment',
-      'order_id': "2425643654",
+      // 'order_id': orderNo,
       'prefill': {'contact': contact, 'email': email},
       'external': {
         'wallets': ['paytm'],
@@ -89,7 +46,7 @@ class PaymentProvider with ChangeNotifier {
     _onFailure = onPaymentFailure;
 
     try {
-      _razorpay.open(options);
+      _razorpay.open(options); 
     } catch (e) {
       Fluttertoast.showToast(msg: "Razorpay error: $e");
     }
@@ -97,7 +54,11 @@ class PaymentProvider with ChangeNotifier {
 
   void _handlePaymentSuccess(PaymentSuccessResponse response) {
     Fluttertoast.showToast(msg: "Payment success: ${response.paymentId}");
-    _onSuccess();
+    _onSuccess(
+      response.paymentId ?? "",
+      response.orderId ?? "",
+      response.signature ?? "",
+    );
   }
 
   void _handlePaymentError(PaymentFailureResponse response) {

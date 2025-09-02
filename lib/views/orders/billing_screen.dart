@@ -6,13 +6,12 @@ import 'package:svr/viewmodels/remove_cart_item_provider.dart';
 import 'package:svr/viewmodels/update_quantity_controller.dart';
 import 'package:svr/viewmodels/user_profile_controller.dart';
 import 'package:svr/views/services/service_detail.dart';
-import 'package:svr/widgets/billing%20screen%20components/address_card.dart';
-import 'package:svr/widgets/billing%20screen%20components/cart_item_card.dart';
-import 'package:svr/widgets/billing%20screen%20components/payment_mode_selector.dart';
-import 'package:svr/widgets/billing%20screen%20components/price_details_card.dart';
-import 'package:svr/widgets/billing%20screen%20components/service_item_card.dart';
 
-import '../../widgets/billing screen components/bottom_action_button.dart';
+import '../../widgets/billing screen components/address_card.dart';
+import '../../widgets/billing screen components/cart_item_card.dart';
+import '../../widgets/billing screen components/payment_section.dart';
+import '../../widgets/billing screen components/price_details_card.dart';
+import '../../widgets/billing screen components/service_item_card.dart';
 
 
 class BillingScreen extends StatefulWidget {
@@ -46,24 +45,25 @@ class _BillingScreenState extends State<BillingScreen> {
   bool get isServiceBooking => widget.serviceItem != null;
 
   double get originalTotal => _cartItems.fold(
-      0.0,
-      (sum, item) =>
-          sum + ((double.tryParse(item.product.salePrice) ?? 0) * item.quantity));
+    0.0,
+    (sum, item) =>
+        sum + ((double.tryParse(item.product.salePrice) ?? 0) * item.quantity),
+  );
 
   double get totalDiscount => _cartItems.fold(0.0, (sum, item) {
-        final price = double.tryParse(item.product.salePrice) ?? 0;
-        final discountPercent = double.tryParse(item.product.discount) ?? 0;
-        return sum + ((price * discountPercent / 100) * item.quantity);
-      });
+    final price = double.tryParse(item.product.salePrice) ?? 0;
+    final discountPercent = double.tryParse(item.product.discount) ?? 0;
+    return sum + ((price * discountPercent / 100) * item.quantity);
+  });
 
   double get totalGST => _cartItems.fold(0.0, (sum, item) {
-        final price = double.tryParse(item.product.salePrice) ?? 0;
-        final discountPercent = double.tryParse(item.product.discount) ?? 0;
-        final gstPercent = double.tryParse(item.product.gst) ?? 0;
-        final priceAfterDiscount = price * (1 - discountPercent / 100);
-        final gstAmount = (priceAfterDiscount * gstPercent / 100) * item.quantity;
-        return sum + gstAmount;
-      });
+    final price = double.tryParse(item.product.salePrice) ?? 0;
+    final discountPercent = double.tryParse(item.product.discount) ?? 0;
+    final gstPercent = double.tryParse(item.product.gst) ?? 0;
+    final priceAfterDiscount = price * (1 - discountPercent / 100);
+    final gstAmount = (priceAfterDiscount * gstPercent / 100) * item.quantity;
+    return sum + gstAmount;
+  });
 
   double get totalAmount {
     if (isServiceBooking) {
@@ -93,21 +93,36 @@ class _BillingScreenState extends State<BillingScreen> {
                   if (isServiceBooking)
                     ServiceItemCard(serviceItem: widget.serviceItem!)
                   else
-                    ..._cartItems.map(
-                      (item) => CartItemCard(
-                        item: item,
-                        onRemove: () async {
-                          final removeController = Provider.of<RemoveCartItemController>(context, listen: false);
-                          final success = await removeController.removeItem(item.productId);
-                          if (success) setState(() => _cartItems.remove(item));
-                        },
-                        onQuantityChange: (newQty) async {
-                          final updateController = Provider.of<UpdateCartQuantityController>(context, listen: false);
-                          final success = await updateController.updateQuantity(item.productId, newQty);
-                          if (success) setState(() => item.quantity = newQty);
-                        },
-                      ),
-                    ).toList(),
+                    ..._cartItems
+                        .map(
+                          (item) => CartItemCard(
+                            item: item,
+                            onRemove: () async {
+                              final removeController =
+                                  Provider.of<RemoveCartItemController>(
+                                    context,
+                                    listen: false,
+                                  );
+                              final success = await removeController.removeItem(
+                                item.productId,
+                              );
+                              if (success)
+                                setState(() => _cartItems.remove(item));
+                            },
+                            onQuantityChange: (newQty) async {
+                              final updateController =
+                                  Provider.of<UpdateCartQuantityController>(
+                                    context,
+                                    listen: false,
+                                  );
+                              final success = await updateController
+                                  .updateQuantity(item.productId, newQty);
+                              if (success)
+                                setState(() => item.quantity = newQty);
+                            },
+                          ),
+                        )
+                        .toList(),
                   PriceDetailsCard(
                     originalTotal: originalTotal,
                     totalDiscount: totalDiscount,
@@ -118,12 +133,8 @@ class _BillingScreenState extends State<BillingScreen> {
                 ],
               ),
             ),
-            PaymentModeSelector(
-              selectedMode: selectedPaymentMode,
-              onSelect: (mode) => setState(() => selectedPaymentMode = mode),
-            ),
-            BottomActionButton(
-              selectedPaymentMode: selectedPaymentMode,
+
+            PaymentSection(
               totalAmount: totalAmount,
               originalTotal: originalTotal,
               cartItems: _cartItems,
@@ -131,6 +142,20 @@ class _BillingScreenState extends State<BillingScreen> {
               isServiceBooking: isServiceBooking,
               serviceItem: widget.serviceItem,
             ),
+
+            // PaymentSection(
+            //   selectedMode: selectedPaymentMode,
+            //   onSelect: (mode) => setState(() => selectedPaymentMode = mode),
+            // ),
+            // BottomActionButton(
+            //   selectedPaymentMode: selectedPaymentMode,
+            //   totalAmount: totalAmount,
+            //   originalTotal: originalTotal,
+            //   cartItems: _cartItems,
+            //   selectedAddress: selectedAddress,
+            //   isServiceBooking: isServiceBooking,
+            //   serviceItem: widget.serviceItem,
+            // ),
           ],
         ),
       ),
