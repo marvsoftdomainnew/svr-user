@@ -408,7 +408,7 @@ class _HomeScreenState extends State<HomeScreen> {
     double height,
   ) {
     return SizedBox(
-      height: height * 0.33, // responsive
+      height: height * 0.34, // responsive
       child: ListView.separated(
         padding: EdgeInsets.symmetric(horizontal: width * 0.04),
         scrollDirection: Axis.horizontal,
@@ -590,7 +590,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                   "Add to Cart",
                                   style: TextStyle(
                                     color: AppColors.white,
-                                    fontSize: width * 0.035,
+                                    fontSize: width * 0.030,
                                   ),
                                 ),
                               ),

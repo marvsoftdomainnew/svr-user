@@ -140,10 +140,8 @@ class _PaymentSectionState extends State<PaymentSection> {
     );
     final profile =
         Provider.of<ProfileProvider>(context, listen: false).profile;
-    final verifyProductPaymentProvider = Provider.of<VerifyProductPaymentProvider>(
-      context,
-      listen: false,
-    );
+    final verifyProductPaymentProvider =
+        Provider.of<VerifyProductPaymentProvider>(context, listen: false);
     final productController = Provider.of<ProductProvider>(
       context,
       listen: false,
@@ -186,11 +184,12 @@ class _PaymentSectionState extends State<PaymentSection> {
           name: profile?.name ?? "SVR User",
           contact: profile?.mobile ?? "0000000000",
           email: profile?.email ?? "test@example.com",
-          orderNo: "service_${DateTime.now().millisecondsSinceEpoch}",
+          rzrpayOrderId: "service_${DateTime.now().millisecondsSinceEpoch}",
           razorpayKey: "rzp_test_abxlaqxeELQipK",
-          onPaymentSuccess: (paymentId, signature, orderNo) async {
+          onPaymentSuccess: (paymentId, signature, rzpOrderId) async {
             final verified = await verifyProductPaymentProvider.verifyPayment(
-              rzpOrderId: orderNo,
+              orderId: "orderId.toString()",
+              rzpOrderId: rzpOrderId,
               rzpPaymentId: paymentId,
               rzpSignature: signature,
               amount: (widget.totalAmount * 100).toInt(),
@@ -283,6 +282,7 @@ class _PaymentSectionState extends State<PaymentSection> {
                   .toList(),
           "paymentMode": "online",
         });
+        final orderId = orderResponse?.data?.order.id;
 
         if (orderResponse == null || orderResponse.data?.razorpayKey == null) {
           Fluttertoast.showToast(
@@ -297,13 +297,14 @@ class _PaymentSectionState extends State<PaymentSection> {
           name: profile?.name ?? "SVR User",
           contact: profile?.mobile ?? "0000000000",
           email: profile?.email ?? "test@example.com",
-          orderNo: orderResponse.data!.order.orderNo,
+          rzrpayOrderId: orderResponse.data!.order.rzrpayOrderId,
           razorpayKey: orderResponse.data!.razorpayKey!,
-          onPaymentSuccess: (paymentId, signature, orderNo) async {
+          onPaymentSuccess: (paymentId, orderIdFromRzp, signature) async {
             final verified = await verifyProductPaymentProvider.verifyPayment(
-              rzpOrderId: orderNo,
-              rzpPaymentId: paymentId,
-              rzpSignature: signature,
+              orderId: orderId ?? "", // yeh hamara DB wala orderId
+              rzpOrderId: orderIdFromRzp, // ✅ Razorpay ka orderId
+              rzpPaymentId: paymentId, // ✅ Razorpay ka paymentId
+              rzpSignature: signature, // ✅ Razorpay ka signature
               amount: (widget.totalAmount * 100).toInt(),
             );
 

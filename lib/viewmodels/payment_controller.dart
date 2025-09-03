@@ -1,12 +1,13 @@
+// import 'dart:js_interop';
+
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:razorpay_flutter/razorpay_flutter.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 
-typedef PaymentSuccessCallback = void Function(
-  String paymentId,
-  String orderId,
-  String signature,
-);
+typedef PaymentSuccessCallback =
+    void Function(String paymentId, String orderId, String signature);
 
 class PaymentProvider with ChangeNotifier {
   late Razorpay _razorpay;
@@ -25,7 +26,7 @@ class PaymentProvider with ChangeNotifier {
     required String name,
     required String contact,
     required String email,
-    required String orderNo,
+    required String rzrpayOrderId,
     required String razorpayKey,
     required PaymentSuccessCallback onPaymentSuccess,
     required VoidCallback onPaymentFailure,
@@ -35,7 +36,7 @@ class PaymentProvider with ChangeNotifier {
       'amount': (amount * 100).toInt(),
       'name': name,
       'description': 'Order Payment',
-      // 'order_id': orderNo,
+      'order_id': rzrpayOrderId,
       'prefill': {'contact': contact, 'email': email},
       'external': {
         'wallets': ['paytm'],
@@ -46,7 +47,7 @@ class PaymentProvider with ChangeNotifier {
     _onFailure = onPaymentFailure;
 
     try {
-      _razorpay.open(options); 
+      _razorpay.open(options);
     } catch (e) {
       Fluttertoast.showToast(msg: "Razorpay error: $e");
     }
@@ -59,6 +60,9 @@ class PaymentProvider with ChangeNotifier {
       response.orderId ?? "",
       response.signature ?? "",
     );
+    debugPrint(response.orderId);
+    debugPrint(response.paymentId);
+    debugPrint(response.signature);
   }
 
   void _handlePaymentError(PaymentFailureResponse response) {

@@ -40,6 +40,7 @@ class OrderData {
 
 class Order {
   final String userId;
+  final String rzrpayOrderId;
   final String orderNo;
   final double amount;
   final String paymode;
@@ -49,6 +50,7 @@ class Order {
 
   Order({
     required this.userId,
+    required this.rzrpayOrderId,
     required this.orderNo,
     required this.amount,
     required this.paymode,
@@ -60,6 +62,7 @@ class Order {
   factory Order.fromJson(Map<String, dynamic> json) {
     return Order(
       userId: json["userId"] ?? "",
+      rzrpayOrderId: json["rzrpayOrderId"]??"",
       orderNo: json["orderNo"] ?? "",
       amount: (json["amount"] as num).toDouble(),
       paymode: json["paymode"] ?? "",
