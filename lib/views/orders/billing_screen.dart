@@ -142,20 +142,6 @@ class _BillingScreenState extends State<BillingScreen> {
               isServiceBooking: isServiceBooking,
               serviceItem: widget.serviceItem,
             ),
-
-            // PaymentSection(
-            //   selectedMode: selectedPaymentMode,
-            //   onSelect: (mode) => setState(() => selectedPaymentMode = mode),
-            // ),
-            // BottomActionButton(
-            //   selectedPaymentMode: selectedPaymentMode,
-            //   totalAmount: totalAmount,
-            //   originalTotal: originalTotal,
-            //   cartItems: _cartItems,
-            //   selectedAddress: selectedAddress,
-            //   isServiceBooking: isServiceBooking,
-            //   serviceItem: widget.serviceItem,
-            // ),
           ],
         ),
       ),

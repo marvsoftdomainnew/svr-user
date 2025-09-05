@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:svr/models/response/cart_item_list_response.dart';
 import 'package:svr/views/services/service_detail.dart';
 
 class ServiceItemCard extends StatelessWidget {

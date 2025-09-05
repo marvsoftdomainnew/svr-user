@@ -24,7 +24,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     ServiceScreen(),
     CartScreen(),
     OrderScreen(),
-    TransationScreen(),
+    // TransationScreen(),
   ];
 
   void _onItemTapped(int index) {
@@ -91,11 +91,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   activeIcon: Icon(Icons.shopping_cart),
                   label: 'Order',
                 ),
-                BottomNavigationBarItem(
-                  icon: Icon(Icons.attach_money_outlined),
-                  activeIcon: Icon(Icons.attach_money),
-                  label: 'Transaction',
-                ),
+                // BottomNavigationBarItem(
+                //   icon: Icon(Icons.attach_money_outlined),
+                //   activeIcon: Icon(Icons.attach_money),
+                //   label: 'Transaction',
+                // ),
               ],
             ),
           ),

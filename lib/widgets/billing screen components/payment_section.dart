@@ -267,6 +267,10 @@ class _PaymentSectionState extends State<PaymentSection> {
           );
         }
       } else {
+
+
+
+
         final orderResponse = await orderController.placeOrder({
           "total_amount": widget.totalAmount.toStringAsFixed(2),
           "address": widget.selectedAddress ?? "",
@@ -291,6 +295,8 @@ class _PaymentSectionState extends State<PaymentSection> {
           );
           return;
         }
+
+
 
         paymentProvider.openCheckout(
           amount: widget.totalAmount,

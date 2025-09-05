@@ -39,213 +39,7 @@ class _OrderScreenState extends State<OrderScreen>
     });
   }
 
-  final int _maxWords = 100;
-  int _currentWordCount = 0;
 
-  int _wordCount(String text) {
-    return text
-        .trim()
-        .split(RegExp(r'\s+'))
-        .where((word) => word.isNotEmpty)
-        .length;
-  }
-
-  void _showCancelConfirmation(
-    BuildContext context,
-    String id, {
-    required bool isOrder,
-  }) {
-    final serviceController = Provider.of<CancelServiceController>(
-      context,
-      listen: false,
-    );
-    final orderController = Provider.of<CancelOrderController>(
-      context,
-      listen: false,
-    );
-
-    final reasonController = TextEditingController();
-    final formKey = GlobalKey<FormState>();
-
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-      ),
-      builder: (context) {
-        return SafeArea(
-          child: Padding(
-            padding: MediaQuery.of(context).viewInsets,
-            child: Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Form(
-                key: formKey,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Cancel Reason',
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-
-                    TextFormField(
-                      controller: reasonController, // 🔧 ADD THIS
-                      maxLines: 4,
-                      maxLength: 50,
-                      decoration: InputDecoration(
-                        hintText: 'Write your comment here...',
-                        fillColor: Colors.white,
-                        filled: true,
-                        contentPadding: const EdgeInsets.all(16),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide(color: Colors.grey.shade300),
-                        ),
-                      ),
-                      validator: (value) {
-                        if (value == null || value.trim().isEmpty) {
-                          return 'Please enter a cancellation reason.';
-                        }
-                        return null;
-                      },
-                      onChanged: (text) {
-                        final words = _wordCount(text);
-                        setState(() => _currentWordCount = words);
-                        if (words > _maxWords) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text(
-                                "Maximum 50 characters allowed.",
-                              ), // also correct typo: "chartors"
-                              backgroundColor: Colors.red,
-                            ),
-                          );
-                        }
-                      },
-                    ),
-
-                    // TextFormField(
-                    //   maxLines: 4,
-                    //   maxLength: 50, // Approx. 100 words
-                    //   decoration: InputDecoration(
-                    //     hintText: 'Write your comment here...',
-                    //     fillColor: Colors.white,
-                    //     filled: true,
-                    //     contentPadding: const EdgeInsets.all(16),
-                    //     border: OutlineInputBorder(
-                    //       borderRadius: BorderRadius.circular(12),
-                    //       borderSide: BorderSide(color: Colors.grey.shade300),
-                    //     ),
-                    //   ),
-                    //   onChanged: (text) {
-                    //     final words = _wordCount(text);
-                    //     setState(() => _currentWordCount = words);
-                    //     if (words > _maxWords) {
-                    //       ScaffoldMessenger.of(context).showSnackBar(
-                    //         const SnackBar(
-                    //           content: Text("Maximum 50 chartors allowed."),
-                    //           backgroundColor: Colors.red,
-                    //         ),
-                    //       );
-                    //     }
-                    //   },
-                    // ),
-                    const SizedBox(height: 20),
-
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Expanded(
-                          child: Padding(
-                            padding: const EdgeInsets.only(right: 8.0),
-                            child: OutlinedButton(
-                              onPressed: () => Navigator.pop(context),
-                              child: const Text("Close"),
-                            ),
-                          ),
-                        ),
-                        Expanded(
-                          child: Padding(
-                            padding: const EdgeInsets.only(left: 8.0),
-                            child: ElevatedButton(
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.red,
-                              ),
-                              onPressed: () async {
-                                if (!formKey.currentState!.validate()) return;
-                                final reason = reasonController.text.trim();
-                                bool success = false;
-
-                                if (isOrder) {
-                                  success = await orderController.cancelOrder(
-                                    OrderId: id,
-                                    reason: reason,
-                                  );
-                                } else {
-                                  success = await serviceController
-                                      .cancelService(
-                                        bookingId: id,
-                                        reason: reason,
-                                      );
-                                }
-
-                                final msg =
-                                    isOrder
-                                        ? orderController.message
-                                        : serviceController.message;
-                                if (success) {
-                                  if (isOrder) {
-                                    Provider.of<OrderListProvider>(
-                                      context,
-                                      listen: false,
-                                    ).fetchOrders();
-                                  } else {
-                                    Provider.of<BookedServiceListProvider>(
-                                      context,
-                                      listen: false,
-                                    ).fetchBookedServices();
-                                  }
-
-                                  Navigator.pop(context);
-                                  ScaffoldMessenger.of(
-                                    context,
-                                  ).showSnackBar(SnackBar(content: Text(msg)));
-                                } else {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text("Failed to cancel: $msg"),
-                                    ),
-                                  );
-                                }
-                              },
-                              child: const Text(
-                                "Confirm Cancel",
-                                style: TextStyle(
-                                  color: AppColors.white,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  
-  }
 
 
 
@@ -309,13 +103,13 @@ class _OrderScreenState extends State<OrderScreen>
                         return OrderCard(
                           data: order,
                           type: OrderType.order,
-                          onCancel: () {
-                            _showCancelConfirmation(
-                              context,
-                              order.id,
-                              isOrder: true,
-                            );
-                          },
+                          // onCancel: () {
+                          //   _showCancelConfirmation(
+                          //     context,
+                          //     order.id,
+                          //     isOrder: true,
+                          //   );
+                          // },
                           onTap: () {
                             Navigator.push(
                               context,
@@ -356,13 +150,13 @@ class _OrderScreenState extends State<OrderScreen>
                         return OrderCard(
                           data: booking,
                           type: OrderType.service,
-                          onCancel: () {
-                            _showCancelConfirmation(
-                              context,
-                              booking.id,
-                              isOrder: false,
-                            );
-                          },
+                          // onCancel: () {
+                          //   _showCancelConfirmation(
+                          //     context,
+                          //     booking.id,
+                          //     isOrder: false,
+                          //   );
+                          // },
                           onTap: () {},
                         );
                       },

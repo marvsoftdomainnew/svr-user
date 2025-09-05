@@ -20,14 +20,14 @@ class OrderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width; // ✅ responsive width
+
     return GestureDetector(
       onTap: onTap,
       child: Card(
         elevation: 3,
         margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         child: Padding(
           padding: const EdgeInsets.all(14),
           child: Row(
@@ -38,22 +38,31 @@ class OrderCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(12),
                   child: Image.network(
                     'https://www.irawaters.net/assets/images/products/parashu-ultra-secure.jpg',
-                    width: 72,
-                    height: 72,
+                    width: screenWidth * 0.18, // ✅ responsive image size
+                    height: screenWidth * 0.18,
                     fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => Container(
-                      width: 72,
-                      height: 72,
-                      color: Colors.grey[200],
-                      child: const Icon(Icons.broken_image, color: Colors.grey),
-                    ),
+                    errorBuilder:
+                        (_, __, ___) => Container(
+                          width: screenWidth * 0.18,
+                          height: screenWidth * 0.18,
+                          color: Colors.grey[200],
+                          child: const Icon(
+                            Icons.broken_image,
+                            color: Colors.grey,
+                          ),
+                        ),
                   ),
                 ),
               if (type == OrderType.order) const SizedBox(width: 14),
-              Expanded(
-                child: type == OrderType.order
-                    ? _buildOrderInfo(data as Order)
-                    : _buildServiceInfo(data as ServiceBooking),
+              SizedBox(
+                width:
+                    type == OrderType.order
+                        ? screenWidth * 0.64
+                        : screenWidth * 0.85, // ✅ text area bhi responsive
+                child:
+                    type == OrderType.order
+                        ? _buildOrderInfo(data as Order, context)
+                        : _buildServiceInfo(data as ServiceBooking, context),
               ),
             ],
           ),
@@ -62,7 +71,6 @@ class OrderCard extends StatelessWidget {
     );
   }
 
-  /// Status chip instead of plain button
   Widget buildStatusChip(String? status) {
     final lowerStatus = (status ?? '').toLowerCase();
 
@@ -127,101 +135,125 @@ class OrderCard extends StatelessWidget {
     );
   }
 
-  Widget _buildOrderInfo(Order order) {
-  final statusLower = (order.status ?? '').toLowerCase();
-  final canCancel = onCancel != null && statusLower != 'cancelled' && statusLower != 'shipped';
+  Widget _buildOrderInfo(Order order, BuildContext context) {
+    final statusLower = (order.status ?? '').toLowerCase();
+    final canCancel =
+        onCancel != null &&
+        statusLower != 'cancelled' &&
+        statusLower != 'shipped';
 
-  return Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Expanded(
-            child: Text(
-              "Order #${order.orderNo}",
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isPaid = order.isPaymentDone == 1;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                "${order.orderNo}",
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                ),
+                overflow: TextOverflow.ellipsis, // ✅ prevent overflow
               ),
             ),
-          ),
-          if (canCancel)
-            OutlinedButton(
-              onPressed: onCancel,
-              style: OutlinedButton.styleFrom(
-                foregroundColor: Colors.red,
-              ),
-              child: const Text("Cancel"),
-            ),
-        ],
-      ),
-      const SizedBox(height: 6),
-      Text("Amount: ₹${order.amount}", style: const TextStyle(fontSize: 14)),
-      Text("Pay Mode: ${order.payMode ?? 'N/A'}",
-          style: const TextStyle(fontSize: 14, color: Colors.black87)),
-      const SizedBox(height: 8),
-      Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            order.createdAt.split("T").first,
-            style: const TextStyle(fontSize: 12, color: Colors.grey),
-          ),
-          buildStatusChip(order.status),
-        ],
-      ),
-    ],
-  );
-}
-
-
- Widget _buildServiceInfo(ServiceBooking booking) {
-  final statusLower = (booking.status ?? '').toLowerCase();
-  final canCancel = onCancel != null && statusLower != 'cancelled' && statusLower != 'shipped';
-
-  return Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Expanded(
-            child: Text(
-              booking.service.name,
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
+            buildStatusChip(order.status)
+          ],
+        ),
+        const SizedBox(height: 6),
+        Text("Amount: ₹${order.amount}", style: const TextStyle(fontSize: 14)),
+// Row(
+//           mainAxisAlignment: MainAxisAlignment.spaceBetween,
+//           children: [
+//             Text(
+//               order.createdAt.split("T").first,
+//               style: const TextStyle(fontSize: 12, color: Colors.grey),
+//             ),
+//             // Flexible(child: buildStatusChip(order.status)),
+//           ],
+//         ),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Icon(
+            //   isPaid ? Icons.check_circle : Icons.error_outline,
+            //   color: isPaid ? Colors.green.shade800 : Colors.red.shade800,
+            //   size: 18,
+            // ),
+            // const SizedBox(width: 6),
+            Text(
+              isPaid ? "Payment Done" : "Payment Pending",
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.bold,
+                color: isPaid ? Colors.green.shade800 : Colors.red.shade800,
               ),
             ),
-          ),
-          if (canCancel)
-            OutlinedButton(
-              onPressed: onCancel,
-              style: OutlinedButton.styleFrom(
-                foregroundColor: Colors.red,
+          ],
+        ),
+        const SizedBox(height: 8),
+        
+      ],
+    );
+  }
+
+  Widget _buildServiceInfo(ServiceBooking booking, BuildContext context) {
+    final statusLower = (booking.status ?? '').toLowerCase();
+    final canCancel =
+        onCancel != null &&
+        statusLower != 'cancelled' &&
+        statusLower != 'shipped';
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                booking.service.name,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                ),
+                overflow: TextOverflow.ellipsis,
               ),
-              child: const Text("Cancel"),
             ),
-        ],
-      ),
-      const SizedBox(height: 6),
-      Text("Rate: ₹${booking.service.rate}",
-          style: const TextStyle(fontSize: 14)),
-      const SizedBox(height: 6),
-      Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            "Booked on: ${booking.createdAt.split("T").first}",
-            style: const TextStyle(fontSize: 12, color: Colors.grey),
-          ),
-          buildStatusChip(booking.status),
-        ],
-      ),
-    ],
-  );
-}
-
-
+            if (canCancel)
+              OutlinedButton(
+                onPressed: onCancel,
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: Colors.red,
+                  minimumSize: const Size(60, 32),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
+                ),
+                child: const Text("Cancel"),
+              ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Text(
+          "Rate: ₹${booking.service.rate}",
+          style: const TextStyle(fontSize: 14),
+        ),
+        const SizedBox(height: 6),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              "Booked on: ${booking.createdAt.split("T").first}",
+              style: const TextStyle(fontSize: 12, color: Colors.grey),
+            ),
+            Flexible(child: buildStatusChip(booking.status)),
+          ],
+        ),
+      ],
+    );
+  }
 }
