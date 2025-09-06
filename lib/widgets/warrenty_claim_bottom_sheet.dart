@@ -112,7 +112,6 @@ class _ClaimBottomSheetState extends State<ClaimBottomSheet> {
                           return;
                         }
 
-                        // TODO: Call API or provider function
                         print("Product: ${widget.productName}");
                         print("Address: $address");
                         print("Comment: $comment");

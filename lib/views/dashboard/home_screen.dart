@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:fluttertoast/fluttertoast.dart';
@@ -41,7 +43,7 @@ class _HomeScreenState extends State<HomeScreen> {
     try {
       final dateTime =
           DateTime.parse(isoString).toLocal(); // convert to local time
-      return DateFormat('dd-MM-yyyy  hh:mm a').format(dateTime);
+      return DateFormat('dd-MM-yyyy').format(dateTime);
     } catch (e) {
       return isoString; // fallback agar parse fail ho
     }
@@ -197,13 +199,10 @@ class _HomeScreenState extends State<HomeScreen> {
                             BookedServiceCard(
                               id: latestActive.id,
                               title: latestActive.service.name,
-                              date: latestActive.service.description,
+                              description: latestActive.service.description,
                               time: formatDateTime(latestActive.createdAt),
                               rate: latestActive.service.rate,
                               status: latestActive.status,
-                              onCancel: () {
-                                // cancel logic
-                              },
                             ),
                           ],
                         );
@@ -223,6 +222,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         );
                       },
                     ),
+
                     SizedBox(
                       height: 120,
                       child: Consumer<ServicesProvider>(
@@ -241,36 +241,77 @@ class _HomeScreenState extends State<HomeScreen> {
                             );
                           }
 
+                          final services = serviceProvider.servicesList;
+                          final int maxVisible = 4;
+                          final int visibleCount = min(
+                            services.length,
+                            maxVisible,
+                          );
+
                           return ListView.builder(
                             scrollDirection: Axis.horizontal,
                             padding: const EdgeInsets.symmetric(horizontal: 16),
-                            itemCount: serviceProvider.servicesList.length,
+                            itemCount:
+                                visibleCount + 1, // 4 services + 1 arrow card
                             itemBuilder: (context, index) {
-                              final service =
-                                  serviceProvider.servicesList[index];
-                              return serviceCard(
-                                title: service.name,
-                                rate: service.rate,
-                                description: service.description!,
-                                width: width,
-                                height: height,
-                                onTap: () {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder:
-                                          (_) =>
-                                              ServiceDetail(service: service),
+                              if (index < visibleCount) {
+                                final service = services[index];
+                                return serviceCard(
+                                  title: service.name,
+                                  rate: service.rate,
+                                  description: service.description ?? "",
+                                  width: width,
+                                  height: height,
+                                  onTap: () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder:
+                                            (_) =>
+                                                ServiceDetail(service: service),
+                                      ),
+                                    );
+                                  },
+                                );
+                              } else {
+                                // Arrow Card
+                                return GestureDetector(
+                                  onTap: () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder:
+                                            (_) => ServiceScreen(
+                                              fromAddedButton: true,
+                                            ),
+                                      ),
+                                    );
+                                  },
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(vertical: 6.0),
+                                    child: Container(
+                                      width: width * 0.35,
+                                      margin: const EdgeInsets.only(right: 12),
+                                      decoration: BoxDecoration(
+                                        color: Colors.grey.shade200,
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                      child: const Center(
+                                        child: Icon(
+                                          Icons.arrow_forward_ios,
+                                          size: 28,
+                                        ),
+                                      ),
                                     ),
-                                  );
-                                },
-                                // service.description,
-                              );
+                                  ),
+                                );
+                              }
                             },
                           );
                         },
                       ),
                     ),
+
                     sectionTitle(
                       "Best-Selling Water Purifiers",
                       width,
@@ -402,20 +443,50 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   /// Horizontal Product List
+
   Widget horizontalProductList(
     List<Product> products,
     double width,
     double height,
   ) {
+    final int maxVisible = 4; // kitne product dikhane hai
+    final int visibleCount = min(products.length, maxVisible);
+
     return SizedBox(
-      height: height * 0.34, // responsive
+      height: height * 0.34,
       child: ListView.separated(
         padding: EdgeInsets.symmetric(horizontal: width * 0.04),
         scrollDirection: Axis.horizontal,
-        itemCount: products.length,
-        separatorBuilder: (_, __) => SizedBox(width: width * 0.01),
-        itemBuilder:
-            (context, index) => productItem(products[index], width, height),
+        itemCount: visibleCount + 1, // 4 product + 1 arrow
+        separatorBuilder: (_, __) => SizedBox(width: width * 0.02),
+        itemBuilder: (context, index) {
+          if (index < visibleCount) {
+            return productItem(products[index], width, height);
+          } else {
+            // Forward arrow item
+            return GestureDetector(
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => AllProductsScreen()),
+                );
+              },
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 10.0),
+                child: Container(
+                  width: width * 0.25,
+                  decoration: BoxDecoration(
+                    color: Colors.grey.shade200,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Center(
+                    child: Icon(Icons.arrow_forward_ios, size: 30),
+                  ),
+                ),
+              ),
+            );
+          }
+        },
       ),
     );
   }
@@ -463,9 +534,9 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               child: Image.network(
                 product.productImage.isNotEmpty
-                    ? '${ApiConstants.imageurl}/${product.productImage.first}'
+                    ? '${ApiConstants.imageurl}/${product.productImage.last}'
                     : 'https://www.irawaters.net/assets/images/products/parashu-ultra-secure.jpg',
-                height: height * 0.15,
+                height: height * 0.139,
                 width: double.infinity,
                 fit: BoxFit.cover,
               ),

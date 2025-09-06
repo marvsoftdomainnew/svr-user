@@ -118,7 +118,7 @@ class _AllProductsScreenState extends State<AllProductsScreen> {
                 product.productImage.isNotEmpty
                     ? '${ApiConstants.imageurl}/${product.productImage.first}'
                     : 'https://www.irawaters.net/assets/images/products/parashu-ultra-secure.jpg',
-                height: height * 0.15,
+                height: height * 0.13,
                 width: double.infinity,
                 fit: BoxFit.cover,
               ),

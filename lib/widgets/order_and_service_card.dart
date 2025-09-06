@@ -28,7 +28,10 @@ class OrderCard extends StatelessWidget {
       onTap: onTap,
       child: Card(
         elevation: 3,
-        margin: EdgeInsets.symmetric(vertical: screenWidth * 0.02, horizontal: screenWidth * 0.01),
+        margin: EdgeInsets.symmetric(
+          vertical: screenWidth * 0.02,
+          horizontal: screenWidth * 0.01,
+        ),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         child: Padding(
           padding: EdgeInsets.all(padding),
@@ -43,20 +46,28 @@ class OrderCard extends StatelessWidget {
                     width: imageSize,
                     height: imageSize,
                     fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => Container(
-                      width: imageSize,
-                      height: imageSize,
-                      color: Colors.grey[200],
-                      child: const Icon(Icons.broken_image, color: Colors.grey),
-                    ),
+                    errorBuilder:
+                        (_, __, ___) => Container(
+                          width: imageSize,
+                          height: imageSize,
+                          color: Colors.grey[200],
+                          child: const Icon(
+                            Icons.broken_image,
+                            color: Colors.grey,
+                          ),
+                        ),
                   ),
                 ),
               if (type == OrderType.order) SizedBox(width: screenWidth * 0.04),
               SizedBox(
-                width: type == OrderType.order ? screenWidth * 0.6 : screenWidth * 0.7,
-                child: type == OrderType.order
-                    ? _buildOrderInfo(data as Order, context)
-                    : _buildServiceInfo(data as ServiceBooking, context),
+                width:
+                    type == OrderType.order
+                        ? screenWidth * 0.6
+                        : screenWidth * 0.8,
+                child:
+                    type == OrderType.order
+                        ? _buildOrderInfo(data as Order, context)
+                        : _buildServiceInfo(data as ServiceBooking, context),
               ),
             ],
           ),
@@ -65,7 +76,8 @@ class OrderCard extends StatelessWidget {
     );
   }
 
-  Widget buildStatusChip(String? status) {
+  Widget buildStatusChip(String? status, BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
     final lowerStatus = (status ?? '').toLowerCase();
     Color bg = Colors.grey.shade200;
     Color fg = Colors.grey.shade700;
@@ -106,7 +118,7 @@ class OrderCard extends StatelessWidget {
       child: Text(
         (status ?? '').toUpperCase(),
         style: TextStyle(
-          fontSize: 12,
+          fontSize: screenWidth * 0.03,
           fontWeight: FontWeight.w600,
           color: fg,
         ),
@@ -125,7 +137,7 @@ class OrderCard extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                order.orderNo ?? '',
+                order.orderNo ,
                 style: TextStyle(
                   fontSize: screenWidth * 0.045,
                   fontWeight: FontWeight.w700,
@@ -133,7 +145,7 @@ class OrderCard extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
               ),
             ),
-            buildStatusChip(order.status),
+            buildStatusChip(order.status, context),
           ],
         ),
         SizedBox(height: screenWidth * 0.015),
@@ -157,7 +169,10 @@ class OrderCard extends StatelessWidget {
   Widget _buildServiceInfo(ServiceBooking booking, BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
     final statusLower = (booking.status ?? '').toLowerCase();
-    final canCancel = onCancel != null && statusLower != 'cancelled' && statusLower != 'shipped';
+    final canCancel =
+        onCancel != null &&
+        statusLower != 'cancelled' &&
+        statusLower != 'shipped';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -200,9 +215,12 @@ class OrderCard extends StatelessWidget {
           children: [
             Text(
               "Booked on: ${booking.createdAt.split("T").first}",
-              style: TextStyle(fontSize: screenWidth * 0.03, color: Colors.grey),
+              style: TextStyle(
+                fontSize: screenWidth * 0.03,
+                color: Colors.grey,
+              ),
             ),
-            Flexible(child: buildStatusChip(booking.status)),
+            Flexible(child: buildStatusChip(booking.status, context)),
           ],
         ),
       ],

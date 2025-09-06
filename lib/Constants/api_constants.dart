@@ -1,9 +1,9 @@
 class ApiConstants {
   // Base URL
-  static const String baseUrl =
-      "https://hotpink-beaver-970504.hostingersite.com/api/v1";
+  static const String baseUrl ="https://darkturquoise-trout-636237.hostingersite.com/api/v1";
+      // "https://hotpink-beaver-970504.hostingersite.com/api/v1";
   static const String imageurl =
-      "https://hotpink-beaver-970504.hostingersite.com/storage/";
+      "https://darkturquoise-trout-636237.hostingersite.com/storage/";
   static const String loginUrl = "$baseUrl/user/login-or-signup";
   static const String VerifyOtpUrl = "$baseUrl/user/login-or-signup/verify-otp";
   static const String profileUrl = "$baseUrl/user/profile";

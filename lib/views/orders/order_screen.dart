@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:svr/Constants/app_colors.dart';
 import 'package:svr/viewmodels/booked_service_list_provider.dart';
-import 'package:svr/viewmodels/cancel_order_controller.dart';
-import 'package:svr/viewmodels/cancel_service_controller.dart';
 import 'package:svr/viewmodels/order_list_provider.dart';
 import 'package:svr/views/orders/order_detail_screen.dart';
 import 'package:svr/widgets/order_and_service_card.dart';
@@ -16,7 +14,7 @@ class OrderScreen extends StatefulWidget {
 }
 
 class _OrderScreenState extends State<OrderScreen>
-    with TickerProviderStateMixin{
+    with TickerProviderStateMixin {
   late TabController _tabController;
 
   @override
@@ -38,10 +36,6 @@ class _OrderScreenState extends State<OrderScreen>
       }
     });
   }
-
-
-
-
 
   @override
   void dispose() {
@@ -76,7 +70,6 @@ class _OrderScreenState extends State<OrderScreen>
       body: TabBarView(
         controller: _tabController,
         children: [
-
           RefreshIndicator(
             onRefresh: () async {
               await Provider.of<OrderListProvider>(
@@ -103,13 +96,6 @@ class _OrderScreenState extends State<OrderScreen>
                         return OrderCard(
                           data: order,
                           type: OrderType.order,
-                          // onCancel: () {
-                          //   _showCancelConfirmation(
-                          //     context,
-                          //     order.id,
-                          //     isOrder: true,
-                          //   );
-                          // },
                           onTap: () {
                             Navigator.push(
                               context,
@@ -150,19 +136,18 @@ class _OrderScreenState extends State<OrderScreen>
                         return OrderCard(
                           data: booking,
                           type: OrderType.service,
-                          // onCancel: () {
-                          //   _showCancelConfirmation(
-                          //     context,
-                          //     booking.id,
-                          //     isOrder: false,
-                          //   );
-                          // },
-                          onTap: () {},
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => OrderDetailScreen(booking: booking),
+                              ),
+                            );
+                          },
                         );
                       },
                     ),
           ),
-        
         ],
       ),
     );
