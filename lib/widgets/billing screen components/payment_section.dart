@@ -10,7 +10,8 @@ import 'package:svr/viewmodels/user_profile_controller.dart';
 import 'package:svr/viewmodels/verify_product_payment_provider.dart';
 import 'package:svr/models/response/cart_item_list_response.dart';
 
-import '../../viewmodels/book_services_controller.dart'; // ✅ Service booking provider
+import '../../viewmodels/book_services_controller.dart';
+import '../../viewmodels/verify_service_payment_provider.dart'; // ✅ Service booking provider
 
 class PaymentSection extends StatefulWidget {
   final double totalAmount;
@@ -156,6 +157,7 @@ class _PaymentSectionState extends State<PaymentSection> {
         await serviceBookingProvider.bookService(
           serviceId: widget.serviceItem.service.id ?? "",
           description: widget.serviceItem.comment ?? "No description",
+          payMode: widget.serviceItem.paymode,
         );
 
         if (serviceBookingProvider.bookingResponse != null) {
@@ -178,46 +180,83 @@ class _PaymentSectionState extends State<PaymentSection> {
           );
         }
       } else {
-        // ✅ Online Booking Flow
+        // final serviceOrderResponse = await serviceBookingProvider.bookService(
+        //   serviceId: widget.serviceItem?.id ?? "",
+        //   payMode: "online",
+        //   description: widget.serviceItem?.description ?? "No description",
+        // );
+
+        await serviceBookingProvider.bookService(
+          serviceId: widget.serviceItem.service.id ?? "",
+          payMode: "online",
+          description: widget.serviceItem.comment ?? "No description",
+        );
+
+        final bookingId = serviceBookingProvider.bookingResponse?.data?.service
+            ?.serviceId;
+        final rzrpayOrderId = serviceBookingProvider.bookingResponse?.data
+            ?.service?.rzrpayOrderId;
+
+        print("DEBUG: Booking API Response:");
+        print("bookingId: $bookingId");
+        print("rzrpayOrderId: $rzrpayOrderId");
+
+        if (serviceBookingProvider.bookingResponse == null ||
+            rzrpayOrderId == null) {
+          Fluttertoast.showToast(
+            msg: "Failed to create Razorpay service order",
+            backgroundColor: Colors.red,
+          );
+          return;
+        }
+
+// ✅ Step 2: Open Razorpay Checkout
         paymentProvider.openCheckout(
           amount: widget.totalAmount,
           name: profile?.name ?? "SVR User",
           contact: profile?.mobile ?? "0000000000",
           email: profile?.email ?? "test@example.com",
-          rzrpayOrderId: "service_${DateTime.now().millisecondsSinceEpoch}",
+          rzrpayOrderId: rzrpayOrderId,
           razorpayKey: "rzp_test_abxlaqxeELQipK",
-          onPaymentSuccess: (paymentId, signature, rzpOrderId) async {
-            final verified = await verifyProductPaymentProvider.verifyPayment(
-              orderId: "orderId.toString()",
-              rzpOrderId: rzpOrderId,
+
+          onPaymentSuccess: (paymentId, orderIdFromRzp, signature) async {
+            print("DEBUG: Payment Success Callback:");
+            print("paymentId: $paymentId");
+            print("orderIdFromRzp: $orderIdFromRzp");
+            print("signature: $signature");
+
+            final verifyServicePaymentProvider =
+            Provider.of<VerifyServicePaymentProvider>(context, listen: false);
+
+            print("DEBUG: Sending verification request:");
+            print("serviceId (bookingId): $bookingId");
+            print("rzpOrderId: $orderIdFromRzp");
+            print("rzpPaymentId: $paymentId");
+            print("rzpSignature: $signature");
+            print("amount: ${(widget.totalAmount * 100).toInt()}");
+
+            final verified = await verifyServicePaymentProvider
+                .verifyServicePayment(
+              serviceId: bookingId ?? "",
+              rzpOrderId: orderIdFromRzp,
               rzpPaymentId: paymentId,
               rzpSignature: signature,
-              amount: (widget.totalAmount * 100).toInt(),
+              amount: (widget.totalAmount * 100).toInt().toString(),
+
             );
 
-            if (verified) {
-              await serviceBookingProvider.bookService(
-                serviceId: widget.serviceItem?.id ?? "",
-                description:
-                    "${widget.serviceItem?.description ?? "No description"} (Paid: $paymentId)",
-              );
+            print("DEBUG: Verification Result: $verified");
 
-              if (serviceBookingProvider.bookingResponse != null) {
-                Fluttertoast.showToast(
-                  msg: "Service booked & paid successfully!",
-                  backgroundColor: Colors.green,
-                );
-                Navigator.pushNamedAndRemoveUntil(
-                  context,
-                  AppRoutes.dashboard,
-                  (route) => false,
-                );
-              } else {
-                Fluttertoast.showToast(
-                  msg: "Service booking failed after payment",
-                  backgroundColor: Colors.red,
-                );
-              }
+            if (verified) {
+              Fluttertoast.showToast(
+                msg: "Service booked & paid successfully!",
+                backgroundColor: Colors.green,
+              );
+              Navigator.pushNamedAndRemoveUntil(
+                context,
+                AppRoutes.dashboard,
+                    (route) => false,
+              );
             } else {
               Fluttertoast.showToast(
                 msg: "Payment verification failed",
@@ -225,6 +264,7 @@ class _PaymentSectionState extends State<PaymentSection> {
               );
             }
           },
+
           onPaymentFailure: () {
             Fluttertoast.showToast(
               msg: "Payment failed",

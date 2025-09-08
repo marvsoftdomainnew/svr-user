@@ -25,6 +25,7 @@ import 'package:svr/viewmodels/update_quantity_controller.dart';
 import 'package:svr/viewmodels/update_profile_controller.dart';
 import 'package:svr/viewmodels/user_profile_controller.dart';
 import 'package:svr/viewmodels/verify_product_payment_provider.dart';
+import 'package:svr/viewmodels/verify_service_payment_provider.dart';
 import 'package:svr/views/profile/profile_screen.dart';
 import 'Constants/app_keys.dart';
 
@@ -82,6 +83,7 @@ Future<void> main() async {
         ChangeNotifierProvider(create: (_) => PaymentProvider()),
         ChangeNotifierProvider(create: (context) => VerifyOtpViewModel()),
         ChangeNotifierProvider(create: (_) => VerifyProductPaymentProvider()),
+        ChangeNotifierProvider(create: (_) => VerifyServicePaymentProvider()),
       ],
       child: MyApp(initialRoute: initialRoute),
     ),
