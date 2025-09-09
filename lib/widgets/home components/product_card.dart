@@ -89,7 +89,7 @@ class ProductCard extends StatelessWidget {
                   ),
                   SizedBox(height: height * 0.005),
                   Text(
-                    product.description,
+                    product.description??'',
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(

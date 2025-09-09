@@ -135,7 +135,6 @@ class OrderItem {
     );
   }
 }
-
 class Product {
   final String id;
   final String categoryId;
@@ -150,9 +149,10 @@ class Product {
   final int freeService;
   final String? warrantyId;
   final String? thumbnail;
-  final String? features;
-  final String? specifications;
-  final String? faq;
+  final List<Feature> features;
+  final List<Specification> specifications;
+  final List<Faq> faqs;
+  final List<String> productImages; // ✅ Added for product_image
   final String status;
   final String createdAt;
   final String updatedAt;
@@ -171,9 +171,10 @@ class Product {
     required this.freeService,
     this.warrantyId,
     this.thumbnail,
-    this.features,
-    this.specifications,
-    this.faq,
+    required this.features,
+    required this.specifications,
+    required this.faqs,
+    required this.productImages,
     required this.status,
     required this.createdAt,
     required this.updatedAt,
@@ -186,20 +187,83 @@ class Product {
       name: json['name'] ?? '',
       minimumStock: json['minimumStock'] ?? 0,
       slug: json['slug'] ?? '',
-      salePrice: json['salePrice'] ?? '0',
-      discount: json['discount'] ?? '0',
-      gst: json['gst'] ?? '0',
+      salePrice: json['salePrice']?.toString() ?? '0',
+      discount: json['discount']?.toString() ?? '0',
+      gst: json['gst']?.toString() ?? '0',
       unit: json['unit'] ?? '',
       description: json['description'] ?? '',
       freeService: json['freeService'] ?? 0,
       warrantyId: json['warrantyId'],
       thumbnail: json['thumbnail'],
-      features: json['features'],
-      specifications: json['specifications'],
-      faq: json['faq'],
+      features: (json['features'] as List? ?? [])
+          .map((e) => Feature.fromJson(e))
+          .toList(),
+      specifications: (json['specifications'] as List? ?? [])
+          .map((e) => Specification.fromJson(e))
+          .toList(),
+      faqs: (json['faqs'] as List? ?? [])
+          .map((e) => Faq.fromJson(e))
+          .toList(),
+      productImages: (json['product_image'] as List? ?? [])
+          .map((e) => e['image'].toString())
+          .toList(),
       status: json['status'] ?? '',
       createdAt: json['created_at'] ?? '',
       updatedAt: json['updated_at'] ?? '',
+    );
+  }
+}
+
+class Feature {
+  final String id;
+  final String feature;
+
+  Feature({required this.id, required this.feature});
+
+  factory Feature.fromJson(Map<String, dynamic> json) {
+    return Feature(
+      id: json['id'] ?? '',
+      feature: json['feature'] ?? '',
+    );
+  }
+}
+
+class Specification {
+  final String id;
+  final String title;
+  final String detail;
+
+  Specification({
+    required this.id,
+    required this.title,
+    required this.detail,
+  });
+
+  factory Specification.fromJson(Map<String, dynamic> json) {
+    return Specification(
+      id: json['id'] ?? '',
+      title: json['title'] ?? '',
+      detail: json['detail'] ?? '',
+    );
+  }
+}
+
+class Faq {
+  final String id;
+  final String question;
+  final String answer;
+
+  Faq({
+    required this.id,
+    required this.question,
+    required this.answer,
+  });
+
+  factory Faq.fromJson(Map<String, dynamic> json) {
+    return Faq(
+      id: json['id'] ?? '',
+      question: json['question'] ?? '',
+      answer: json['answer'] ?? '',
     );
   }
 }

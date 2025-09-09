@@ -288,7 +288,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
         ),
       ),
       bottomNavigationBar: canCancel
-          ? _buildCancelButton(context, service.id, canCancel, isOrder: false)
+          ? _buildCancelButton(context, booking!.id, canCancel, isOrder: false)
           : null,
     );
   }

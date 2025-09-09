@@ -170,7 +170,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      product.description,
+                    product.description ?? '',
                       style: const TextStyle(
                         fontSize: 14,
                         color: Colors.black87,
