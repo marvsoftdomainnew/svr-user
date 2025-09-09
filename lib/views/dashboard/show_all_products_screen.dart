@@ -57,7 +57,7 @@ class _AllProductsScreenState extends State<AllProductsScreen> {
                 crossAxisCount: 2, // 2 columns
                 mainAxisSpacing: 12,
                 crossAxisSpacing: 12,
-                childAspectRatio: 0.62, // adjust according to your design
+                childAspectRatio: 0.6, // adjust according to your design
               ),
               itemCount: provider.productList.length,
               itemBuilder: (context, index) {
@@ -118,7 +118,7 @@ class _AllProductsScreenState extends State<AllProductsScreen> {
                 product.productImage.isNotEmpty
                     ? '${ApiConstants.imageurl}/${product.productImage.first}'
                     : 'https://www.irawaters.net/assets/images/products/parashu-ultra-secure.jpg',
-                height: height * 0.13,
+                height: height * 0.12,
                 width: double.infinity,
                 fit: BoxFit.cover,
               ),

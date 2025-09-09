@@ -43,7 +43,6 @@ class _ServiceScreenState extends State<ServiceScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            // 🔥 Horizontal Warranty Cards
             SizedBox(
               height: 210,
               child: ListView(

@@ -10,7 +10,8 @@ import 'package:svr/viewmodels/user_profile_controller.dart';
 import 'package:svr/viewmodels/verify_product_payment_provider.dart';
 import 'package:svr/models/response/cart_item_list_response.dart';
 
-import '../../viewmodels/book_services_controller.dart'; // ✅ Service booking provider
+import '../../viewmodels/book_services_controller.dart';
+import '../../viewmodels/servicebooking_verify_payment_controller.dart'; // ✅ Service booking provider
 
 class PaymentSection extends StatefulWidget {
   final double totalAmount;
@@ -142,6 +143,11 @@ class _PaymentSectionState extends State<PaymentSection> {
         Provider.of<ProfileProvider>(context, listen: false).profile;
     final verifyProductPaymentProvider =
         Provider.of<VerifyProductPaymentProvider>(context, listen: false);
+    final verifyServicePaymentProvider =
+        Provider.of<ServicebookingVerifyPaymentController>(
+          context,
+          listen: false,
+        );
     final productController = Provider.of<ProductProvider>(
       context,
       listen: false,
@@ -153,9 +159,11 @@ class _PaymentSectionState extends State<PaymentSection> {
 
     if (widget.isServiceBooking) {
       if (selectedMode == "cod") {
+        // COD booking
         await serviceBookingProvider.bookService(
           serviceId: widget.serviceItem.service.id ?? "",
           description: widget.serviceItem.comment ?? "No description",
+          payMode: "cod", // ✅ fix
         );
 
         if (serviceBookingProvider.bookingResponse != null) {
@@ -178,17 +186,18 @@ class _PaymentSectionState extends State<PaymentSection> {
           );
         }
       } else {
-        // ✅ Online Booking Flow
         paymentProvider.openCheckout(
           amount: widget.totalAmount,
           name: profile?.name ?? "SVR User",
           contact: profile?.mobile ?? "0000000000",
           email: profile?.email ?? "test@example.com",
-          rzrpayOrderId: "service_${DateTime.now().millisecondsSinceEpoch}",
+          rzrpayOrderId:
+              serviceBookingProvider.bookingResponse?.data.rzrpayOrderId ?? "",
           razorpayKey: "rzp_test_abxlaqxeELQipK",
           onPaymentSuccess: (paymentId, signature, rzpOrderId) async {
-            final verified = await verifyProductPaymentProvider.verifyPayment(
-              orderId: "orderId.toString()",
+            final verified = await verifyServicePaymentProvider.verifyserciePayment(
+              bookingId:
+                  serviceBookingProvider.bookingResponse!.data.serviceId, 
               rzpOrderId: rzpOrderId,
               rzpPaymentId: paymentId,
               rzpSignature: signature,
@@ -197,9 +206,10 @@ class _PaymentSectionState extends State<PaymentSection> {
 
             if (verified) {
               await serviceBookingProvider.bookService(
-                serviceId: widget.serviceItem?.id ?? "",
+                serviceId: widget.serviceItem?.service.id ?? "",
                 description:
                     "${widget.serviceItem?.description ?? "No description"} (Paid: $paymentId)",
+                payMode: "online", // ✅ fix
               );
 
               if (serviceBookingProvider.bookingResponse != null) {
@@ -267,10 +277,6 @@ class _PaymentSectionState extends State<PaymentSection> {
           );
         }
       } else {
-
-
-
-
         final orderResponse = await orderController.placeOrder({
           "total_amount": widget.totalAmount.toStringAsFixed(2),
           "address": widget.selectedAddress ?? "",
@@ -295,8 +301,6 @@ class _PaymentSectionState extends State<PaymentSection> {
           );
           return;
         }
-
-
 
         paymentProvider.openCheckout(
           amount: widget.totalAmount,

@@ -13,6 +13,8 @@ class ServicesBookingProvider with ChangeNotifier {
   Future<void> bookService({
     required String serviceId,
     required String description,
+    required String payMode,
+    // String payMode = "cash", // ✅ default rakha online
   }) async {
     isLoading = true;
     errorMessage = '';
@@ -20,7 +22,11 @@ class ServicesBookingProvider with ChangeNotifier {
     notifyListeners();
 
     try {
-      final request = BookServiceRequest(description: description);
+      final request = BookServiceRequest(
+        payMode: payMode,
+        description: description,
+      );
+
       bookingResponse = await _repo.bookservice(
         serviceId: serviceId,
         request: request,

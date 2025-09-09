@@ -27,6 +27,7 @@ import 'package:svr/viewmodels/user_profile_controller.dart';
 import 'package:svr/viewmodels/verify_product_payment_provider.dart';
 import 'package:svr/views/profile/profile_screen.dart';
 import 'Constants/app_keys.dart';
+import 'viewmodels/servicebooking_verify_payment_controller.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -82,6 +83,7 @@ Future<void> main() async {
         ChangeNotifierProvider(create: (_) => PaymentProvider()),
         ChangeNotifierProvider(create: (context) => VerifyOtpViewModel()),
         ChangeNotifierProvider(create: (_) => VerifyProductPaymentProvider()),
+        ChangeNotifierProvider(create: (_) => ServicebookingVerifyPaymentController()),
       ],
       child: MyApp(initialRoute: initialRoute),
     ),

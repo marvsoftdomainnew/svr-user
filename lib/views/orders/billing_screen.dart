@@ -29,18 +29,23 @@ class _BillingScreenState extends State<BillingScreen> {
   String? selectedAddress;
   String selectedPaymentMode = 'cod';
 
-  @override
-  void initState() {
-    super.initState();
-    _cartItems = widget.cartItems ?? [];
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final profile =
-          Provider.of<ProfileProvider>(context, listen: false).profile;
+@override
+void initState() {
+  super.initState();
+  _cartItems = widget.cartItems ?? [];
+
+  final profileProvider = Provider.of<ProfileProvider>(context, listen: false);
+
+  selectedAddress = profileProvider.profile?.address;
+
+  profileProvider.addListener(() {
+    if (mounted && selectedAddress == null) {
       setState(() {
-        selectedAddress = profile?.address ?? "No address found";
+        selectedAddress = profileProvider.profile?.address;
       });
-    });
-  }
+    }
+  });
+}
 
   bool get isServiceBooking => widget.serviceItem != null;
 
