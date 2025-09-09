@@ -56,7 +56,7 @@ class _AllProductsScreenState extends State<AllProductsScreen> {
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 2, // 2 columns
                 mainAxisSpacing: 12,
-                crossAxisSpacing: 12,
+                crossAxisSpacing: 8,
                 childAspectRatio: 0.6, // adjust according to your design
               ),
               itemCount: provider.productList.length,
@@ -159,7 +159,7 @@ class _AllProductsScreenState extends State<AllProductsScreen> {
                         style: TextStyle(
                           color: Colors.orange,
                           fontWeight: FontWeight.bold,
-                          fontSize: width * 0.04,
+                          fontSize: width * 0.035,
                         ),
                       ),
                       if (product.discount != "0.00" && product.discount != "0")
