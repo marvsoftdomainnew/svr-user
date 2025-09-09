@@ -1,8 +1,8 @@
-class BookServiceRequest {
+class ServicesBookingRequest {
   final String payMode;
   final String description;
 
-  BookServiceRequest({
+  ServicesBookingRequest({
     required this.payMode,
     required this.description,
   });

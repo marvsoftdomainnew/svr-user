@@ -1,20 +1,19 @@
 import 'package:flutter/material.dart';
-import 'package:svr/models/request/services_booking_request.dart';
-import 'package:svr/models/response/services_booking_response.dart';
 import 'package:svr/repositories/service_booking_repo.dart';
+import '../models/request/services_booking_request.dart';
+import '../models/response/services_booking_response.dart';
 
 class ServicesBookingProvider with ChangeNotifier {
   final ServiceBookingRepo _repo = ServiceBookingRepo();
 
   bool isLoading = false;
   String errorMessage = '';
-  BookServiceResponse? bookingResponse;
+  ServiceBookingResponse? bookingResponse;
 
   Future<void> bookService({
     required String serviceId,
-    required String description,
     required String payMode,
-    // String payMode = "cash", // ✅ default rakha online
+    required String description,
   }) async {
     isLoading = true;
     errorMessage = '';
@@ -22,12 +21,13 @@ class ServicesBookingProvider with ChangeNotifier {
     notifyListeners();
 
     try {
-      final request = BookServiceRequest(
+      final request = ServicesBookingRequest(
         payMode: payMode,
         description: description,
       );
 
-      bookingResponse = await _repo.bookservice(
+      // ✅ Call repo method according to updated repo
+      bookingResponse = await _repo.bookService(
         serviceId: serviceId,
         request: request,
       );

@@ -171,8 +171,8 @@ class _ServiceDetailState extends State<ServiceDetail> {
           child: CustomButton(
             text: "Book Service",
             onPressed: _goToBillingScreen,
-            borderRadius: 12,
-            height: 50,
+            borderRadius: 100,
+            height: 40,
             width: double.infinity,
           ),
         ),
