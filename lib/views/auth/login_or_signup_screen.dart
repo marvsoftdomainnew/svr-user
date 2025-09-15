@@ -14,7 +14,6 @@ class LoginOrSignupScreen extends StatefulWidget {
 
 class _LoginOrSignupScreenState extends State<LoginOrSignupScreen> {
   final TextEditingController _mobileController = TextEditingController();
-  final FocusNode _focusNode = FocusNode();
   bool isVerifyButtonEnabled = false;
 
   @override
@@ -22,65 +21,52 @@ class _LoginOrSignupScreenState extends State<LoginOrSignupScreen> {
     super.initState();
     SystemChrome.setSystemUIOverlayStyle(
       const SystemUiOverlayStyle(
-        statusBarColor: AppColors.white,
-        statusBarIconBrightness: Brightness.dark,
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.light,
       ),
     );
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _focusNode.requestFocus();
-    });
   }
 
   @override
   void dispose() {
-    _focusNode.dispose();
     _mobileController.dispose();
     super.dispose();
   }
 
- Future<void> _onVerify(BuildContext context) async {
-  final viewModel = Provider.of<LoginOrSignupViewModel>(
-    context,
-    listen: false,
-  );
+  Future<void> _onVerify(BuildContext context) async {
+    final viewModel =
+        Provider.of<LoginOrSignupViewModel>(context, listen: false);
+    await viewModel.login(_mobileController.text.trim());
 
-  // yaha sirf login call karna hai (void return hota hai)
-  await viewModel.login(_mobileController.text.trim());
-
-  if (viewModel.errorMessage.isEmpty) {
-    // OTP yaha se nikal lo
-    final otp = viewModel.response?.data?.otp;
-
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => OtpVerification(
-          phoneNumber: _mobileController.text.trim(),
-          otp: otp!.toString(), // ✅ OTP pass kar diya
+    if (viewModel.errorMessage.isEmpty) {
+      final otp = viewModel.response?.data?.otp;
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => OtpVerification(
+            phoneNumber: _mobileController.text.trim(),
+            otp: otp!.toString(),
+          ),
         ),
-      ),
-    );
-  } else {
-    _showErrorDialog(viewModel.errorMessage);
+      );
+    } else {
+      _showErrorDialog(viewModel.errorMessage);
+    }
   }
-}
 
-
-  void _showErrorDialog(String? errorMessage, {String? title}) {
+  void _showErrorDialog(String? errorMessage) {
     showDialog(
       context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: Text(title ?? 'Error'),
-          content: Text(errorMessage ?? "Something went wrong!"),
-          actions: <Widget>[
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: const Text('OK'),
-            ),
-          ],
-        );
-      },
+      builder: (_) => AlertDialog(
+        title: const Text('Error'),
+        content: Text(errorMessage ?? "Something went wrong!"),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('OK'),
+          ),
+        ],
+      ),
     );
   }
 
@@ -88,160 +74,152 @@ class _LoginOrSignupScreenState extends State<LoginOrSignupScreen> {
   Widget build(BuildContext context) {
     final viewModel = Provider.of<LoginOrSignupViewModel>(context);
 
+    // ✅ Screen size for responsiveness
+    final size = MediaQuery.of(context).size;
+    final width = size.width;
+    final height = size.height;
+
+    // Scale factors
+    final logoHeight = height * 0.18; // 18% of screen height
+    final titleSize = width * 0.12;   // scales with width
+    final bodyFont = width * 0.04;
+    final fieldFont = width * 0.045;
+    final buttonFont = width * 0.05;
+    final verticalPadding = height * 0.02;
+
     return Scaffold(
-      resizeToAvoidBottomInset: false,
-      body: Stack(
-        children: [
-          _buildBackgroundImage(),
-          _buildBlackOverlay(),
-          SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 24,
-                vertical: 100,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: EdgeInsets.symmetric(
+            horizontal: width * 0.06,
+            vertical: height * 0.05,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              // ✅ App Logo
+              Image.asset(
+                "lib/assets/images/svrlogo.png",
+                height: logoHeight,
+                fit: BoxFit.contain,
               ),
-              child: Column(
+              SizedBox(height: height * 0.03),
+
+              // ✅ Welcome Title
+              Text(
+                "Welcome",
+                style: Theme.of(context).textTheme.displaySmall?.copyWith(
+                      fontSize: titleSize,
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.bold,
+                    ),
+              ),
+              SizedBox(height: height * 0.015),
+
+              Text(
+                "Enter your mobile number to receive a verification code",
+                style: TextStyle(
+                  color: AppColors.black,
+                  fontSize: bodyFont,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              SizedBox(height: height * 0.06),
+
+              // ✅ Input + Button
+              Column(
                 children: [
-                  Expanded(
-                    child: Column(
-                      children: [
-                        Expanded(
-                          flex: 1,
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [instructiontext()],
-                          ),
+                  TextField(
+                    controller: _mobileController,
+                    keyboardType: TextInputType.phone,
+                    maxLength: 10,
+                    onChanged: (val) =>
+                        setState(() => isVerifyButtonEnabled = val.length == 10),
+                    style: TextStyle(fontSize: fieldFont),
+                    decoration: InputDecoration(
+                      prefixIcon: Icon(
+                        Icons.phone,
+                        color: AppColors.primary,
+                        size: width * 0.07,
+                      ),
+                      labelText: "Mobile Number",
+                      labelStyle: TextStyle(fontSize: fieldFont * 0.9),
+                      counterText: "",
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: const BorderSide(
+                          color: AppColors.primary,
+                          width: 1.2,
                         ),
-                        Expanded(
-                          flex: 2,
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              _buildPhoneNumberInput(),
-                              const SizedBox(height: 20),
-                              viewModel.isLoading
-                                  ? const CircularProgressIndicator()
-                                  : _buildSendOtpButton(context),
-                            ],
-                          ),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: const BorderSide(
+                          color: Colors.grey,
+                          width: 1.2,
                         ),
-                      ],
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: const BorderSide(
+                          color: AppColors.primary,
+                          width: 1.5,
+                        ),
+                      ),
                     ),
                   ),
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 20),
-                    child: _buildTermsAndConditions(),
+                  SizedBox(height: height * 0.03),
+
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed:
+                          isVerifyButtonEnabled ? () => _onVerify(context) : null,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        foregroundColor: Colors.white,
+                        padding: EdgeInsets.symmetric(
+                          vertical: verticalPadding,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        elevation: 4,
+                      ),
+                      child: viewModel.isLoading
+                          ? SizedBox(
+                              width: width * 0.05,
+                              height: width * 0.05,
+                              child: const CircularProgressIndicator(
+                                strokeWidth: 2,
+                                valueColor: AlwaysStoppedAnimation(Colors.white),
+                              ),
+                            )
+                          : Text(
+                              "Send OTP",
+                              style: TextStyle(
+                                fontSize: buttonFont,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                    ),
                   ),
                 ],
               ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+              SizedBox(height: height * 0.04),
 
-  Widget _buildBackgroundImage() {
-    return Container(
-      decoration: const BoxDecoration(
-        image: DecorationImage(
-          image: AssetImage("lib/assets/images/On-Board img 2.png"),
-          fit: BoxFit.cover,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildBlackOverlay() {
-    return Container(color: Colors.black.withOpacity(0.7));
-  }
-
-  Widget instructiontext() {
-    return Column(
-      children: [
-        const Text(
-          'Enter your Mobile Number',
-          style: TextStyle(
-            fontSize: 26,
-            fontFamily: 'Nunito',
-            fontWeight: FontWeight.bold,
-            color: AppColors.white,
-          ),
-          textAlign: TextAlign.end,
-        ),
-        const SizedBox(height: 20),
-        const Text(
-          'We will send an SMS with a verification code on this number',
-          style: TextStyle(
-            fontSize: 16,
-            fontFamily: 'Nunito',
-            color: AppColors.white,
-            fontWeight: FontWeight.w400,
+              Text(
+                "By continuing, you agree to our Terms & Conditions",
+                style: TextStyle(
+                  fontSize: width * 0.03,
+                  color: Colors.grey[600],
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ],
           ),
         ),
-      ],
-    );
-  }
-
-  Widget _buildPhoneNumberInput() {
-    return TextFormField(
-      controller: _mobileController,
-      keyboardType: TextInputType.phone,
-      style: const TextStyle(color: Colors.black, fontSize: 18),
-      maxLength: 10,
-      decoration: InputDecoration(
-        prefixIcon: const Icon(Icons.phone, color: Colors.grey),
-        filled: true,
-        fillColor: Colors.white,
-        hintText: 'Enter your phone number',
-        hintStyle: const TextStyle(color: Colors.black45),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(25),
-          borderSide: BorderSide.none,
-        ),
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 20,
-          vertical: 10,
-        ),
-        counterStyle: const TextStyle(color: AppColors.white),
       ),
-      onChanged: (value) {
-        setState(() {
-          isVerifyButtonEnabled = value.length == 10;
-        });
-      },
-    );
-  }
-
-  Widget _buildSendOtpButton(BuildContext context) {
-    return ElevatedButton(
-      onPressed: isVerifyButtonEnabled ? () => _onVerify(context) : null,
-      style: ElevatedButton.styleFrom(
-        backgroundColor: AppColors.primary,
-        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 50),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
-        elevation: 6,
-      ),
-      child: const Text(
-        'Verify',
-        style: TextStyle(
-          color: Colors.white,
-          fontSize: 18,
-          fontWeight: FontWeight.bold,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildTermsAndConditions() {
-    return Text(
-      'By continuing, you agree to our Terms and Conditions',
-      style: TextStyle(
-        fontSize: 12,
-        color: Colors.white.withOpacity(0.7),
-        fontStyle: FontStyle.italic,
-      ),
-      textAlign: TextAlign.center,
     );
   }
 }
