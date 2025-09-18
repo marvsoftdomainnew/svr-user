@@ -36,7 +36,7 @@ class PaymentSection extends StatefulWidget {
 }
 
 class _PaymentSectionState extends State<PaymentSection> {
-  String selectedMode = "cod"; // default COD
+  String selectedMode = "cod"; 
 
   @override
   Widget build(BuildContext context) {
@@ -157,7 +157,7 @@ class _PaymentSectionState extends State<PaymentSection> {
         await serviceBookingProvider.bookService(
           serviceId: widget.serviceItem.service.id ?? "",
           description: widget.serviceItem.comment ?? "No description",
-          payMode: widget.serviceItem.paymode,
+          payMode: "cash",
         );
 
         if (serviceBookingProvider.bookingResponse != null) {
@@ -180,22 +180,20 @@ class _PaymentSectionState extends State<PaymentSection> {
           );
         }
       } else {
-        // final serviceOrderResponse = await serviceBookingProvider.bookService(
-        //   serviceId: widget.serviceItem?.id ?? "",
-        //   payMode: "online",
-        //   description: widget.serviceItem?.description ?? "No description",
-        // );
-
         await serviceBookingProvider.bookService(
           serviceId: widget.serviceItem.service.id ?? "",
           payMode: "online",
           description: widget.serviceItem.comment ?? "No description",
         );
 
-        final bookingId = serviceBookingProvider.bookingResponse?.data?.service
-            ?.id;
-        final rzrpayOrderId = serviceBookingProvider.bookingResponse?.data
-            ?.service?.rzrpayOrderId;
+        final bookingId =
+            serviceBookingProvider.bookingResponse?.data?.service?.id;
+        final rzrpayOrderId =
+            serviceBookingProvider
+                .bookingResponse
+                ?.data
+                ?.service
+                ?.rzrpayOrderId;
 
         print("DEBUG: Booking API Response:");
         print("bookingId: $bookingId");
@@ -210,7 +208,7 @@ class _PaymentSectionState extends State<PaymentSection> {
           return;
         }
 
-// ✅ Step 2: Open Razorpay Checkout
+        // ✅ Step 2: Open Razorpay Checkout
         paymentProvider.openCheckout(
           amount: widget.totalAmount,
           name: profile?.name ?? "SVR User",
@@ -226,7 +224,10 @@ class _PaymentSectionState extends State<PaymentSection> {
             print("signature: $signature");
 
             final verifyServicePaymentProvider =
-            Provider.of<VerifyServicePaymentProvider>(context, listen: false);
+                Provider.of<VerifyServicePaymentProvider>(
+                  context,
+                  listen: false,
+                );
 
             print("DEBUG: Sending verification request:");
             print("serviceId (bookingId): $bookingId");
@@ -237,13 +238,12 @@ class _PaymentSectionState extends State<PaymentSection> {
 
             final verified = await verifyServicePaymentProvider
                 .verifyServicePayment(
-              serviceId: bookingId ?? "",
-              rzpOrderId: orderIdFromRzp,
-              rzpPaymentId: paymentId,
-              rzpSignature: signature,
-              amount: (widget.totalAmount * 100).toInt().toString(),
-
-            );
+                  serviceId: bookingId ?? "",
+                  rzpOrderId: orderIdFromRzp,
+                  rzpPaymentId: paymentId,
+                  rzpSignature: signature,
+                  amount: (widget.totalAmount * 100).toInt().toString(),
+                );
 
             print("DEBUG: Verification Result: $verified");
 
@@ -255,7 +255,7 @@ class _PaymentSectionState extends State<PaymentSection> {
               Navigator.pushNamedAndRemoveUntil(
                 context,
                 AppRoutes.dashboard,
-                    (route) => false,
+                (route) => false,
               );
             } else {
               Fluttertoast.showToast(
@@ -307,10 +307,6 @@ class _PaymentSectionState extends State<PaymentSection> {
           );
         }
       } else {
-
-
-
-
         final orderResponse = await orderController.placeOrder({
           "total_amount": widget.totalAmount.toStringAsFixed(2),
           "address": widget.selectedAddress ?? "",
@@ -335,8 +331,6 @@ class _PaymentSectionState extends State<PaymentSection> {
           );
           return;
         }
-
-
 
         paymentProvider.openCheckout(
           amount: widget.totalAmount,
