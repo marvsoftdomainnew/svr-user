@@ -193,7 +193,7 @@ class _PaymentSectionState extends State<PaymentSection> {
         );
 
         final bookingId = serviceBookingProvider.bookingResponse?.data?.service
-            ?.serviceId;
+            ?.id;
         final rzrpayOrderId = serviceBookingProvider.bookingResponse?.data
             ?.service?.rzrpayOrderId;
 

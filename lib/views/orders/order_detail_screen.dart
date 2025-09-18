@@ -183,7 +183,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
   }
 
   Widget _buildOrderUI(BuildContext context, Order order) {
-    final statusLower = (order.status ?? '').toLowerCase();
+    final statusLower = (order.status).toLowerCase();
     final canCancel = statusLower != 'cancelled' && statusLower != 'shipped';
     final orderItem =
         order.orderItems.isNotEmpty ? order.orderItems.first : null;
@@ -216,7 +216,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
 
               if (orderItem != null)
                 _buildPriceDetails(
-                  quantity: orderItem.quantity,
+                  // quantity: orderItem.quantity,
                   price: double.tryParse(order.amount) ?? 0,
                   total: double.tryParse(order.amount) ?? 0,
                 ),
@@ -264,7 +264,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
   }
 
   Widget _buildServiceUI(BuildContext context, Service service) {
-    final statusLower = booking?.status?.toLowerCase() ?? '';
+    final statusLower = booking?.status.toLowerCase() ?? '';
     final canCancel = statusLower != 'completed' && statusLower != 'cancelled';
 
     return Scaffold(
@@ -274,13 +274,13 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(service.name ?? "Service",
+            Text(service.name,
                 style: TextStyle(fontSize: 14, color: Colors.grey[600])),
             const SizedBox(height: 12),
             _buildServiceCard(service),
             const SizedBox(height: 20),
             _buildPriceDetails(
-              quantity: 1,
+              // quantity: 1,
               price: double.tryParse(service.rate) ?? 0,
               total: double.tryParse(service.rate) ?? 0,
             ),
@@ -288,7 +288,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
         ),
       ),
       bottomNavigationBar: canCancel
-          ? _buildCancelButton(context, service.id, canCancel, isOrder: false)
+          ? _buildCancelButton(context, booking!.id, canCancel, isOrder: false)
           : null,
     );
   }
@@ -313,7 +313,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(service.name ?? "Unknown Service",
+            Text(service.name,
                 style:
                     const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
             const SizedBox(height: 8),
@@ -380,14 +380,13 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
         padding: const EdgeInsets.all(16),
         child: ElevatedButton.icon(
           style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.red,
-            padding: const EdgeInsets.symmetric(vertical: 16),
+            backgroundColor: AppColors.alertRed,
+            padding: const EdgeInsets.symmetric(vertical: 8),
             shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(100)),
           ),
           onPressed: () =>
               _showCancelConfirmation(context, id, isOrder: isOrder),
-          icon: const Icon(Icons.cancel_outlined, color: Colors.white),
           label: const Text("Cancel",
               style: TextStyle(
                   fontSize: 16,

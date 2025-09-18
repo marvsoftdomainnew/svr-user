@@ -29,7 +29,7 @@ class Product {
   final String name;
   final String salePrice;
   final String discount;
-  final String description;
+  final String? description; // <-- yaha fix
   final List<String> productImage;
 
   Product({
@@ -37,7 +37,7 @@ class Product {
     required this.name,
     required this.salePrice,
     required this.discount,
-    required this.description,
+    this.description,
     required this.productImage,
   });
 
@@ -46,12 +46,13 @@ class Product {
       id: json['id'] ?? '',
       name: json['name'] ?? '',
       salePrice: json['salePrice'].toString(),
-      discount: json['discount'] ?? '',
-      description: json['description'] ?? '',
+      discount: json['discount']?.toString() ?? '',
+      description: json['description']?.toString(), // null ko allow kiya
       productImage:
-          (json['product_image'] as List)
-              .map((e) => e['image'].toString())
-              .toList(),
+          (json['product_image'] as List?)
+              ?.map((e) => e['image'].toString())
+              .toList() ??
+          [],
     );
   }
 }

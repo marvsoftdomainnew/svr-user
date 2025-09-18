@@ -49,29 +49,41 @@ class CartItemCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(item.product.name,
-                      maxLines: 2, overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontWeight: FontWeight.bold)),
+                  Text(
+                    item.product.name,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
                   const SizedBox(height: 4),
                   Row(
                     children: [
-                      Text("₹${price.toStringAsFixed(0)}",
-                          style: const TextStyle(
-                            decoration: TextDecoration.lineThrough,
-                            color: Colors.grey,
-                          )),
+                      Text(
+                        "↓ ${discountPercent.toStringAsFixed(0)}%",
+                        style: const TextStyle(color: Colors.green),
+                      ),
                       const SizedBox(width: 6),
-                      Text("₹${offerPrice.toStringAsFixed(0)}",
-                          style: const TextStyle(
-                            color: Colors.black,
-                            fontWeight: FontWeight.bold,
-                          )),
+                      Text(
+                        "₹${price.toStringAsFixed(0)}",
+                        style: const TextStyle(
+                          decoration: TextDecoration.lineThrough,
+                          color: Colors.grey,
+                        ),
+                      ),
                       const SizedBox(width: 6),
-                      Text("↓ ${discountPercent.toStringAsFixed(0)}%",
-                          style: const TextStyle(color: Colors.green)),
+                      Text(
+                        "₹${offerPrice.toStringAsFixed(0)}",
+                        style: const TextStyle(
+                          color: Colors.black,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                       const SizedBox(width: 6),
-                      Text("+ ${gstPercent.toStringAsFixed(0)}% GST",
-                          style: const TextStyle(color: Colors.blue)),
+
+                      Text(
+                        "+ ${gstPercent.toStringAsFixed(0)}% GST",
+                        style: const TextStyle(color: Colors.blue),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 4),
@@ -81,13 +93,24 @@ class CartItemCard extends StatelessWidget {
                       Row(
                         children: [
                           IconButton(
-                            icon: const Icon(Icons.remove_circle_outline, size: 20),
-                            onPressed: () => onQuantityChange(item.quantity - 1),
+                            icon: const Icon(
+                              Icons.remove_circle_outline,
+                              size: 20,
+                            ),
+                            onPressed:
+                                () => onQuantityChange(item.quantity - 1),
                           ),
-                          Text("${item.quantity}", style: const TextStyle(fontSize: 16)),
+                          Text(
+                            "${item.quantity}",
+                            style: const TextStyle(fontSize: 16),
+                          ),
                           IconButton(
-                            icon: const Icon(Icons.add_circle_outline, size: 20),
-                            onPressed: () => onQuantityChange(item.quantity + 1),
+                            icon: const Icon(
+                              Icons.add_circle_outline,
+                              size: 20,
+                            ),
+                            onPressed:
+                                () => onQuantityChange(item.quantity + 1),
                           ),
                         ],
                       ),

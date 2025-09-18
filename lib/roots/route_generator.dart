@@ -6,6 +6,7 @@ import 'package:svr/views/profile/profile_screen.dart';
 import 'package:svr/views/services/service_screen.dart';
 import '../views/dashboard/dashboard_screen.dart';
 import '../views/onboarding/onboarding_screen.dart';
+import '../views/onboarding/splash_screen.dart';
 import '../views/profile/edit_profile_screen.dart';
 import 'app_routes.dart';
 
@@ -14,6 +15,8 @@ class RouteGenerator {
     switch (settings.name) {
       case AppRoutes.login:
         return _buildPageRoute(LoginOrSignupScreen(), settings);
+      case AppRoutes.splash:
+        return _buildPageRoute(const SplashScreen(), settings);  
       case AppRoutes.dashboard:
         return _buildPageRoute(DashboardScreen(), settings);
       case AppRoutes.onboarding:

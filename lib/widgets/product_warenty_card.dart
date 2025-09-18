@@ -149,10 +149,10 @@ class WarrantyCard extends StatelessWidget {
                         borderRadius: BorderRadius.circular(30),
                       ),
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 20,
-                        vertical: 10,
+                        horizontal: 10,
+                        vertical: 4,
                       ),
-                      elevation: 3,
+                      elevation: 1,
                     ),
                     child: Text(
                       buttonText,

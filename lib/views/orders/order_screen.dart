@@ -17,25 +17,26 @@ class _OrderScreenState extends State<OrderScreen>
     with TickerProviderStateMixin {
   late TabController _tabController;
 
-  @override
-  void initState() {
-    super.initState();
+@override
+void initState() {
+  super.initState();
+
+  WidgetsBinding.instance.addPostFrameCallback((_) {
     Provider.of<OrderListProvider>(context, listen: false).fetchOrders();
+  });
 
-    _tabController = TabController(length: 2, vsync: this);
-    _tabController.addListener(() {
-      if (_tabController.indexIsChanging) return;
+  _tabController = TabController(length: 2, vsync: this);
+  _tabController.addListener(() {
+    if (_tabController.indexIsChanging) return;
 
-      if (_tabController.index == 0) {
-        Provider.of<OrderListProvider>(context, listen: false).fetchOrders();
-      } else if (_tabController.index == 1) {
-        Provider.of<BookedServiceListProvider>(
-          context,
-          listen: false,
-        ).fetchBookedServices();
-      }
-    });
-  }
+    if (_tabController.index == 0) {
+      Provider.of<OrderListProvider>(context, listen: false).fetchOrders();
+    } else if (_tabController.index == 1) {
+      Provider.of<BookedServiceListProvider>(context, listen: false)
+          .fetchBookedServices();
+    }
+  });
+}
 
   @override
   void dispose() {

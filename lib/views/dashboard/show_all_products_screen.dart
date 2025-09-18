@@ -56,8 +56,8 @@ class _AllProductsScreenState extends State<AllProductsScreen> {
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 2, // 2 columns
                 mainAxisSpacing: 12,
-                crossAxisSpacing: 12,
-                childAspectRatio: 0.62, // adjust according to your design
+                crossAxisSpacing: 8,
+                childAspectRatio: 0.6, // adjust according to your design
               ),
               itemCount: provider.productList.length,
               itemBuilder: (context, index) {
@@ -118,7 +118,7 @@ class _AllProductsScreenState extends State<AllProductsScreen> {
                 product.productImage.isNotEmpty
                     ? '${ApiConstants.imageurl}/${product.productImage.first}'
                     : 'https://www.irawaters.net/assets/images/products/parashu-ultra-secure.jpg',
-                height: height * 0.13,
+                height: height * 0.12,
                 width: double.infinity,
                 fit: BoxFit.cover,
               ),
@@ -141,7 +141,7 @@ class _AllProductsScreenState extends State<AllProductsScreen> {
                   ),
                   SizedBox(height: height * 0.005),
                   Text(
-                    product.description,
+                    product.description ?? '',
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -159,7 +159,7 @@ class _AllProductsScreenState extends State<AllProductsScreen> {
                         style: TextStyle(
                           color: Colors.orange,
                           fontWeight: FontWeight.bold,
-                          fontSize: width * 0.04,
+                          fontSize: width * 0.035,
                         ),
                       ),
                       if (product.discount != "0.00" && product.discount != "0")
