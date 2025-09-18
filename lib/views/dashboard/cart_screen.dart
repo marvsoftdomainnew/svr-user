@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:provider/provider.dart';
 import 'package:svr/Constants/api_constants.dart';
 import 'package:svr/Constants/app_colors.dart';
@@ -15,7 +16,16 @@ class CartScreen extends StatefulWidget {
   State<CartScreen> createState() => _CartScreenState();
 }
 
+// class _CartScreenState extends State<CartScreen> {
+//   @override
+//   void initState() {
+//     super.initState();
+//     Provider.of<CartItemController>(context, listen: false).fetchCartItems();
+//   }
+
 class _CartScreenState extends State<CartScreen> {
+  Set<String> removingItems = {}; // keeps track of items being removed
+
   @override
   void initState() {
     super.initState();
@@ -190,31 +200,78 @@ class _CartScreenState extends State<CartScreen> {
                                                 ),
                                               ),
                                             ),
+
                                             IconButton(
-                                              icon: const Icon(
-                                                Icons.delete_outline,
-                                                color: Colors.redAccent,
-                                              ),
-                                              onPressed: () async {
-                                                final productId =
-                                                    item.productId;
-                                                final success =
-                                                    await removeController
-                                                        .removeItem(productId);
-                                                if (success) {
-                                                  await cartProvider
-                                                      .fetchCartItems();
-                                                  ScaffoldMessenger.of(
-                                                    context,
-                                                  ).showSnackBar(
-                                                    const SnackBar(
-                                                      content: Text(
-                                                        "Item removed",
+                                              icon:
+                                                  removingItems.contains(
+                                                        item.productId,
+                                                      )
+                                                      ? SizedBox(
+                                                        width: 24,
+                                                        height: 24,
+                                                        child:
+                                                            CircularProgressIndicator(
+                                                              strokeWidth: 2,
+                                                            ),
+                                                      )
+                                                      : const Icon(
+                                                        Icons.delete_outline,
+                                                        color: Colors.redAccent,
                                                       ),
-                                                    ),
-                                                  );
-                                                }
-                                              },
+                                              onPressed:
+                                                  removingItems.contains(
+                                                        item.productId,
+                                                      )
+                                                      ? null
+                                                      : () async {
+                                                        setState(() {
+                                                          removingItems.add(
+                                                            item.productId,
+                                                          ); // mark item as removing
+                                                        });
+
+                                                        final success =
+                                                            await removeController
+                                                                .removeItem(
+                                                                  item.productId,
+                                                                );
+
+                                                        if (success) {
+                                                          setState(() {
+                                                            cartProvider
+                                                                .cartItems
+                                                                .removeAt(
+                                                                  index,
+                                                                ); // remove locally
+                                                          });
+                                                          Fluttertoast.showToast(
+                                                            msg: "Item removed",
+                                                            toastLength:
+                                                                Toast
+                                                                    .LENGTH_SHORT,
+                                                            gravity:
+                                                                ToastGravity
+                                                                    .BOTTOM,
+                                                          );
+                                                        } else {
+                                                          ScaffoldMessenger.of(
+                                                            context,
+                                                          ).showSnackBar(
+                                                            SnackBar(
+                                                              content: Text(
+                                                                removeController
+                                                                    .responseMessage,
+                                                              ),
+                                                            ),
+                                                          );
+                                                        }
+
+                                                        setState(() {
+                                                          removingItems.remove(
+                                                            item.productId,
+                                                          ); // remove loading state
+                                                        });
+                                                      },
                                             ),
                                           ],
                                         ),

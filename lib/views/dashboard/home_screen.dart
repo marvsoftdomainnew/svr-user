@@ -288,7 +288,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                     );
                                   },
                                   child: Padding(
-                                    padding: const EdgeInsets.symmetric(vertical: 6.0),
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 6.0,
+                                    ),
                                     child: Container(
                                       width: width * 0.35,
                                       margin: const EdgeInsets.only(right: 12),
@@ -379,120 +381,122 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   /// Modern Banner
-Widget bannerHeader(double width, double height) {
-  final bannerHeight = height * 0.25;
+  Widget bannerHeader(double width, double height) {
+    final bannerHeight = height * 0.25;
 
-  return Container(
-    margin: EdgeInsets.all(width * 0.02),
-    height: bannerHeight,
-    decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(width * 0.06),
-      boxShadow: [
-        BoxShadow(
-          color: Colors.black.withOpacity(0.15),
-          blurRadius: 12,
-          offset: const Offset(0, 6),
-        ),
-      ],
-    ),
-    clipBehavior: Clip.hardEdge,
-    child: Stack(
-      fit: StackFit.expand,
-      children: [
-        // 🔹 Background image
-        Image.asset(
-          'lib/assets/bg.jpeg',
-          fit: BoxFit.cover,
-        ),
-
-        // 🔹 Gradient overlay (top-to-bottom fade)
-        Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [
-                Colors.black.withOpacity(0.6),
-                // Colors.black.withOpacity(0.3),
-                Colors.black.withOpacity(0.6),
-              ],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
+    return Container(
+      margin: EdgeInsets.all(width * 0.02),
+      height: bannerHeight,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(width * 0.06),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.15),
+            blurRadius: 12,
+            offset: const Offset(0, 6),
           ),
-        ),
+        ],
+      ),
+      clipBehavior: Clip.hardEdge,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          // // 🔹 Background image
+          // Image.asset('lib/assets/images/On-Board img 3.png', fit: BoxFit.cover),
+          Image.network(
+            'https://media.licdn.com/dms/image/v2/C511BAQHrD9w5-duPUw/company-background_10000/company-background_10000/0/1584495789993/ropoint_cover?e=2147483647&v=beta&t=yfr2zPpjTSl5r4P6Le93dA6b93Yukaempyj5n2I4jLM',
+            fit: BoxFit.cover,
+          ),
 
-        // 🔹 Glass-like inner card for text
-        Center(
-          child: Container(
-            padding: EdgeInsets.symmetric(
-              horizontal: width * 0.05,
-              vertical: height * 0.015,
-            ),
+          Container(
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.08),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: Colors.white.withOpacity(0.2),
-                width: 1,
+              gradient: LinearGradient(
+                colors: [
+                  Colors.black.withOpacity(0.2),
+                  // Colors.black.withOpacity(0.3),
+                  Colors.black.withOpacity(0.1),
+                ],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
               ),
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  "Need RO Water Purifier Service?",
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: width * 0.045,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 0.5,
-                  ),
-                ),
-                SizedBox(height: height * 0.008),
-                Text(
-                  "We are available anytime for you",
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: Colors.white.withOpacity(0.9),
-                    fontSize: width * 0.035,
-                    fontWeight: FontWeight.w400,
-                  ),
-                ),
-                SizedBox(height: height * 0.015),
+          ),
 
-                // Call button
-                Container(
-                  padding: EdgeInsets.symmetric(
-                      horizontal: width * 0.06, vertical: height * 0.01),
-                  decoration: BoxDecoration(
-                    color: Colors.orangeAccent,
-                    borderRadius: BorderRadius.circular(30),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.orangeAccent.withOpacity(0.4),
-                        blurRadius: 8,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-                  ),
-                  child: Text(
-                    "Contact US : 09999988877",
+          // 🔹 Glass-like inner card for text
+          Center(
+            child: Container(
+              padding: EdgeInsets.symmetric(
+                horizontal: width * 0.05,
+                vertical: height * 0.015,
+              ),
+              decoration: BoxDecoration(
+                color: AppColors.primary.withOpacity(0.2),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: AppColors.primary.withOpacity(0.8),
+                  width: 1,
+                ),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    "Need RO Water Purifier Service?",
+                    textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: Colors.white,
+                      color: AppColors.white,
+                      fontSize: width * 0.050,
                       fontWeight: FontWeight.bold,
-                      fontSize: width * 0.04,
                       letterSpacing: 0.5,
                     ),
                   ),
-                ),
-              ],
+                  SizedBox(height: height * 0.008),
+                  Text(
+                    "We are available anytime for you",
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: AppColors.white.withOpacity(0.9),
+                      fontSize: width * 0.035,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  SizedBox(height: height * 0.015),
+
+                  // Call button
+                  Container(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: width * 0.06,
+                      vertical: height * 0.01,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.orangeAccent,
+                      borderRadius: BorderRadius.circular(30),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.orangeAccent.withOpacity(0.4),
+                          blurRadius: 8,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: Text(
+                      "Contact US : 09999988877",
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        fontSize: width * 0.04,
+                        letterSpacing: 0.5,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
-      ],
-    ),
-  );
-}
+        ],
+      ),
+    );
+  }
 
   /// Horizontal Product List
 
@@ -594,132 +598,162 @@ Widget bannerHeader(double width, double height) {
               ),
             ),
 
-            /// Content
-            Padding(
-              padding: EdgeInsets.all(width * 0.025),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    product.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: width * 0.035,
-                    ),
-                  ),
-                  SizedBox(height: height * 0.005),
-                  Text(
-                    product.description ?? '',
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: Colors.grey,
-                      fontSize: width * 0.03,
-                    ),
-                  ),
-                  SizedBox(height: height * 0.001),
-
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        "₹${product.salePrice}",
-                        style: TextStyle(
-                          color: Colors.orange,
-                          fontWeight: FontWeight.bold,
-                          fontSize: width * 0.04,
-                        ),
+            Expanded(
+              child: Padding(
+                padding: EdgeInsets.all(width * 0.025),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      product.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: width * 0.035,
                       ),
-                      if (product.discount != "0.00" && product.discount != "0")
-                        Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: width * 0.02,
-                            vertical: height * 0.003,
+                    ),
+                    SizedBox(height: height * 0.005),
+                    Text(
+                      product.description ?? '',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: Colors.grey,
+                        fontSize: width * 0.03,
+                      ),
+                    ),
+                    SizedBox(height: height * 0.001),
+
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          "₹${product.salePrice}",
+                          style: TextStyle(
+                            color: Colors.orange,
+                            fontWeight: FontWeight.bold,
+                            fontSize: width * 0.035,
                           ),
-                          decoration: BoxDecoration(
-                            color: Colors.green.withOpacity(0.15),
-                            borderRadius: BorderRadius.circular(width * 0.025),
-                          ),
-                          child: Text(
-                            "Save ${product.discount}%",
-                            style: TextStyle(
-                              color: Colors.green,
-                              fontSize: width * 0.025,
-                              fontWeight: FontWeight.w600,
+                        ),
+                        if (product.discount != "0.00" &&
+                            product.discount != "0")
+                          Container(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: width * 0.02,
+                              vertical: height * 0.003,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.green.withOpacity(0.15),
+                              borderRadius: BorderRadius.circular(
+                                width * 0.025,
+                              ),
+                            ),
+                            child: Text(
+                              "Save ${product.discount}%",
+                              style: TextStyle(
+                                color: Colors.green,
+                                fontSize: width * 0.025,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ),
-                        ),
-                    ],
-                  ),
-                  SizedBox(height: height * 0.01),
-
-                  /// Add to Cart / Go to Cart
-                  SizedBox(
-                    width: double.infinity,
-                    child: AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 300),
-                      child:
-                          isInCart
-                              ? OutlinedButton.icon(
-                                key: const ValueKey("cart"),
-                                onPressed:
-                                    () => Navigator.pushNamed(
-                                      context,
-                                      AppRoutes.cartscreen,
-                                    ),
-                                icon: Icon(
-                                  Icons.check_circle,
-                                  color: Colors.green,
-                                  size: width * 0.05,
-                                ),
-                                label: Text(
-                                  'Go to Cart',
-                                  style: TextStyle(
-                                    color: Colors.green,
-                                    fontSize: width * 0.035,
-                                  ),
-                                ),
-                              )
-                              : ElevatedButton(
-                                key: const ValueKey("add"),
-                                onPressed: () async {
-                                  final addToCartController =
-                                      Provider.of<AddToCartController>(
-                                        context,
-                                        listen: false,
-                                      );
-
-                                  final success = await addToCartController
-                                      .addToCart(product.id.toString());
-
-                                  if (success) {
-                                    await cartProvider.fetchCartItems();
-                                  }
-                                  Fluttertoast.showToast(
-                                    msg: addToCartController.message,
-                                  );
-                                },
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: AppColors.primary,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(
-                                      width * 0.03,
-                                    ),
-                                  ),
-                                ),
-                                child: Text(
-                                  "Add to Cart",
-                                  style: TextStyle(
-                                    color: AppColors.white,
-                                    fontSize: width * 0.030,
-                                  ),
-                                ),
-                              ),
+                      ],
                     ),
-                  ),
-                ],
+
+                    // 🔑 यह Spacer बाकी space को खा लेगा और बटन नीचे धकेलेगा
+                    const Spacer(),
+
+                    SizedBox(
+                      width: double.infinity,
+                      child: AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 0),
+                        child:
+                            isInCart
+                                ? OutlinedButton.icon(
+                                  key: const ValueKey("cart"),
+                                  onPressed:
+                                      () => Navigator.pushNamed(
+                                        context,
+                                        AppRoutes.cartscreen,
+                                      ),
+                                  style: OutlinedButton.styleFrom(
+                                    side: const BorderSide(color: Colors.green),
+                                  ),
+                                  icon: Icon(
+                                    Icons.check_circle,
+                                    color: Colors.green,
+                                    size: width * 0.05,
+                                  ),
+                                  label: Text(
+                                    'Go to Cart',
+                                    style: TextStyle(
+                                      color: Colors.green,
+                                      fontSize: width * 0.035,
+                                    ),
+                                  ),
+                                )
+                                : Consumer<AddToCartController>(
+                                  builder: (context, addToCartController, _) {
+                                    final isLoading = addToCartController
+                                        .isProductLoading(
+                                          product.id.toString(),
+                                        );
+
+                                    return ElevatedButton(
+                                      key: ValueKey("add_${product.id}"),
+                                      onPressed:
+                                          isLoading
+                                              ? null
+                                              : () async {
+                                                final success =
+                                                    await addToCartController
+                                                        .addToCart(
+                                                          product.id.toString(),
+                                                        );
+                                                if (success) {
+                                                  await cartProvider
+                                                      .fetchCartItems();
+                                                }
+                                                Fluttertoast.showToast(
+                                                  msg:
+                                                      addToCartController
+                                                          .message,
+                                                );
+                                              },
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: AppColors.primary,
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            width * 0.03,
+                                          ),
+                                        ),
+                                      ),
+                                      child:
+                                          isLoading
+                                              ? SizedBox(
+                                                height: width * 0.05,
+                                                width: width * 0.05,
+                                                child:
+                                                    const CircularProgressIndicator(
+                                                      color: Colors.white,
+                                                      strokeWidth: 2,
+                                                    ),
+                                              )
+                                              : Text(
+                                                "Add to Cart",
+                                                style: TextStyle(
+                                                  color: AppColors.white,
+                                                  fontSize: width * 0.035,
+                                                ),
+                                              ),
+                                    );
+                                  },
+                                ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ],
@@ -728,90 +762,88 @@ Widget bannerHeader(double width, double height) {
     );
   }
 
-
-Widget serviceCard({
-  required String title,
-  required String rate,
-  required String description,
-  required double width,
-  required double height,
-  VoidCallback? onTap,
-}) {
-  return Padding(
-  padding: const EdgeInsets.only(right: 14, bottom: 10), // 👈 yahan margin
-    child: Material(
-      color: Colors.white,
-      elevation: 2, // 👈 adds shadow
-      borderRadius: BorderRadius.circular(16),
-      child: InkWell(
-        onTap: onTap,
+  Widget serviceCard({
+    required String title,
+    required String rate,
+    required String description,
+    required double width,
+    required double height,
+    VoidCallback? onTap,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(right: 14, bottom: 10), // 👈 yahan margin
+      child: Material(
+        color: Colors.white,
+        elevation: 2, // 👈 adds shadow
         borderRadius: BorderRadius.circular(16),
-        child: Container(
-          width: width * 0.5,
-          margin: const EdgeInsets.only(right: 14, bottom: 10),
-          padding: EdgeInsets.all(width * 0.04),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontWeight: FontWeight.w700,
-                  fontSize: width * 0.04,
-                  color: Colors.black87,
-                ),
-              ),
-              SizedBox(height: height * 0.006),
-              Text(
-                description,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: Colors.grey.shade600,
-                  fontSize: width * 0.032,
-                  height: 1.3,
-                ),
-              ),
-              const Spacer(),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    "₹$rate",
-                    style: TextStyle(
-                      color: Colors.orange.shade700,
-                      fontWeight: FontWeight.bold,
-                      fontSize: width * 0.042,
-                    ),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(16),
+          child: Container(
+            width: width * 0.5,
+            margin: const EdgeInsets.only(right: 14, bottom: 10),
+            padding: EdgeInsets.all(width * 0.04),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: width * 0.04,
+                    color: Colors.black87,
                   ),
-                  Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: width * 0.04,
-                      vertical: height * 0.004,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.blue.shade50,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Text(
-                      "Book Now",
+                ),
+                SizedBox(height: height * 0.006),
+                Text(
+                  description,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: Colors.grey.shade600,
+                    fontSize: width * 0.032,
+                    height: 1.3,
+                  ),
+                ),
+                const Spacer(),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      "₹$rate",
                       style: TextStyle(
-                        color: Colors.blue.shade700,
-                        fontSize: width * 0.03,
-                        fontWeight: FontWeight.w600,
+                        color: Colors.orange.shade700,
+                        fontWeight: FontWeight.bold,
+                        fontSize: width * 0.042,
                       ),
                     ),
-                  ),
-                ],
-              ),
-            ],
+                    Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: width * 0.04,
+                        vertical: height * 0.004,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.blue.shade50,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        "Book Now",
+                        style: TextStyle(
+                          color: Colors.blue.shade700,
+                          fontSize: width * 0.03,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
-    ),
-  );
-}
-
+    );
+  }
 }
