@@ -781,7 +781,7 @@ class _HomeScreenState extends State<HomeScreen> {
           child: Container(
             width: width * 0.5,
             margin: const EdgeInsets.only(right: 14, bottom: 10),
-            padding: EdgeInsets.all(width * 0.04),
+            padding: EdgeInsets.all(width * 0.03),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
