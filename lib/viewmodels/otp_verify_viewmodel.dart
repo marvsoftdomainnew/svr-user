@@ -52,9 +52,7 @@ class VerifyOtpViewModel extends ChangeNotifier {
         await preferencesService.setBool(AppKeys.isLoggedIn, true);
 
         // Save token
-        await preferencesService.setString(
-          AppKeys.token,
-          _response?.data?.token ?? '',
+        await preferencesService.setString(AppKeys.token, _response?.data?.token ?? '',
         );
 
         // Save user JSON

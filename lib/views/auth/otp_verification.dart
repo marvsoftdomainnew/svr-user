@@ -9,7 +9,7 @@ import 'package:svr/widgets/custom_button.dart';
 
 class OtpVerification extends StatefulWidget {
   final String phoneNumber;
-  final String otp; // server se aaya OTP (testing ke liye show kar sakte ho)
+  final String otp;
 
   const OtpVerification({
     Key? key,
