@@ -480,7 +480,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ],
                     ),
                     child: Text(
-                      "Contact US : 09999988877",
+                      "Contact US : 9450902772",
                       style: TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.bold,

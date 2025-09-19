@@ -1,4 +1,3 @@
-import 'package:device_preview/device_preview.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:svr/roots/app_routes.dart';
@@ -27,7 +26,6 @@ import 'package:svr/viewmodels/user_profile_controller.dart';
 import 'package:svr/viewmodels/verify_product_payment_provider.dart';
 import 'package:svr/viewmodels/verify_service_payment_provider.dart';
 import 'package:svr/views/profile/profile_screen.dart';
-import 'viewmodels/servicebooking_verify_payment_controller.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -79,8 +77,6 @@ class MyApp extends StatelessWidget {
     return Consumer<AppStateProvider>(
       builder: (context, appState, _) {
         return MaterialApp(
-          builder: DevicePreview.appBuilder,
-          useInheritedMediaQuery: true,
           debugShowCheckedModeBanner: false,
           title: 'SVR',
           theme: AppTheme.lightTheme,

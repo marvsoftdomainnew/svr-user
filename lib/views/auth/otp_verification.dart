@@ -70,8 +70,8 @@ class _OtpVerificationScreenState extends State<OtpVerification> {
                 "We have sent a 6-digit code to ${widget.phoneNumber}",
                 textAlign: TextAlign.center,
               ),
-              const SizedBox(height: 8),
-              Text("Your OTP is: ${widget.otp}", style: const TextStyle(color: Colors.red)),
+              // const SizedBox(height: 8),
+              // Text("Your OTP is: ${widget.otp}", style: const TextStyle(color: Colors.red)),
               const SizedBox(height: 30),
 
               // ✅ Pinput
