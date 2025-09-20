@@ -590,7 +590,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               child: Image.network(
                 product.productImage.isNotEmpty
-                    ? '${ApiConstants.imageurl}/${product.productImage.last}'
+                    ? '${ApiConstants.imageurl}/${product.productImage.first}'
                     : 'https://www.irawaters.net/assets/images/products/parashu-ultra-secure.jpg',
                 height: height * 0.139,
                 width: double.infinity,
