@@ -1,7 +1,7 @@
 // import 'package:flutter/material.dart';
-// import 'package:svr/models/request/service_transection_verify_request.dart';
-// import 'package:svr/models/response/service_transection_verify_response.dart';
-// import 'package:svr/repositories/service_payment_verify_repo.dart';
+// import 'package:svrwatersystem/models/request/service_transection_verify_request.dart';
+// import 'package:svrwatersystem/models/response/service_transection_verify_response.dart';
+// import 'package:svrwatersystem/repositories/service_payment_verify_repo.dart';
 //
 // class VerifyServicePaymentProvider extends ChangeNotifier {
 //   final ServicePaymentVerifyRepo _repo = ServicePaymentVerifyRepo();

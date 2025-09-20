@@ -1,4 +1,4 @@
-package com.example.svr
+package com.svr.svrwatersystem
 
 import io.flutter.embedding.android.FlutterActivity
 

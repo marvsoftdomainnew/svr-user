@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:svr/Constants/app_keys.dart';
 import '../../roots/app_routes.dart';
 import '../../constants/app_colors.dart';
 import '../../viewmodels/login_or_signup_viewmodel.dart';
@@ -34,41 +35,32 @@ class _SplashScreenState extends State<SplashScreen>
     _controller.forward();
   }
 
+
   Future<void> _navigateBasedOnLogic() async {
     await Future.delayed(const Duration(seconds: 2));
     final prefs = await SharedPreferences.getInstance();
 
-    final onboardingComplete = prefs.getBool('onboardingComplete') ?? false;
-    final isLoggedIn = prefs.getBool('isLoggedIn') ?? false;
-    final isProfileComplete = prefs.getBool('isProfileComplete') ?? false;
+    final onboardingComplete = prefs.getBool(AppKeys.onboardingComplete) ?? false;
+    final isLoggedIn = prefs.getBool(AppKeys.isLoggedIn) ?? false;
+    final isProfileComplete = prefs.getBool(AppKeys.isProfileComplete) ?? false;
 
-    // ✅ token check
-    final token = prefs.getString('auth_token') ?? prefs.getString('token');
+    // Flow start
+    if (!onboardingComplete) {
+      Navigator.pushReplacementNamed(context, AppRoutes.onboarding);
+      return;
+    }
 
-    final loginVM = Provider.of<LoginOrSignupViewModel>(context, listen: false);
+    // Onboarding done, check login
+    if (!isLoggedIn) {
+      Navigator.pushReplacementNamed(context, AppRoutes.login);
+      return;
+    }
 
-    if (token != null && token.isNotEmpty) {
-      // Agar token hai to direct login valid
-      if (isProfileComplete) {
-        Navigator.pushReplacementNamed(context, AppRoutes.dashboard);
-      } else {
-        Navigator.pushReplacementNamed(context, AppRoutes.editprofile);
-      }
+    // Logged in, check profile
+    if (isProfileComplete) {
+      Navigator.pushReplacementNamed(context, AppRoutes.dashboard);
     } else {
-      // Agar token nahi hai tabhi onboarding/login ka pura flow
-      if (onboardingComplete) {
-        if (isLoggedIn) {
-          if (isProfileComplete) {
-            Navigator.pushReplacementNamed(context, AppRoutes.dashboard);
-          } else {
-            Navigator.pushReplacementNamed(context, AppRoutes.editprofile);
-          }
-        } else {
-          Navigator.pushReplacementNamed(context, AppRoutes.login);
-        }
-      } else {
-        Navigator.pushReplacementNamed(context, AppRoutes.onboarding);
-      }
+      Navigator.pushReplacementNamed(context, AppRoutes.editprofile);
     }
   }
 
