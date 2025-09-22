@@ -81,8 +81,11 @@ class CartItemCard extends StatelessWidget {
                       const SizedBox(width: 6),
 
                       Text(
-                        "+ ${gstPercent.toStringAsFixed(0)}% GST",
-                        style: const TextStyle(color: Colors.blue),
+                        "+ ${gstPercent.toStringAsFixed(0)}%",
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: Colors.blue, 
+                      ),
                       ),
                     ],
                   ),
