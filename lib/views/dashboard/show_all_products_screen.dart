@@ -202,7 +202,7 @@ class _AllProductsScreenState extends State<AllProductsScreen> {
                                       () => Navigator.pushNamed(
                                         context,
                                         AppRoutes.cartscreen,
-                                      ),
+                                      ),                                                                                                                                                    
                                   style: OutlinedButton.styleFrom(
                                     side: const BorderSide(color: Colors.green),
                                   ),

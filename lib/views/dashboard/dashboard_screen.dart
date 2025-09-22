@@ -1,11 +1,12 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:fluttertoast/fluttertoast.dart'; // 👈 Import this
+import 'package:fluttertoast/fluttertoast.dart'; // 👈 Flutter Toast
 import 'package:svr/views/dashboard/home_screen.dart';
 import 'package:svr/views/services/service_screen.dart';
 import 'package:svr/views/dashboard/cart_screen.dart';
 import 'package:svr/views/orders/order_screen.dart';
-import 'package:svr/views/transation_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -16,15 +17,13 @@ class DashboardScreen extends StatefulWidget {
 
 class _DashboardScreenState extends State<DashboardScreen> {
   int _selectedIndex = 0;
-  DateTime? lastBackPressed;
+  DateTime? _lastBackPressed;
 
   final List<Widget> _pages = const [
-    // HomePageModern(),
     HomeScreen(),
     ServiceScreen(),
     CartScreen(),
     OrderScreen(),
-    // TransationScreen(),
   ];
 
   void _onItemTapped(int index) {
@@ -35,25 +34,30 @@ class _DashboardScreenState extends State<DashboardScreen> {
     }
   }
 
+  Future<bool> _onWillPop() async {
+    DateTime now = DateTime.now();
+    if (_lastBackPressed == null ||
+        now.difference(_lastBackPressed!) > const Duration(seconds: 2)) {
+      _lastBackPressed = now;
+      Fluttertoast.showToast(
+        msg: "Press back again to exit",
+        toastLength: Toast.LENGTH_SHORT,
+        gravity: ToastGravity.BOTTOM,
+        backgroundColor: Colors.black87,
+        textColor: Colors.white,
+        fontSize: 16.0,
+      );
+      return false; // don't exit yet
+    }
+    exit(0); // exit app
+  }
+
   @override
   Widget build(BuildContext context) {
     return WillPopScope(
-      onWillPop: () async {
-        final now = DateTime.now();
-        if (lastBackPressed == null ||
-            now.difference(lastBackPressed!) > const Duration(seconds: 2)) {
-          lastBackPressed = now;
-          Fluttertoast.showToast(
-            msg: 'Press back again to exit',
-            toastLength: Toast.LENGTH_SHORT,
-            gravity: ToastGravity.BOTTOM,
-          );
-          return false;
-        }
-        return true;
-      },
+      onWillPop: _onWillPop,
       child: AnnotatedRegion<SystemUiOverlayStyle>(
-        value: SystemUiOverlayStyle(
+        value: const SystemUiOverlayStyle(
           statusBarColor: Colors.transparent,
           statusBarIconBrightness: Brightness.light,
         ),
@@ -91,11 +95,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   activeIcon: Icon(Icons.shopping_cart),
                   label: 'Order',
                 ),
-                // BottomNavigationBarItem(
-                //   icon: Icon(Icons.attach_money_outlined),
-                //   activeIcon: Icon(Icons.attach_money),
-                //   label: 'Transaction',
-                // ),
               ],
             ),
           ),
