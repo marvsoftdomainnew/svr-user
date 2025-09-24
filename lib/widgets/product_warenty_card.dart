@@ -4,10 +4,12 @@ class WarrantyCard extends StatelessWidget {
   final String productName;
   final double productPrice;
   final String warrantyStartDate;
-  final String lastServiceDate;
-  final int remainingServices;
 
-  // 🔹 new props for button
+  // optional fields
+  final String? lastServiceDate;
+  final int? remainingServices;
+
+  // button
   final String buttonText;
   final VoidCallback onClaim;
 
@@ -16,8 +18,8 @@ class WarrantyCard extends StatelessWidget {
     required this.productName,
     required this.productPrice,
     required this.warrantyStartDate,
-    required this.lastServiceDate,
-    required this.remainingServices,
+    this.lastServiceDate, // optional
+    this.remainingServices, // optional
     required this.buttonText,
     required this.onClaim,
   });
@@ -89,57 +91,66 @@ class WarrantyCard extends StatelessWidget {
               ),
               const SizedBox(height: 10),
 
-              // 🔹 Last Service
-              Row(
-                children: [
-                  const Icon(
-                    Icons.build_circle_outlined,
-                    size: 20,
-                    color: Colors.white,
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    "Last Service: $lastServiceDate",
-                    style: const TextStyle(fontSize: 15, color: Colors.white70),
-                  ),
-                ],
-              ),
-
-              const Spacer(),
-
-              // 🔹 Bottom Section
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 6,
+              // 🔹 Last Service (optional)
+              if (lastServiceDate != null) ...[
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.build_circle_outlined,
+                      size: 20,
+                      color: Colors.white,
                     ),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.2),
-                      borderRadius: BorderRadius.circular(30),
+                    const SizedBox(width: 8),
+                    Text(
+                      "Last Service: $lastServiceDate",
+                      style: const TextStyle(
+                        fontSize: 15,
+                        color: Colors.white70,
+                      ),
                     ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Icons.card_giftcard,
-                          size: 18,
+                  ],
+                ),
+                const SizedBox(height: 10),
+              ],
+
+              // 🔹 Remaining Services (optional)
+              if (remainingServices != null)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.2),
+                    borderRadius: BorderRadius.circular(30),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.card_giftcard,
+                        size: 18,
+                        color: Colors.white,
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        "$remainingServices Free Services Left",
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
                           color: Colors.white,
                         ),
-                        const SizedBox(width: 6),
-                        Text(
-                          "$remainingServices Free Services Left",
-                          style: const TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
+                ),
+
+              if (lastServiceDate != null || remainingServices != null)
+                const Spacer(),
+
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
                   ElevatedButton(
                     onPressed: onClaim,
                     style: ElevatedButton.styleFrom(

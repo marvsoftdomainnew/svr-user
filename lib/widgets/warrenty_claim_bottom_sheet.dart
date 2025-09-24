@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:shimmer_animation/shimmer_animation.dart';
 import 'package:svr/Constants/app_colors.dart';
 import 'package:svr/viewmodels/user_profile_controller.dart';
 
@@ -18,10 +19,7 @@ class _ClaimBottomSheetState extends State<ClaimBottomSheet> {
   @override
   void initState() {
     super.initState();
-    final profileProvider =
-        Provider.of<ProfileProvider>(context, listen: false);
-    addressController =
-        TextEditingController(text: profileProvider.profile?.address ?? '');
+    addressController = TextEditingController();
   }
 
   @override
@@ -33,29 +31,27 @@ class _ClaimBottomSheetState extends State<ClaimBottomSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.of(context).viewInsets.bottom,
-          left: 16,
-          right: 16,
-          top: 16,
-        ),
-        child: Consumer<ProfileProvider>(
-          builder: (context, profileProvider, _) {
-            if (profileProvider.isLoading) {
-              return const SizedBox(
-                height: 200,
-                child: Center(child: CircularProgressIndicator()),
-              );
-            }
+    return Consumer<ProfileProvider>(
+      builder: (context, profileProvider, _) {
+        bool isProfileLoaded = profileProvider.profile != null;
 
-            return SingleChildScrollView(
+        if (isProfileLoaded && addressController.text.isEmpty) {
+          addressController.text = profileProvider.profile!.address ?? '';
+        }
+
+        return SafeArea(
+          child: Padding(
+            padding: EdgeInsets.only(
+              bottom: MediaQuery.of(context).viewInsets.bottom,
+              left: 16,
+              right: 16,
+              top: 16,
+            ),
+            child: SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Drag Handle
                   Center(
                     child: Container(
                       width: 50,
@@ -78,11 +74,23 @@ class _ClaimBottomSheetState extends State<ClaimBottomSheet> {
                   ),
                   const SizedBox(height: 20),
 
-                  _buildModernField(
-                    label: "Address",
-                    controller: addressController,
-                    icon: Icons.location_on_outlined,
-                  ),
+                  isProfileLoaded
+                      ? _buildModernField(
+                          label: "Address",
+                          controller: addressController,
+                          icon: Icons.location_on_outlined,
+                        )
+                      : Shimmer(
+                          duration: const Duration(seconds: 2),
+                          color: Colors.grey[300]!,
+                          child: Container(
+                            height: 50,
+                            decoration: BoxDecoration(
+                              color: Colors.grey[300],
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                        ),
                   const SizedBox(height: 16),
 
                   _buildModernField(
@@ -93,7 +101,6 @@ class _ClaimBottomSheetState extends State<ClaimBottomSheet> {
                   ),
                   const SizedBox(height: 24),
 
-                  // Submit Button
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton.icon(
@@ -141,50 +148,50 @@ class _ClaimBottomSheetState extends State<ClaimBottomSheet> {
                   const SizedBox(height: 16),
                 ],
               ),
-            );
-          },
-        ),
-      ),
-    );
-  }
-
-  Widget _buildModernField({
-    required String label,
-    required TextEditingController controller,
-    required IconData icon,
-    int maxLines = 1,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: const TextStyle(
-            fontWeight: FontWeight.w600,
-            fontSize: 16,
-            color: AppColors.black,
-          ),
-        ),
-        const SizedBox(height: 6),
-        Container(
-          decoration: BoxDecoration(
-            color: Colors.grey[100],
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all()
-          ),
-          child: TextField(
-            controller: controller,
-            maxLines: maxLines,
-            decoration: InputDecoration(
-              prefixIcon: Icon(icon, color: AppColors.primary, size: 30,),
-              border: InputBorder.none,
-              isDense: true,
-              contentPadding:
-                  const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
             ),
           ),
-        ),
-      ],
+        );
+      },
     );
   }
+}
+
+Widget _buildModernField({
+  required String label,
+  required TextEditingController controller,
+  required IconData icon,
+  int maxLines = 1,
+}) {
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        label,
+        style: const TextStyle(
+          fontWeight: FontWeight.w600,
+          fontSize: 16,
+          color: AppColors.black,
+        ),
+      ),
+      const SizedBox(height: 6),
+      Container(
+        decoration: BoxDecoration(
+          color: Colors.grey[100],
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(),
+        ),
+        child: TextField(
+          controller: controller,
+          maxLines: maxLines,
+          decoration: InputDecoration(
+            prefixIcon: Icon(icon, color: AppColors.primary, size: 30),
+            border: InputBorder.none,
+            isDense: true,
+            contentPadding:
+                const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
+          ),
+        ),
+      ),
+    ],
+  );
 }

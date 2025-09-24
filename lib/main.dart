@@ -27,6 +27,8 @@ import 'package:svr/viewmodels/verify_product_payment_provider.dart';
 import 'package:svr/viewmodels/verify_service_payment_provider.dart';
 import 'package:svr/views/profile/profile_screen.dart';
 
+import 'viewmodels/warrenty_provider.dart';
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   setSystemUI();
@@ -63,6 +65,7 @@ Future<void> main() async {
         ChangeNotifierProvider(create: (context) => VerifyOtpViewModel()),
         ChangeNotifierProvider(create: (_) => VerifyProductPaymentProvider()),
         ChangeNotifierProvider(create: (_) => VerifyServicePaymentProvider()),
+        ChangeNotifierProvider(create: (_) => WarrantyProvider()),
       ],
       child: const MyApp(),
     ),
