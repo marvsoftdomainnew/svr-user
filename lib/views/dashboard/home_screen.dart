@@ -547,7 +547,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  /// Product Card
   Widget productItem(Product product, double width, double height) {
     final cartProvider = Provider.of<CartItemController>(context);
     final isInCart = cartProvider.cartItems.any(
@@ -559,7 +558,7 @@ class _HomeScreenState extends State<HomeScreen> {
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (_) => ProductDetailScreen(product: product),
+            builder: (_) => ProductDetailScreen(productId: product.id),
           ),
         );
       },

@@ -10,6 +10,7 @@ class ApiConstants {
   static const String profileUrl = "$baseUrl/user/profile";
   static const String updateprofileUrl = "$baseUrl/user/profile/edit-profile";
   static const String products = "$baseUrl/user/products";
+  static const String productDetailsurl = "$baseUrl/user/product/view";
   static const String productverifyPaymentUrl =
       "$baseUrl/user/transaction/store-product-transaction";
   static const String servicesurl = "$baseUrl/user/services";
@@ -29,4 +30,7 @@ class ApiConstants {
   static const String updateCartQuantityUrl =
       "$baseUrl/user/cart/update-product-quantity";
   static const String warrantyUrl = "$baseUrl/user/warranty";
+  static const String freeServiceBalanceUrl = "$baseUrl/user/free-services";
+  static const String redeemFreeServiceUrl =
+      "$baseUrl/user/free-services/redeem";
 }

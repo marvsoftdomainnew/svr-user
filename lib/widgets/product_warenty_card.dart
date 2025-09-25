@@ -1,43 +1,49 @@
 import 'package:flutter/material.dart';
+import '../Constants/app_colors.dart';
+import 'reuseable_button.dart';
 
 class WarrantyCard extends StatelessWidget {
   final String productName;
   final double productPrice;
-  final String warrantyStartDate;
-
-  // optional fields
+  final String? warrantyStartDate;
+  final String? warrantyStartLabel;
   final String? lastServiceDate;
+  final String? lastServiceLabel;
   final int? remainingServices;
-
-  // button
+  final String? remainingServicesLabel;
   final String buttonText;
-  final VoidCallback onClaim;
+  final VoidCallback? onClaim; // simple tap
+  final Future<void> Function()? onClaimAsync; // API call
+  final VoidCallback? onInfoTap;
 
   const WarrantyCard({
     super.key,
     required this.productName,
     required this.productPrice,
-    required this.warrantyStartDate,
-    this.lastServiceDate, // optional
-    this.remainingServices, // optional
+    this.warrantyStartDate,
+    this.warrantyStartLabel,
+    this.lastServiceDate,
+    this.lastServiceLabel,
+    this.remainingServices,
+    this.remainingServicesLabel,
     required this.buttonText,
-    required this.onClaim,
+    this.onClaim,
+    this.onClaimAsync,
+    this.onInfoTap,
   });
 
   @override
   Widget build(BuildContext context) {
     double width = MediaQuery.of(context).size.width;
+    bool hasFreeServices = remainingServices != null && remainingServices! > 0;
 
     return Container(
       width: width * 0.94,
       margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20),
-        gradient: LinearGradient(
-          colors: [Colors.blue.shade400, Colors.blue.shade700],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
+        color: AppColors.primary.withOpacity(0.05),
+        border: Border.all(color: AppColors.primary.withOpacity(0.3)),
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(20),
@@ -46,7 +52,7 @@ class WarrantyCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // 🔹 Header
+              // Header Row
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -54,124 +60,127 @@ class WarrantyCard extends StatelessWidget {
                     child: Text(
                       productName,
                       style: const TextStyle(
-                        fontSize: 20,
+                        fontSize: 16,
                         fontWeight: FontWeight.bold,
-                        color: Colors.white,
+                        color: AppColors.black,
                       ),
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  Text(
-                    "₹${productPrice.toStringAsFixed(2)}",
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.yellowAccent,
+                  if (!hasFreeServices)
+                    InkWell(
+                      onTap: onInfoTap,
+                      child: const Icon(
+                        Icons.info_outline,
+                        color: AppColors.grey,
+                        size: 20,
+                      ),
+                    )
+                  else
+                    Text(
+                      "₹${productPrice.toStringAsFixed(2)}",
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.green,
+                      ),
                     ),
-                  ),
                 ],
               ),
 
-              const SizedBox(height: 16),
-
-              // 🔹 Warranty Start
-              Row(
-                children: [
-                  const Icon(
-                    Icons.calendar_today_rounded,
-                    size: 20,
-                    color: Colors.white,
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    "Warranty Start: $warrantyStartDate",
-                    style: const TextStyle(fontSize: 15, color: Colors.white70),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-
-              // 🔹 Last Service (optional)
-              if (lastServiceDate != null) ...[
+              const SizedBox(height: 5),
+              if (warrantyStartDate != null)
                 Row(
                   children: [
                     const Icon(
-                      Icons.build_circle_outlined,
-                      size: 20,
-                      color: Colors.white,
+                      Icons.calendar_today_rounded,
+                      size: 14,
+                      color: AppColors.darkGrey,
                     ),
                     const SizedBox(width: 8),
                     Text(
-                      "Last Service: $lastServiceDate",
+                      "${warrantyStartLabel ?? "Warranty Start"}: $warrantyStartDate",
                       style: const TextStyle(
-                        fontSize: 15,
-                        color: Colors.white70,
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.darkGrey,
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 10),
-              ],
+              if (warrantyStartDate != null) const SizedBox(height: 5),
 
-              // 🔹 Remaining Services (optional)
-              if (remainingServices != null)
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.2),
-                    borderRadius: BorderRadius.circular(30),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(
-                        Icons.card_giftcard,
-                        size: 18,
-                        color: Colors.white,
+              if (lastServiceDate != null)
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.build_circle_outlined,
+                      size: 16,
+                      color: AppColors.darkGrey,
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      "${lastServiceLabel ?? "Last Service"}: $lastServiceDate",
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.darkGrey,
                       ),
-                      const SizedBox(width: 6),
-                      Text(
-                        "$remainingServices Free Services Left",
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-
-              if (lastServiceDate != null || remainingServices != null)
-                const Spacer(),
-
+              if (lastServiceDate != null && hasFreeServices)
+                const SizedBox(height: 10),
               Row(
-                mainAxisAlignment: MainAxisAlignment.end,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  ElevatedButton(
-                    onPressed: onClaim,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.white,
-                      foregroundColor: Colors.blue.shade700,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(30),
-                      ),
+                  if (hasFreeServices)
+                    Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
+                        horizontal: 8,
                         vertical: 4,
                       ),
-                      elevation: 1,
-                    ),
-                    child: Text(
-                      buttonText,
+                      decoration: BoxDecoration(
+                        color: AppColors.primary.withOpacity(0.05),
+                        border: Border.all(
+                          color: AppColors.primary.withOpacity(0.3),
+                        ),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.card_giftcard,
+                            size: 14,
+                            color: AppColors.darkGrey,
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            "${remainingServicesLabel ?? "Free Services Left"}: $remainingServices",
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.darkGrey,
+                            ),
+                          ),
+                        ],
+                      ),
+                    )
+                  else
+                    Text(
+                      "₹${productPrice.toStringAsFixed(2)}",
                       style: const TextStyle(
-                        fontSize: 15,
+                        fontSize: 16,
                         fontWeight: FontWeight.w600,
+                        color: Colors.green,
                       ),
                     ),
+                  const Spacer(),
+                  ReusableButton(
+                    text: buttonText,
+                    onTap: onClaim, // bottom sheet
+                    onTapAsync: onClaimAsync, // API call
                   ),
                 ],
               ),

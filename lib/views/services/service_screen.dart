@@ -7,6 +7,10 @@ import 'package:svr/views/services/service_detail.dart';
 import 'package:svr/widgets/product_warenty_card.dart';
 import 'package:svr/widgets/warrenty_claim_bottom_sheet.dart';
 
+import '../../viewmodels/free_service_balance_controller.dart';
+import '../../viewmodels/redeem_freeservice_controller.dart';
+import '../../widgets/service_info_bottomsheet.dart';
+
 class ServiceScreen extends StatefulWidget {
   final bool fromAddedButton;
 
@@ -22,8 +26,20 @@ class _ServiceScreenState extends State<ServiceScreen> {
   @override
   void initState() {
     super.initState();
-    Provider.of<ServicesProvider>(context, listen: false).fetchServices();
-    Provider.of<WarrantyProvider>(context, listen: false).fetchWarranties();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final servicesProvider = Provider.of<ServicesProvider>(
+        context,
+        listen: false,
+      );
+      final warrantyProvider = Provider.of<WarrantyProvider>(
+        context,
+        listen: false,
+      );
+
+      servicesProvider.fetchServices();
+      warrantyProvider.fetchWarranties();
+    });
   }
 
   @override
@@ -63,7 +79,7 @@ class _ServiceScreenState extends State<ServiceScreen> {
               child:
                   selectedTab == "services"
                       ? _ServicesList()
-                      : _ProductServicesSection(),
+                      : ProductServicesSection(),
             ),
           ],
         ),
@@ -212,153 +228,422 @@ class _ServicesList extends StatelessWidget {
   }
 }
 
-/// ---------- Product Services Tab ----------
-class _ProductServicesSection extends StatelessWidget {
+class ProductServicesSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
 
-    return Consumer<WarrantyProvider>(
-      builder: (context, warrantyProvider, _) {
-        if (warrantyProvider.isLoading) {
-          return const Center(child: CircularProgressIndicator());
-        }
+    final warrantyProvider = Provider.of<WarrantyProvider>(context);
+    final freeServiceController = Provider.of<FreeServiceBalanceController>(
+      context,
+      listen: false,
+    );
 
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // ---------- Horizontal Warranty Cards ----------
-            if (warrantyProvider.warranties.isNotEmpty) ...[
-              Padding(
-                padding: EdgeInsets.only(
-                  left: screenWidth * 0.03,
-                  top: screenHeight * 0.01,
-                  bottom: screenHeight * 0.01,
-                ),
-                child: Text(
-                  "Warranties",
-                  style: TextStyle(
-                    fontSize: screenWidth * 0.045, // responsive font
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (freeServiceController.balanceResponse == null &&
+          !freeServiceController.isLoading) {
+        freeServiceController.fetchBalance();
+      }
+    });
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // ---------------- Warranties (Horizontal Scroll) ----------------
+        if (warrantyProvider.warranties.isNotEmpty) ...[
+          Padding(
+            padding: EdgeInsets.only(
+              left: screenWidth * 0.03,
+              top: screenHeight * 0.01,
+              bottom: screenHeight * 0.01,
+            ),
+            child: Text(
+              "Warranties",
+              style: TextStyle(
+                fontSize: screenWidth * 0.045,
+                fontWeight: FontWeight.bold,
               ),
-              SizedBox(
-                height: screenHeight * 0.22, // responsive height
-                child: ListView.builder(
-                  scrollDirection: Axis.horizontal,
-                  itemCount: warrantyProvider.warranties.length,
-                  itemBuilder: (context, index) {
-                    final warranty = warrantyProvider.warranties[index];
-                    return WarrantyCard(
-                      productName: warranty.product.name,
-                      productPrice:
-                          double.tryParse(warranty.product.salePrice) ?? 0,
-                      warrantyStartDate: warranty.warrantyStartDate,
-                      buttonText: "Claim Now",
-                      onClaim: () {
-                        showModalBottomSheet(
-                          context: context,
-                          isScrollControlled: true,
-                          backgroundColor: Colors.white,
-                          shape: const RoundedRectangleBorder(
-                            borderRadius: BorderRadius.vertical(
-                              top: Radius.circular(20),
-                            ),
+            ),
+          ),
+          SizedBox(
+            height: screenHeight * 0.219,
+            child: ListView.builder(
+              scrollDirection: Axis.horizontal,
+              itemCount: warrantyProvider.warranties.length,
+              itemBuilder: (context, index) {
+                final warranty = warrantyProvider.warranties[index];
+                return WarrantyCard(
+                  productName: warranty.product.name,
+                  productPrice:
+                      double.tryParse(warranty.product.salePrice) ?? 0,
+                  warrantyStartLabel: "Starts On",
+                  warrantyStartDate: warranty.warrantyStartDate,
+                  lastServiceLabel: "Ends On",
+                  lastServiceDate: warranty.warrantyEndDate,
+                  buttonText: "Claim Now",
+                  onInfoTap: () {
+                    showModalBottomSheet(
+                      context: context,
+                      isScrollControlled: true,
+                      backgroundColor: Colors.white,
+                      shape: const RoundedRectangleBorder(
+                        borderRadius: BorderRadius.vertical(
+                          top: Radius.circular(20),
+                        ),
+                      ),
+                      builder:
+                          (context) => ServiceInfoBottomSheet(
+                            productName: warranty.product.name,
+                            warrantyDescription:
+                                warranty.warrantyPolicy.description,
+                            termsAndConditions:
+                                warranty.warrantyPolicy.termsAndConditions,
                           ),
-                          builder:
-                              (context) => ClaimBottomSheet(
-                                productName: warranty.product.name,
-                              ),
-                        );
-                      },
                     );
                   },
-                ),
-              ),
-            ],
-
-            SizedBox(height: screenHeight * 0.02),
-
-            Padding(
-              padding: EdgeInsets.only(
-                left: screenWidth * 0.03,
-                bottom: screenHeight * 0.01,
-              ),
-              child: Text(
-                "Free Product Services",
-                style: TextStyle(
-                  fontSize: screenWidth * 0.045, // responsive font
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
+                  onClaim: () {
+                    showModalBottomSheet(
+                      context: context,
+                      isScrollControlled: true,
+                      backgroundColor: Colors.white,
+                      shape: const RoundedRectangleBorder(
+                        borderRadius: BorderRadius.vertical(
+                          top: Radius.circular(20),
+                        ),
+                      ),
+                      builder:
+                          (context) => ClaimBottomSheet(
+                            productName: warranty.product.name,
+                          ),
+                    );
+                  },
+                );
+              },
             ),
+          ),
+        ],
 
-            Expanded(
-              child: ListView.builder(
-                itemCount: warrantyProvider.warranties.length, // ✅ Fix
+        SizedBox(height: screenHeight * 0.02),
+
+        // ---------------- Free Product Services Header ----------------
+        Padding(
+          padding: EdgeInsets.only(
+            left: screenWidth * 0.03,
+            bottom: screenHeight * 0.01,
+          ),
+          child: Text(
+            "Free Product Services",
+            style: TextStyle(
+              fontSize: screenWidth * 0.045,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ),
+
+        // ---------------- Free Product Services (Vertical Scroll) ----------------
+        Expanded(
+          child: Consumer<FreeServiceBalanceController>(
+            builder: (context, controller, _) {
+              if (controller.isLoading) {
+                return const Center(child: CircularProgressIndicator());
+              }
+
+              if (controller.errorMessage != null) {
+                return Center(
+                  child: Text(
+                    controller.errorMessage!,
+                    style: const TextStyle(fontSize: 16, color: Colors.red),
+                  ),
+                );
+              }
+
+              final freeServices = controller.balanceResponse?.data;
+
+              if (freeServices == null || freeServices.services == 0) {
+                return const Center(
+                  child: Text(
+                    "No free services available",
+                    style: TextStyle(fontSize: 16, color: Colors.grey),
+                  ),
+                );
+              }
+
+              return ListView.builder(
+                // padding: const EdgeInsets.symmetric(horizontal: 12),
+                itemCount: freeServices.services,
+                // itemCount: 5,
                 itemBuilder: (context, index) {
-                  final warranty = warrantyProvider.warranties[index];
+                  final product = freeServices.product;
+                  final freeServiceStartDate =
+                      DateTime.tryParse(
+                        freeServices.createdAt,
+                      )?.toLocal().toString().split(' ')[0] ??
+                      "";
+                  final lastRedeemedDate =
+                      DateTime.tryParse(
+                        freeServices.updatedAt,
+                      )?.toLocal().toString().split(' ')[0] ??
+                      "";
+
+                  final redeemController =
+                      Provider.of<RedeemFreeServiceController>(context);
 
                   return WarrantyCard(
-                    productName: warranty.product.name,
-                    productPrice:
-                        double.tryParse(warranty.product.salePrice) ?? 0,
-                    warrantyStartDate: warranty.warrantyStartDate,
-                    buttonText: "Redeem",
-                    onClaim: () {
-                      showModalBottomSheet(
-                        context: context,
-                        isScrollControlled: true,
-                        backgroundColor: Colors.white,
-                        shape: const RoundedRectangleBorder(
-                          borderRadius: BorderRadius.vertical(
-                            top: Radius.circular(20),
+                    productName: product.name,
+                    productPrice: double.tryParse(product.salePrice) ?? 0,
+                    warrantyStartLabel: "Free Service Start",
+                    warrantyStartDate: freeServiceStartDate,
+                    lastServiceLabel: "Last Redeemed On",
+                    lastServiceDate: lastRedeemedDate,
+                    remainingServices: freeServices.services,
+                    buttonText:
+                        redeemController.isLoading ? "" : "Redeem Service",
+                    onClaimAsync: () async {
+                      await redeemController.redeemService("SERVICE_ID");
+
+                      if (redeemController.error != null) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text("Error: ${redeemController.error}"),
                           ),
-                        ),
-                        builder:
-                            (context) => ClaimBottomSheet(
-                              productName: warranty.product.name,
-                            ),
-                      );
+                        );
+                      } else if (redeemController.response != null) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(redeemController.response!.message),
+                          ),
+                        );
+
+                        final freeServiceController =
+                            Provider.of<FreeServiceBalanceController>(
+                              context,
+                              listen: false,
+                            );
+                        freeServiceController.fetchBalance();
+                      }
                     },
                   );
-
-                  // Container(
-                  //   margin: EdgeInsets.symmetric(vertical: screenHeight * 0.01),
-                  //   padding: EdgeInsets.all(screenWidth * 0.035),
-                  //   decoration: BoxDecoration(
-                  //     color: Colors.white,
-                  //     borderRadius: BorderRadius.circular(screenWidth * 0.03),
-                  //     boxShadow: [
-                  //       BoxShadow(
-                  //         color: Colors.black12.withOpacity(0.05),
-                  //         blurRadius: screenWidth * 0.02,
-                  //       ),
-                  //     ],
-                  //   ),
-                  //   child: Row(
-                  //     mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  //     children: [
-                  //       Text(
-                  //         "Free Service #${index + 1}",
-                  //         style: TextStyle(fontSize: screenWidth * 0.04),
-                  //       ),
-                  //       Icon(
-                  //         Icons.build,
-                  //         color: AppColors.primary,
-                  //         size: screenWidth * 0.06,
-                  //       ),
-                  //     ],
-                  //   ),
-                  // );
                 },
-              ),
-            ),
-          ],
-        );
-      },
+              );
+            },
+          ),
+        ),
+      ],
     );
   }
 }
+
+/// ---------- Product Services Tab ----------
+// class _ProductServicesSection extends StatelessWidget {
+//   @override
+//   Widget build(BuildContext context) {
+//     final screenWidth = MediaQuery.of(context).size.width;
+//     final screenHeight = MediaQuery.of(context).size.height;
+
+//     final warrantyProvider = Provider.of<WarrantyProvider>(context);
+//     final freeServiceController = Provider.of<FreeServiceBalanceController>(
+//       context,
+//       listen: false,
+//     );
+
+//     // Fetch free services if not already fetched
+//     WidgetsBinding.instance.addPostFrameCallback((_) {
+//       if (freeServiceController.balanceResponse == null &&
+//           !freeServiceController.isLoading) {
+//         freeServiceController.fetchBalance();
+//       }
+//     });
+
+//     return SingleChildScrollView(
+//       child: Column(
+//         crossAxisAlignment: CrossAxisAlignment.start,
+//         children: [
+//           // ---------- Warranties Section ----------
+//           if (warrantyProvider.warranties.isNotEmpty) ...[
+//             Padding(
+//               padding: EdgeInsets.only(
+//                 left: screenWidth * 0.03,
+//                 top: screenHeight * 0.01,
+//                 bottom: screenHeight * 0.01,
+//               ),
+//               child: Text(
+//                 "Warranties",
+//                 style: TextStyle(
+//                   fontSize: screenWidth * 0.045,
+//                   fontWeight: FontWeight.bold,
+//                 ),
+//               ),
+//             ),
+//             SizedBox(
+//               height: screenHeight * 0.231,
+//               child: ListView.builder(
+//                 scrollDirection: Axis.horizontal,
+//                 // itemCount: warrantyProvider.warranties.length,
+//                 itemCount: 5,
+//                 itemBuilder: (context, index) {
+//                   final warranty = warrantyProvider.warranties[index];
+//                   return WarrantyCard(
+//                     productName: warranty.product.name,
+//                     productPrice:
+//                         double.tryParse(warranty.product.salePrice) ?? 0,
+//                     warrantyStartLabel: "Starts On",
+//                     warrantyStartDate: warranty.warrantyStartDate,
+//                     lastServiceLabel: "Ends On",
+//                     lastServiceDate: warranty.warrantyEndDate,
+//                     buttonText: "Claim Now",
+//                     onInfoTap: () {
+//                       showModalBottomSheet(
+//                         context: context,
+//                         isScrollControlled: true,
+//                         backgroundColor: Colors.white,
+//                         shape: const RoundedRectangleBorder(
+//                           borderRadius: BorderRadius.vertical(
+//                             top: Radius.circular(20),
+//                           ),
+//                         ),
+//                         builder:
+//                             (context) => ServiceInfoBottomSheet(
+//                               productName: warranty.product.name,
+//                               warrantyDescription:
+//                                   warranty.warrantyPolicy.description,
+//                               termsAndConditions:
+//                                   warranty.warrantyPolicy.termsAndConditions,
+//                             ),
+//                       );
+//                     },
+//                     onClaim: () {
+//                       showModalBottomSheet(
+//                         context: context,
+//                         isScrollControlled: true,
+//                         backgroundColor: Colors.white,
+//                         shape: const RoundedRectangleBorder(
+//                           borderRadius: BorderRadius.vertical(
+//                             top: Radius.circular(20),
+//                           ),
+//                         ),
+//                         builder:
+//                             (context) => ClaimBottomSheet(
+//                               productName: warranty.product.name,
+//                             ),
+//                       );
+//                     },
+//                   );
+//                 },
+//               ),
+//             ),
+//           ],
+
+//           SizedBox(height: screenHeight * 0.02),
+
+//           Padding(
+//             padding: EdgeInsets.only(
+//               left: screenWidth * 0.03,
+//               bottom: screenHeight * 0.01,
+//             ),
+//             child: Text(
+//               "Free Product Services",
+//               style: TextStyle(
+//                 fontSize: screenWidth * 0.045,
+//                 fontWeight: FontWeight.bold,
+//               ),
+//             ),
+//           ),
+
+//           Consumer<FreeServiceBalanceController>(
+//             builder: (context, controller, _) {
+//               if (controller.isLoading) {
+//                 return const Center(child: CircularProgressIndicator());
+//               }
+
+//               if (controller.errorMessage != null) {
+//                 return Center(
+//                   child: Text(
+//                     controller.errorMessage!,
+//                     style: const TextStyle(fontSize: 16, color: Colors.red),
+//                   ),
+//                 );
+//               }
+
+//               final freeServices = controller.balanceResponse?.data;
+
+//               if (freeServices == null) {
+//                 return const Center(
+//                   child: Text(
+//                     "No free services available",
+//                     style: TextStyle(fontSize: 16, color: Colors.grey),
+//                   ),
+//                 );
+//               }
+//               return ListView.builder(
+//                 physics: const NeverScrollableScrollPhysics(),
+//                 shrinkWrap: true,
+//                 // itemCount: freeServices.services,
+//                 itemCount: 5,
+//                 itemBuilder: (context, index) {
+//                   final product = freeServices.product;
+//                   final freeServiceStartDate =
+//                       DateTime.tryParse(
+//                         freeServices.createdAt,
+//                       )?.toLocal().toString().split(' ')[0] ??
+//                       "";
+//                   final lastRedeemedDate =
+//                       DateTime.tryParse(
+//                         freeServices.updatedAt,
+//                       )?.toLocal().toString().split(' ')[0] ??
+//                       "";
+
+//                   final redeemController =
+//                       Provider.of<RedeemFreeServiceController>(context);
+
+//                   return WarrantyCard(
+//                     productName: product.name,
+//                     productPrice: double.tryParse(product.salePrice) ?? 0,
+//                     warrantyStartLabel: "Free Service Start",
+//                     warrantyStartDate: freeServiceStartDate,
+//                     lastServiceLabel: "Last Redeemed On",
+//                     lastServiceDate: lastRedeemedDate,
+//                     remainingServices: freeServices.services,
+//                     buttonText:
+//                         redeemController.isLoading ? "" : "Redeem Service",
+//                     onClaimAsync: () async {
+//                       final redeemController =
+//                           Provider.of<RedeemFreeServiceController>(
+//                             context,
+//                             listen: false,
+//                           );
+
+//                       await redeemController.redeemService("SERVICE_ID");
+
+//                       if (redeemController.error != null) {
+//                         ScaffoldMessenger.of(context).showSnackBar(
+//                           SnackBar(
+//                             content: Text("Error: ${redeemController.error}"),
+//                           ),
+//                         );
+//                       } else if (redeemController.response != null) {
+//                         ScaffoldMessenger.of(context).showSnackBar(
+//                           SnackBar(
+//                             content: Text(redeemController.response!.message),
+//                           ),
+//                         );
+
+//                         // Refresh free service balance
+//                         final freeServiceController =
+//                             Provider.of<FreeServiceBalanceController>(
+//                               context,
+//                               listen: false,
+//                             );
+//                         freeServiceController.fetchBalance();
+//                       }
+//                     },
+//                   );
+//                 },
+//               );
+//             },
+//           ),
+//         ],
+//       ),
+//     );
+//   }
+// }

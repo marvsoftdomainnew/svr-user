@@ -18,6 +18,7 @@ import 'package:svr/viewmodels/otp_verify_viewmodel.dart';
 import 'package:svr/viewmodels/payment_controller.dart';
 import 'package:svr/viewmodels/place_order_controller.dart';
 import 'package:svr/viewmodels/product_controller.dart';
+import 'package:svr/viewmodels/product_details_controller.dart';
 import 'package:svr/viewmodels/remove_cart_item_provider.dart';
 import 'package:svr/viewmodels/services_controller.dart';
 import 'package:svr/viewmodels/update_quantity_controller.dart';
@@ -27,6 +28,8 @@ import 'package:svr/viewmodels/verify_product_payment_provider.dart';
 import 'package:svr/viewmodels/verify_service_payment_provider.dart';
 import 'package:svr/views/profile/profile_screen.dart';
 
+import 'viewmodels/free_service_balance_controller.dart';
+import 'viewmodels/redeem_freeservice_controller.dart';
 import 'viewmodels/warrenty_provider.dart';
 
 Future<void> main() async {
@@ -50,6 +53,7 @@ Future<void> main() async {
         ),
         ChangeNotifierProvider(create: (_) => UpdateProfileController()),
         ChangeNotifierProvider(create: (_) => ProductProvider()),
+        ChangeNotifierProvider(create: (_) => ProductDetailsController()),
         ChangeNotifierProvider(create: (_) => ServicesProvider()),
         ChangeNotifierProvider(create: (_) => ServicesBookingProvider()),
         ChangeNotifierProvider(create: (_) => AddToCartController()),
@@ -66,6 +70,8 @@ Future<void> main() async {
         ChangeNotifierProvider(create: (_) => VerifyProductPaymentProvider()),
         ChangeNotifierProvider(create: (_) => VerifyServicePaymentProvider()),
         ChangeNotifierProvider(create: (_) => WarrantyProvider()),
+        ChangeNotifierProvider(create: (_) => FreeServiceBalanceController()),
+        ChangeNotifierProvider(create: (_) => RedeemFreeServiceController()),
       ],
       child: const MyApp(),
     ),

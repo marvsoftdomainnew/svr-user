@@ -85,7 +85,7 @@ class _AllProductsScreenState extends State<AllProductsScreen> {
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (_) => ProductDetailScreen(product: product),
+            builder: (_) => ProductDetailScreen(productId: product.id),
           ),
         );
       },

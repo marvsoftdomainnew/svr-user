@@ -68,7 +68,7 @@ class _ServiceDetailState extends State<ServiceDetail> {
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -92,7 +92,7 @@ class _ServiceDetailState extends State<ServiceDetail> {
                   children: [
                     Text(widget.service.name,
                         style: const TextStyle(
-                            fontSize: 22, fontWeight: FontWeight.bold)),
+                            fontSize: 18, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 8),
                     Text(widget.service.description ?? "No description provided.",
                         style: TextStyle(
@@ -110,9 +110,8 @@ class _ServiceDetailState extends State<ServiceDetail> {
               ),
               const SizedBox(height: 24),
 
-              // Comment Section
               Container(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(16),
@@ -136,7 +135,6 @@ class _ServiceDetailState extends State<ServiceDetail> {
                       maxLength: _maxWords,
                       decoration: InputDecoration(
                         hintText: 'Write your comment here...',
-                        fillColor: Colors.grey[100],
                         filled: true,
                         contentPadding: const EdgeInsets.all(16),
                         border: OutlineInputBorder(
@@ -159,7 +157,6 @@ class _ServiceDetailState extends State<ServiceDetail> {
                   ],
                 ),
               ),
-              const SizedBox(height: 100),
             ],
           ),
         ),

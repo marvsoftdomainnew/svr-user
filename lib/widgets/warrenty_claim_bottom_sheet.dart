@@ -65,9 +65,9 @@ class _ClaimBottomSheetState extends State<ClaimBottomSheet> {
                   ),
 
                   Text(
-                    "Claim for ${widget.productName}",
+                    "${widget.productName}",
                     style: const TextStyle(
-                      fontSize: 22,
+                      fontSize: 18,
                       fontWeight: FontWeight.bold,
                       color: AppColors.primary,
                     ),
@@ -76,75 +76,86 @@ class _ClaimBottomSheetState extends State<ClaimBottomSheet> {
 
                   isProfileLoaded
                       ? _buildModernField(
-                          label: "Address",
-                          controller: addressController,
-                          icon: Icons.location_on_outlined,
-                        )
+                        label: "Address",
+                        controller: addressController,
+                        icon: Icons.location_on_outlined,
+                      )
                       : Shimmer(
-                          duration: const Duration(seconds: 2),
-                          color: Colors.grey[300]!,
-                          child: Container(
-                            height: 50,
-                            decoration: BoxDecoration(
-                              color: Colors.grey[300],
-                              borderRadius: BorderRadius.circular(12),
-                            ),
+                        duration: const Duration(seconds: 2),
+                        color: Colors.grey[300]!,
+                        child: Container(
+                          height: 50,
+                          decoration: BoxDecoration(
+                            color: Colors.grey[300],
+                            borderRadius: BorderRadius.circular(12),
                           ),
                         ),
+                      ),
                   const SizedBox(height: 16),
 
                   _buildModernField(
                     label: "Comment / Requirement",
                     controller: commentController,
                     icon: Icons.comment_outlined,
-                    maxLines: 2,
                   ),
                   const SizedBox(height: 24),
 
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton.icon(
-                      onPressed: () {
-                        final address = addressController.text.trim();
-                        final comment = commentController.text.trim();
+                  ElevatedButton.icon(
+                    onPressed: () {
+                      final address = addressController.text.trim();
+                      final comment = commentController.text.trim();
 
-                        if ([address, comment].any((e) => e.isEmpty)) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text(
-                                "Please fill all fields before submitting",
-                              ),
-                            ),
-                          );
-                          return;
-                        }
-
-                        print("Product: ${widget.productName}");
-                        print("Address: $address");
-                        print("Comment: $comment");
-
-                        Navigator.pop(context);
+                      if ([address, comment].any((e) => e.isEmpty)) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
-                            content: Text("Claim submitted successfully!"),
+                            content: Text(
+                              "Please fill all fields before submitting",
+                            ),
                           ),
                         );
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
+                        return;
+                      }
+
+                      print("Product: ${widget.productName}");
+                      print("Address: $address");
+                      print("Comment: $comment");
+
+                      Navigator.pop(context);
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text("Claim submitted successfully!"),
                         ),
-                        elevation: 4,
+                      );
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      minimumSize: const Size(
+                        double.infinity,
+                        40,
+                      ), // 👈 ye ab apply hoga
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
                       ),
-                      icon: const Icon(Icons.send, color: Colors.white),
-                      label: const Text(
-                        "Submit Claim",
-                        style: TextStyle(fontSize: 18, color: Colors.white),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      elevation: 4,
+                      tapTargetSize:
+                          MaterialTapTargetSize
+                              .shrinkWrap, // 👈 isse button shrink hoga
+                    ),
+                    icon: const Icon(Icons.send, color: Colors.white, size: 18),
+                    label: const Text(
+                      "Submit Claim",
+                      style: TextStyle(
+                        fontSize: 15,
+                        color: Colors.white,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
+
                   const SizedBox(height: 16),
                 ],
               ),
@@ -169,26 +180,35 @@ Widget _buildModernField({
         label,
         style: const TextStyle(
           fontWeight: FontWeight.w600,
-          fontSize: 16,
+          fontSize: 14,
           color: AppColors.black,
         ),
       ),
       const SizedBox(height: 6),
-      Container(
-        decoration: BoxDecoration(
-          color: Colors.grey[100],
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(),
-        ),
-        child: TextField(
-          controller: controller,
-          maxLines: maxLines,
-          decoration: InputDecoration(
-            prefixIcon: Icon(icon, color: AppColors.primary, size: 30),
-            border: InputBorder.none,
-            isDense: true,
-            contentPadding:
-                const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
+      TextFormField(
+        controller: controller,
+        maxLines: maxLines,
+        validator: (value) {
+          if (value == null || value.trim().isEmpty) {
+            return "$label is required";
+          }
+          return null;
+        },
+        decoration: InputDecoration(
+          filled: true,
+          isDense: true,
+          hintText: label,
+          prefixIcon: Padding(
+            padding: const EdgeInsets.only(left: 18, right: 4),
+            child: Icon(icon, size: 18, color: AppColors.primary),
+          ),
+          prefixIconConstraints: const BoxConstraints(
+            minWidth: 0,
+            minHeight: 0,
+          ),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: BorderSide(color: AppColors.darkGrey, width: 1),
           ),
         ),
       ),
