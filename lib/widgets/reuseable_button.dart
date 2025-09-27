@@ -61,7 +61,7 @@ class _ReusableButtonState extends State<ReusableButton> {
               : Text(
                 widget.text,
                 style: const TextStyle(
-                  fontSize: 15,
+                  fontSize: 12,
                   fontWeight: FontWeight.w600,
                 ),
               ),

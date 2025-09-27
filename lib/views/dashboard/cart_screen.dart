@@ -16,13 +16,6 @@ class CartScreen extends StatefulWidget {
   State<CartScreen> createState() => _CartScreenState();
 }
 
-// class _CartScreenState extends State<CartScreen> {
-//   @override
-//   void initState() {
-//     super.initState();
-//     Provider.of<CartItemController>(context, listen: false).fetchCartItems();
-//   }
-
 class _CartScreenState extends State<CartScreen> {
   Set<String> removingItems = {}; // keeps track of items being removed
 
@@ -48,7 +41,11 @@ class _CartScreenState extends State<CartScreen> {
       appBar: AppBar(
         title: const Text(
           "Your Cart",
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+          style: TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.bold,
+            fontSize: 16,
+          ),
         ),
         centerTitle: true,
         backgroundColor: AppColors.primary,
@@ -83,111 +80,42 @@ class _CartScreenState extends State<CartScreen> {
                           return Container(
                             margin: const EdgeInsets.only(bottom: 14),
                             decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(16),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black12,
-                                  blurRadius: 10,
-                                  offset: Offset(1, 0),
-                                ),
-                              ],
+                              borderRadius: BorderRadius.circular(20),
+                              color: AppColors.primary.withOpacity(0.05),
+                              border: Border.all(
+                                color: AppColors.primary.withOpacity(0.3),
+                              ),
                             ),
                             child: Padding(
                               padding: const EdgeInsets.all(12),
                               child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                                crossAxisAlignment: CrossAxisAlignment.center,
                                 children: [
-                                  Column(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      ClipRRect(
-                                        borderRadius: BorderRadius.circular(15),
-                                        child: Image.network(
-                                          (item.product.productImages != null &&
-                                                  item
-                                                      .product
-                                                      .productImages
-                                                      .isNotEmpty)
-                                              ? '${ApiConstants.imageurl}/${item.product.productImages[0].image}'
-                                              : 'https://www.irawaters.net/assets/images/products/parashu-ultra-secure.jpg',
-                                          width: 85,
-                                          height: 80,
-                                          fit: BoxFit.cover,
-                                        ),
-                                      ),
-                                      SizedBox(height: 10),
-                                      Row(
-                                        children: [
-                                          _qtyButton(
-                                            icon: Icons.remove,
-                                            onTap: () async {
-                                              if (item.quantity > 1 &&
-                                                  !updateController.isLoading) {
-                                                final newQty =
-                                                    item.quantity - 1;
-                                                final success =
-                                                    await updateController
-                                                        .updateQuantity(
-                                                          item.productId,
-                                                          newQty,
-                                                        );
-                                                if (success) {
-                                                  setState(
-                                                    () =>
-                                                        item.quantity = newQty,
-                                                  );
-                                                }
-                                              }
-                                            },
-                                          ),
-                                          Padding(
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 10,
-                                            ),
-                                            child: Text(
-                                              item.quantity.toString(),
-                                              style: const TextStyle(
-                                                fontSize: 16,
-                                                fontWeight: FontWeight.w600,
-                                              ),
-                                            ),
-                                          ),
-                                          _qtyButton(
-                                            icon: Icons.add,
-                                            onTap: () async {
-                                              if (!updateController.isLoading) {
-                                                final newQty =
-                                                    item.quantity + 1;
-                                                final success =
-                                                    await updateController
-                                                        .updateQuantity(
-                                                          item.productId,
-                                                          newQty,
-                                                        );
-                                                if (success) {
-                                                  setState(
-                                                    () =>
-                                                        item.quantity = newQty,
-                                                  );
-                                                }
-                                              }
-                                            },
-                                          ),
-                                        ],
-                                      ),
-                                    ],
+                                  ClipRRect(
+                                    borderRadius: BorderRadius.circular(15),
+                                    child: Image.network(
+                                      (item.product.productImages != null &&
+                                              item
+                                                  .product
+                                                  .productImages
+                                                  .isNotEmpty)
+                                          ? '${ApiConstants.imageurl}/${item.product.productImages[0].image}'
+                                          : 'https://www.irawaters.net/assets/images/products/parashu-ultra-secure.jpg',
+                                      width: 85,
+                                      height: 85,
+                                      fit: BoxFit.cover,
+                                    ),
                                   ),
                                   const SizedBox(width: 14),
                                   Expanded(
                                     child: Column(
                                       crossAxisAlignment:
                                           CrossAxisAlignment.start,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      mainAxisSize: MainAxisSize.min,
                                       children: [
                                         Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.spaceBetween,
                                           children: [
                                             Expanded(
                                               child: Text(
@@ -195,20 +123,19 @@ class _CartScreenState extends State<CartScreen> {
                                                 maxLines: 1,
                                                 overflow: TextOverflow.ellipsis,
                                                 style: const TextStyle(
-                                                  fontSize: 16,
+                                                  fontSize: 14,
                                                   fontWeight: FontWeight.w600,
                                                 ),
                                               ),
                                             ),
-
                                             IconButton(
                                               icon:
-                                                  removingItems.contains(
+                                                   removingItems.contains(
                                                         item.productId,
                                                       )
-                                                      ? SizedBox(
-                                                        width: 24,
-                                                        height: 24,
+                                                      ? const SizedBox(
+                                                        width: 18,
+                                                        height: 18,
                                                         child:
                                                             CircularProgressIndicator(
                                                               strokeWidth: 2,
@@ -217,6 +144,7 @@ class _CartScreenState extends State<CartScreen> {
                                                       : const Icon(
                                                         Icons.delete_outline,
                                                         color: Colors.redAccent,
+                                                        size: 20,
                                                       ),
                                               onPressed:
                                                   removingItems.contains(
@@ -227,7 +155,7 @@ class _CartScreenState extends State<CartScreen> {
                                                         setState(() {
                                                           removingItems.add(
                                                             item.productId,
-                                                          ); // mark item as removing
+                                                          );
                                                         });
 
                                                         final success =
@@ -242,7 +170,7 @@ class _CartScreenState extends State<CartScreen> {
                                                                 .cartItems
                                                                 .removeAt(
                                                                   index,
-                                                                ); // remove locally
+                                                                );
                                                           });
                                                           Fluttertoast.showToast(
                                                             msg: "Item removed",
@@ -269,7 +197,7 @@ class _CartScreenState extends State<CartScreen> {
                                                         setState(() {
                                                           removingItems.remove(
                                                             item.productId,
-                                                          ); // remove loading state
+                                                          );
                                                         });
                                                       },
                                             ),
@@ -281,20 +209,20 @@ class _CartScreenState extends State<CartScreen> {
                                               "↓ ${discountPercent.toStringAsFixed(0)}%",
                                               style: const TextStyle(
                                                 color: Colors.green,
+                                                fontSize: 13,
                                               ),
                                             ),
                                             const SizedBox(width: 6),
-
                                             Text(
                                               "₹${price.toStringAsFixed(0)}",
                                               style: const TextStyle(
                                                 decoration:
                                                     TextDecoration.lineThrough,
                                                 color: Colors.grey,
+                                                fontSize: 13,
                                               ),
                                             ),
                                             const SizedBox(width: 6),
-
                                             Text(
                                               '₹${offerPrice.toStringAsFixed(0)}',
                                               style: const TextStyle(
@@ -304,6 +232,78 @@ class _CartScreenState extends State<CartScreen> {
                                               ),
                                             ),
                                           ],
+                                        ),
+
+                                        const SizedBox(height: 6),
+
+                                        Padding(
+                                          padding: const EdgeInsets.only(
+                                            left: 8.0,
+                                          ),
+                                          child: Row(
+                                            children: [
+                                              _qtyButton(
+                                                icon: Icons.remove,
+                                                onTap: () async {
+                                                  if (item.quantity > 1 &&
+                                                      !updateController
+                                                          .isLoading) {
+                                                    final newQty =
+                                                        item.quantity - 1;
+                                                    final success =
+                                                        await updateController
+                                                            .updateQuantity(
+                                                              item.productId,
+                                                              newQty,
+                                                            );
+                                                    if (success) {
+                                                      setState(
+                                                        () =>
+                                                            item.quantity =
+                                                                newQty,
+                                                      );
+                                                    }
+                                                  }
+                                                },
+                                              ),
+                                              Padding(
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                      horizontal: 10,
+                                                    ),
+                                                child: Text(
+                                                  item.quantity.toString(),
+                                                  style: const TextStyle(
+                                                    fontSize: 14,
+                                                    fontWeight: FontWeight.w600,
+                                                  ),
+                                                ),
+                                              ),
+                                              _qtyButton(
+                                                icon: Icons.add,
+                                                onTap: () async {
+                                                  if (!updateController
+                                                      .isLoading) {
+                                                    final newQty =
+                                                        item.quantity + 1;
+                                                    final success =
+                                                        await updateController
+                                                            .updateQuantity(
+                                                              item.productId,
+                                                              newQty,
+                                                            );
+                                                    if (success) {
+                                                      setState(
+                                                        () =>
+                                                            item.quantity =
+                                                                newQty,
+                                                      );
+                                                    }
+                                                  }
+                                                },
+                                              ),
+                                            ],
+                                          ),
                                         ),
                                       ],
                                     ),
@@ -328,10 +328,11 @@ class _CartScreenState extends State<CartScreen> {
       borderRadius: BorderRadius.circular(100),
       child: Container(
         decoration: BoxDecoration(
-          color: Colors.grey.shade200,
-          shape: BoxShape.circle,
+          borderRadius: BorderRadius.circular(20),
+          color: AppColors.primary.withOpacity(0.05),
+          border: Border.all(color: AppColors.primary.withOpacity(0.3)),
         ),
-        padding: const EdgeInsets.all(6),
+        padding: const EdgeInsets.all(2),
         child: Icon(icon, size: 15),
       ),
     );
@@ -354,13 +355,6 @@ class _CartScreenState extends State<CartScreen> {
             topLeft: Radius.circular(22),
             topRight: Radius.circular(22),
           ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black12,
-              blurRadius: 12,
-              offset: Offset(0, -3),
-            ),
-          ],
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -370,12 +364,12 @@ class _CartScreenState extends State<CartScreen> {
               children: [
                 const Text(
                   "Total",
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
                 ),
                 Text(
                   "₹${totalPrice.toStringAsFixed(2)}",
                   style: const TextStyle(
-                    fontSize: 20,
+                    fontSize: 15,
                     fontWeight: FontWeight.bold,
                     color: Colors.green,
                   ),
@@ -408,8 +402,8 @@ class _CartScreenState extends State<CartScreen> {
                   "Proceed to Checkout",
                   style: TextStyle(
                     color: Colors.white,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
                   ),
                 ),
               ),

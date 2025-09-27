@@ -60,7 +60,7 @@ class WarrantyCard extends StatelessWidget {
                     child: Text(
                       productName,
                       style: const TextStyle(
-                        fontSize: 16,
+                        fontSize: 14,
                         fontWeight: FontWeight.bold,
                         color: AppColors.black,
                       ),
@@ -80,7 +80,7 @@ class WarrantyCard extends StatelessWidget {
                     Text(
                       "₹${productPrice.toStringAsFixed(2)}",
                       style: const TextStyle(
-                        fontSize: 16,
+                        fontSize: 14,
                         fontWeight: FontWeight.w600,
                         color: Colors.green,
                       ),
@@ -98,13 +98,24 @@ class WarrantyCard extends StatelessWidget {
                       color: AppColors.darkGrey,
                     ),
                     const SizedBox(width: 8),
-                    Text(
-                      "${warrantyStartLabel ?? "Warranty Start"}: $warrantyStartDate",
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.darkGrey,
-                      ),
+                    Row(
+                      children: [
+                        Text(
+                          "${warrantyStartLabel ?? "Warranty Start"}: ",
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: AppColors.darkGrey,
+                          ),
+                        ),
+                        Text(
+                          "$warrantyStartDate",
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.darkGrey,
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -119,13 +130,24 @@ class WarrantyCard extends StatelessWidget {
                       color: AppColors.darkGrey,
                     ),
                     const SizedBox(width: 8),
-                    Text(
-                      "${lastServiceLabel ?? "Last Service"}: $lastServiceDate",
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.darkGrey,
-                      ),
+                    Row(
+                      children: [
+                        Text(
+                          "${lastServiceLabel ?? "Last Service"}: ",
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: AppColors.darkGrey,
+                          ),
+                        ),
+                        Text(
+                          "$lastServiceDate",
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.darkGrey,
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -159,7 +181,7 @@ class WarrantyCard extends StatelessWidget {
                           Text(
                             "${remainingServicesLabel ?? "Free Services Left"}: $remainingServices",
                             style: const TextStyle(
-                              fontSize: 14,
+                              fontSize: 12,
                               fontWeight: FontWeight.w600,
                               color: AppColors.darkGrey,
                             ),
@@ -171,7 +193,7 @@ class WarrantyCard extends StatelessWidget {
                     Text(
                       "₹${productPrice.toStringAsFixed(2)}",
                       style: const TextStyle(
-                        fontSize: 16,
+                        fontSize: 14,
                         fontWeight: FontWeight.w600,
                         color: Colors.green,
                       ),

@@ -88,24 +88,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
           appBar: AppBar(
             title: const Text(
               "My Profile",
-              style: TextStyle(fontWeight: FontWeight.bold),
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
             ),
-            backgroundColor: AppColors.lightPrimary,
-            foregroundColor: AppColors.black,
+            centerTitle: true,
+            backgroundColor: AppColors.primary,
+            foregroundColor: AppColors.white,
             elevation: 0,
-            leading: IconButton(
-              icon: const Icon(Icons.arrow_back),
-              onPressed: () => Navigator.pop(context),
-            ),
             actions: [
               Container(
                 margin: const EdgeInsets.only(right: 12),
                 decoration: BoxDecoration(
-                  color: AppColors.primary.withOpacity(0.15),
+                  color: AppColors.darkprimary,
                   shape: BoxShape.circle,
                 ),
                 child: IconButton(
-                  icon: const Icon(Icons.logout, color: AppColors.black),
+                  icon: const Icon(Icons.logout, color: AppColors.white),
                   onPressed: () => _showLogoutDialog(context, provider),
                 ),
               ),

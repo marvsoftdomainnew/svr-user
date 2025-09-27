@@ -93,6 +93,7 @@ class MyApp extends StatelessWidget {
           themeMode: appState.themeMode,
           initialRoute: AppRoutes.splash,
           onGenerateRoute: RouteGenerator.generateRoute,
+          
         );
       },
     );

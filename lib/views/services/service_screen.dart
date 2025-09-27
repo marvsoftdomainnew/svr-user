@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:provider/provider.dart';
 import 'package:svr/Constants/app_colors.dart';
 import 'package:svr/viewmodels/services_controller.dart';
@@ -51,7 +52,7 @@ class _ServiceScreenState extends State<ServiceScreen> {
           style: TextStyle(
             color: AppColors.white,
             fontWeight: FontWeight.bold,
-            fontSize: 22,
+            fontSize: 18,
           ),
         ),
         centerTitle: true,
@@ -118,6 +119,8 @@ class _ServiceScreenState extends State<ServiceScreen> {
       ),
     );
   }
+
+
 }
 
 /// ---------- Services Tab ----------
@@ -267,7 +270,7 @@ class ProductServicesSection extends StatelessWidget {
             ),
           ),
           SizedBox(
-            height: screenHeight * 0.219,
+            height: screenHeight * 0.21,
             child: ListView.builder(
               scrollDirection: Axis.horizontal,
               itemCount: warrantyProvider.warranties.length,
@@ -392,27 +395,28 @@ class ProductServicesSection extends StatelessWidget {
                   return WarrantyCard(
                     productName: product.name,
                     productPrice: double.tryParse(product.salePrice) ?? 0,
-                    warrantyStartLabel: "Free Service Start",
+                    warrantyStartLabel: "Service Start",
                     warrantyStartDate: freeServiceStartDate,
-                    lastServiceLabel: "Last Redeemed On",
+                    lastServiceLabel: "Redeemed On",
                     lastServiceDate: lastRedeemedDate,
                     remainingServices: freeServices.services,
                     buttonText:
                         redeemController.isLoading ? "" : "Redeem Service",
                     onClaimAsync: () async {
-                      await redeemController.redeemService("SERVICE_ID");
+                      await redeemController.redeemService(freeServices.id);
 
                       if (redeemController.error != null) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text("Error: ${redeemController.error}"),
-                          ),
+                        Fluttertoast.showToast(
+                          msg: "Error: ${redeemController.error}",
+                          toastLength: Toast.LENGTH_SHORT,
+                          gravity:
+                              ToastGravity.BOTTOM, // you can use TOP, CENTER
                         );
                       } else if (redeemController.response != null) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(redeemController.response!.message),
-                          ),
+                        Fluttertoast.showToast(
+                          msg: redeemController.response!.message,
+                          toastLength: Toast.LENGTH_SHORT,
+                          gravity: ToastGravity.BOTTOM,
                         );
 
                         final freeServiceController =
@@ -433,217 +437,3 @@ class ProductServicesSection extends StatelessWidget {
     );
   }
 }
-
-/// ---------- Product Services Tab ----------
-// class _ProductServicesSection extends StatelessWidget {
-//   @override
-//   Widget build(BuildContext context) {
-//     final screenWidth = MediaQuery.of(context).size.width;
-//     final screenHeight = MediaQuery.of(context).size.height;
-
-//     final warrantyProvider = Provider.of<WarrantyProvider>(context);
-//     final freeServiceController = Provider.of<FreeServiceBalanceController>(
-//       context,
-//       listen: false,
-//     );
-
-//     // Fetch free services if not already fetched
-//     WidgetsBinding.instance.addPostFrameCallback((_) {
-//       if (freeServiceController.balanceResponse == null &&
-//           !freeServiceController.isLoading) {
-//         freeServiceController.fetchBalance();
-//       }
-//     });
-
-//     return SingleChildScrollView(
-//       child: Column(
-//         crossAxisAlignment: CrossAxisAlignment.start,
-//         children: [
-//           // ---------- Warranties Section ----------
-//           if (warrantyProvider.warranties.isNotEmpty) ...[
-//             Padding(
-//               padding: EdgeInsets.only(
-//                 left: screenWidth * 0.03,
-//                 top: screenHeight * 0.01,
-//                 bottom: screenHeight * 0.01,
-//               ),
-//               child: Text(
-//                 "Warranties",
-//                 style: TextStyle(
-//                   fontSize: screenWidth * 0.045,
-//                   fontWeight: FontWeight.bold,
-//                 ),
-//               ),
-//             ),
-//             SizedBox(
-//               height: screenHeight * 0.231,
-//               child: ListView.builder(
-//                 scrollDirection: Axis.horizontal,
-//                 // itemCount: warrantyProvider.warranties.length,
-//                 itemCount: 5,
-//                 itemBuilder: (context, index) {
-//                   final warranty = warrantyProvider.warranties[index];
-//                   return WarrantyCard(
-//                     productName: warranty.product.name,
-//                     productPrice:
-//                         double.tryParse(warranty.product.salePrice) ?? 0,
-//                     warrantyStartLabel: "Starts On",
-//                     warrantyStartDate: warranty.warrantyStartDate,
-//                     lastServiceLabel: "Ends On",
-//                     lastServiceDate: warranty.warrantyEndDate,
-//                     buttonText: "Claim Now",
-//                     onInfoTap: () {
-//                       showModalBottomSheet(
-//                         context: context,
-//                         isScrollControlled: true,
-//                         backgroundColor: Colors.white,
-//                         shape: const RoundedRectangleBorder(
-//                           borderRadius: BorderRadius.vertical(
-//                             top: Radius.circular(20),
-//                           ),
-//                         ),
-//                         builder:
-//                             (context) => ServiceInfoBottomSheet(
-//                               productName: warranty.product.name,
-//                               warrantyDescription:
-//                                   warranty.warrantyPolicy.description,
-//                               termsAndConditions:
-//                                   warranty.warrantyPolicy.termsAndConditions,
-//                             ),
-//                       );
-//                     },
-//                     onClaim: () {
-//                       showModalBottomSheet(
-//                         context: context,
-//                         isScrollControlled: true,
-//                         backgroundColor: Colors.white,
-//                         shape: const RoundedRectangleBorder(
-//                           borderRadius: BorderRadius.vertical(
-//                             top: Radius.circular(20),
-//                           ),
-//                         ),
-//                         builder:
-//                             (context) => ClaimBottomSheet(
-//                               productName: warranty.product.name,
-//                             ),
-//                       );
-//                     },
-//                   );
-//                 },
-//               ),
-//             ),
-//           ],
-
-//           SizedBox(height: screenHeight * 0.02),
-
-//           Padding(
-//             padding: EdgeInsets.only(
-//               left: screenWidth * 0.03,
-//               bottom: screenHeight * 0.01,
-//             ),
-//             child: Text(
-//               "Free Product Services",
-//               style: TextStyle(
-//                 fontSize: screenWidth * 0.045,
-//                 fontWeight: FontWeight.bold,
-//               ),
-//             ),
-//           ),
-
-//           Consumer<FreeServiceBalanceController>(
-//             builder: (context, controller, _) {
-//               if (controller.isLoading) {
-//                 return const Center(child: CircularProgressIndicator());
-//               }
-
-//               if (controller.errorMessage != null) {
-//                 return Center(
-//                   child: Text(
-//                     controller.errorMessage!,
-//                     style: const TextStyle(fontSize: 16, color: Colors.red),
-//                   ),
-//                 );
-//               }
-
-//               final freeServices = controller.balanceResponse?.data;
-
-//               if (freeServices == null) {
-//                 return const Center(
-//                   child: Text(
-//                     "No free services available",
-//                     style: TextStyle(fontSize: 16, color: Colors.grey),
-//                   ),
-//                 );
-//               }
-//               return ListView.builder(
-//                 physics: const NeverScrollableScrollPhysics(),
-//                 shrinkWrap: true,
-//                 // itemCount: freeServices.services,
-//                 itemCount: 5,
-//                 itemBuilder: (context, index) {
-//                   final product = freeServices.product;
-//                   final freeServiceStartDate =
-//                       DateTime.tryParse(
-//                         freeServices.createdAt,
-//                       )?.toLocal().toString().split(' ')[0] ??
-//                       "";
-//                   final lastRedeemedDate =
-//                       DateTime.tryParse(
-//                         freeServices.updatedAt,
-//                       )?.toLocal().toString().split(' ')[0] ??
-//                       "";
-
-//                   final redeemController =
-//                       Provider.of<RedeemFreeServiceController>(context);
-
-//                   return WarrantyCard(
-//                     productName: product.name,
-//                     productPrice: double.tryParse(product.salePrice) ?? 0,
-//                     warrantyStartLabel: "Free Service Start",
-//                     warrantyStartDate: freeServiceStartDate,
-//                     lastServiceLabel: "Last Redeemed On",
-//                     lastServiceDate: lastRedeemedDate,
-//                     remainingServices: freeServices.services,
-//                     buttonText:
-//                         redeemController.isLoading ? "" : "Redeem Service",
-//                     onClaimAsync: () async {
-//                       final redeemController =
-//                           Provider.of<RedeemFreeServiceController>(
-//                             context,
-//                             listen: false,
-//                           );
-
-//                       await redeemController.redeemService("SERVICE_ID");
-
-//                       if (redeemController.error != null) {
-//                         ScaffoldMessenger.of(context).showSnackBar(
-//                           SnackBar(
-//                             content: Text("Error: ${redeemController.error}"),
-//                           ),
-//                         );
-//                       } else if (redeemController.response != null) {
-//                         ScaffoldMessenger.of(context).showSnackBar(
-//                           SnackBar(
-//                             content: Text(redeemController.response!.message),
-//                           ),
-//                         );
-
-//                         // Refresh free service balance
-//                         final freeServiceController =
-//                             Provider.of<FreeServiceBalanceController>(
-//                               context,
-//                               listen: false,
-//                             );
-//                         freeServiceController.fetchBalance();
-//                       }
-//                     },
-//                   );
-//                 },
-//               );
-//             },
-//           ),
-//         ],
-//       ),
-//     );
-//   }
-// }

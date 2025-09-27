@@ -119,7 +119,7 @@ class OrderCard extends StatelessWidget {
         (status ?? '').toUpperCase(),
         style: TextStyle(
           fontSize: screenWidth * 0.03,
-          fontWeight: FontWeight.w600,
+          fontWeight: FontWeight.bold,
           color: fg,
         ),
       ),
@@ -139,7 +139,7 @@ class OrderCard extends StatelessWidget {
               child: Text(
                 order.orderNo ,
                 style: TextStyle(
-                  fontSize: screenWidth * 0.045,
+                  fontSize: screenWidth * 0.03,
                   fontWeight: FontWeight.w700,
                 ),
                 overflow: TextOverflow.ellipsis,
@@ -151,13 +151,13 @@ class OrderCard extends StatelessWidget {
         SizedBox(height: screenWidth * 0.015),
         Text(
           "Amount: ₹${order.amount}",
-          style: TextStyle(fontSize: screenWidth * 0.04),
+          style: TextStyle(fontSize: screenWidth * 0.03),
         ),
         SizedBox(height: screenWidth * 0.015),
         Text(
           isPaid ? "Payment Done" : "Payment Pending",
           style: TextStyle(
-            fontSize: screenWidth * 0.035,
+            fontSize: screenWidth * 0.025,
             fontWeight: FontWeight.bold,
             color: isPaid ? Colors.green.shade800 : Colors.red.shade800,
           ),
@@ -183,7 +183,7 @@ class OrderCard extends StatelessWidget {
               child: Text(
                 booking.service.name,
                 style: TextStyle(
-                  fontSize: screenWidth * 0.045,
+                  fontSize: screenWidth * 0.035,
                   fontWeight: FontWeight.w700,
                 ),
                 overflow: TextOverflow.ellipsis,
@@ -207,7 +207,7 @@ class OrderCard extends StatelessWidget {
         SizedBox(height: screenWidth * 0.015),
         Text(
           "Rate: ₹${booking.service.rate}",
-          style: TextStyle(fontSize: screenWidth * 0.04),
+          style: TextStyle(fontSize: screenWidth * 0.03),
         ),
         SizedBox(height: screenWidth * 0.015),
         Row(
