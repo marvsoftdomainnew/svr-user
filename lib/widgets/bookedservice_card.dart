@@ -22,7 +22,6 @@ class BookedServiceCard extends StatelessWidget {
     this.onCancel,
   });
 
-  /// Status color
   Color _getStatusColor(String status) {
     switch (status.toLowerCase()) {
       case "pending":
@@ -38,21 +37,6 @@ class BookedServiceCard extends StatelessWidget {
     }
   }
 
-  /// Status icon
-  IconData _getStatusIcon(String status) {
-    switch (status.toLowerCase()) {
-      case "pending":
-        return Icons.hourglass_top;
-      case "confirmed":
-        return Icons.check_circle_outline;
-      case "completed":
-        return Icons.done_all;
-      case "cancelled":
-        return Icons.cancel_outlined;
-      default:
-        return Icons.info_outline;
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -78,7 +62,7 @@ class BookedServiceCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 16,
+                    fontSize: 14,
                     fontWeight: FontWeight.bold,
                     color: Colors.blue.shade700,
                   ),
@@ -87,7 +71,7 @@ class BookedServiceCard extends StatelessWidget {
               Text(
                 "₹$rate",
                 style: const TextStyle(
-                  fontSize: 16,
+                  fontSize: 14,
                   fontWeight: FontWeight.bold,
                   color: Colors.black87,
                 ),
@@ -97,29 +81,27 @@ class BookedServiceCard extends StatelessWidget {
 
           const SizedBox(height: 8),
 
-          /// Description
           if (description.isNotEmpty)
             Text(
               description,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 13, color: Colors.grey),
+              style: const TextStyle(fontSize: 12, color: Colors.grey),
             ),
 
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
 
-          /// Time & Status Row
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
                 time,
-                style: const TextStyle(fontSize: 13, color: Colors.grey),
+                style: const TextStyle(fontSize: 12, color: Colors.grey),
               ),
               Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 12,
-                  vertical: 6,
+                  vertical: 4,
                 ),
                 decoration: BoxDecoration(
                   color: statusColor.withOpacity(0.15),
@@ -128,7 +110,7 @@ class BookedServiceCard extends StatelessWidget {
                 child: Text(
                   status[0].toUpperCase() + status.substring(1).toLowerCase(),
                   style: TextStyle(
-                    fontSize: 13,
+                    fontSize: 10,
                     fontWeight: FontWeight.bold,
                     color: statusColor,
                   ),

@@ -1,5 +1,4 @@
 import 'dart:math';
-
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:fluttertoast/fluttertoast.dart';
@@ -173,7 +172,6 @@ class _HomeScreenState extends State<HomeScreen> {
                           return const SizedBox.shrink();
                         }
 
-                        // 🔹 Filter active bookings
                         final activeBookings =
                             bookedProvider.services
                                 .where(
@@ -192,9 +190,12 @@ class _HomeScreenState extends State<HomeScreen> {
                         return Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            sectionTitle(
-                              "Your Booked Services",
-                              MediaQuery.of(context).size.width,
+                            Padding(
+                              padding: const EdgeInsets.only(top: 12.0),
+                              child: sectionTitle(
+                                "Your Booked Services",
+                                MediaQuery.of(context).size.width,
+                              ),
                             ),
                             BookedServiceCard(
                               id: latestActive.id,
@@ -289,10 +290,10 @@ class _HomeScreenState extends State<HomeScreen> {
                                   },
                                   child: Padding(
                                     padding: const EdgeInsets.symmetric(
-                                      vertical: 6.0,
+                                      vertical: 6.5,
                                     ),
                                     child: Container(
-                                      width: width * 0.35,
+                                      width: width * 0.3,
                                       margin: const EdgeInsets.only(right: 12),
                                       decoration: BoxDecoration(
                                         color: Colors.grey.shade200,
@@ -338,7 +339,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  /// Section Title
   Widget sectionTitle(
     String text,
     double width, {
@@ -346,30 +346,25 @@ class _HomeScreenState extends State<HomeScreen> {
     VoidCallback? onPressed,
   }) {
     return Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: width * 0.04,
-        vertical: width * 0.03,
-      ),
+      padding: EdgeInsets.symmetric(horizontal: width * 0.04),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          // Title
           Text(
             text,
             style: TextStyle(
-              fontSize: width * 0.05,
+              fontSize: width * 0.04,
               fontWeight: FontWeight.w700,
             ),
           ),
 
-          // ✅ Optional Button
           if (buttonText != null)
             TextButton(
               onPressed: onPressed,
               child: Text(
                 buttonText,
                 style: TextStyle(
-                  fontSize: width * 0.04,
+                  fontSize: width * 0.035,
                   fontWeight: FontWeight.w600,
                   color: Colors.blue,
                 ),
@@ -445,7 +440,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: AppColors.white,
-                      fontSize: width * 0.050,
+                      fontSize: width * 0.040,
                       fontWeight: FontWeight.bold,
                       letterSpacing: 0.5,
                     ),
@@ -456,7 +451,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: AppColors.white.withOpacity(0.9),
-                      fontSize: width * 0.035,
+                      fontSize: width * 0.03,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -465,8 +460,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   // Call button
                   Container(
                     padding: EdgeInsets.symmetric(
-                      horizontal: width * 0.06,
-                      vertical: height * 0.01,
+                      horizontal: width * 0.03,
+                      vertical: 3,
                     ),
                     decoration: BoxDecoration(
                       color: Colors.orangeAccent,
@@ -483,7 +478,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       "Contact US : 9450902772",
                       style: TextStyle(
                         color: Colors.white,
-                        fontWeight: FontWeight.bold,
+                        fontWeight: FontWeight.w800,
                         fontSize: width * 0.04,
                         letterSpacing: 0.5,
                       ),
@@ -599,13 +594,14 @@ class _HomeScreenState extends State<HomeScreen> {
 
             Expanded(
               child: Padding(
-                padding: EdgeInsets.all(width * 0.025),
+                padding: EdgeInsets.symmetric(horizontal:  width * 0.025, vertical: 4),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
                       product.name,
-                      maxLines: 1,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontWeight: FontWeight.w700,
@@ -622,7 +618,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         fontSize: width * 0.03,
                       ),
                     ),
-                    SizedBox(height: height * 0.001),
+                    SizedBox(height: height * 0.005),
 
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -662,93 +658,97 @@ class _HomeScreenState extends State<HomeScreen> {
 
                     const Spacer(),
 
-                    SizedBox(
-                      width: double.infinity,
-                      child: AnimatedSwitcher(
-                        duration: const Duration(milliseconds: 0),
-                        child:
-                            isInCart
-                                ? OutlinedButton.icon(
-                                  key: const ValueKey("cart"),
-                                  onPressed:
-                                      () => Navigator.pushNamed(
-                                        context,
-                                        AppRoutes.cartscreen,
-                                      ),
-                                  style: OutlinedButton.styleFrom(
-                                    side: const BorderSide(color: Colors.green),
-                                  ),
-                                  icon: Icon(
-                                    Icons.check_circle,
-                                    color: Colors.green,
-                                    size: width * 0.05,
-                                  ),
-                                  label: Text(
-                                    'Go to Cart',
-                                    style: TextStyle(
-                                      color: Colors.green,
-                                      fontSize: width * 0.035,
+                    AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 0),
+                      child:
+                          isInCart
+                              ? OutlinedButton.icon(
+                                key: const ValueKey("cart"),
+                                onPressed:
+                                    () => Navigator.pushNamed(
+                                      context,
+                                      AppRoutes.cartscreen,
                                     ),
+                                style: OutlinedButton.styleFrom(
+                                  side: const BorderSide(color: Colors.green),
+                                  minimumSize: Size(
+                                    double.infinity,
+                                    height * 0.04,
                                   ),
-                                )
-                                : Consumer<AddToCartController>(
-                                  builder: (context, addToCartController, _) {
-                                    final isLoading = addToCartController
-                                        .isProductLoading(
-                                          product.id.toString(),
-                                        );
-
-                                    return ElevatedButton(
-                                      key: ValueKey("add_${product.id}"),
-                                      onPressed:
-                                          isLoading
-                                              ? null
-                                              : () async {
-                                                final success =
-                                                    await addToCartController
-                                                        .addToCart(
-                                                          product.id.toString(),
-                                                        );
-                                                if (success) {
-                                                  await cartProvider
-                                                      .fetchCartItems();
-                                                }
-                                                Fluttertoast.showToast(
-                                                  msg:
-                                                      addToCartController
-                                                          .message,
-                                                );
-                                              },
-                                      style: ElevatedButton.styleFrom(
-                                        backgroundColor: AppColors.primary,
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(
-                                            width * 0.03,
-                                          ),
+                                ),
+                                icon: Icon(
+                                  Icons.check_circle,
+                                  color: Colors.green,
+                                  size: width * 0.05,
+                                ),
+                                label: Text(
+                                  'Go to Cart',
+                                  style: TextStyle(
+                                    color: Colors.green,
+                                    fontSize: width * 0.035,
+                                  ),
+                                ),
+                              )
+                              : Consumer<AddToCartController>(
+                                builder: (context, addToCartController, _) {
+                                  final isLoading = addToCartController
+                                      .isProductLoading(
+                                        product.id.toString(),
+                                      );
+                    
+                                  return ElevatedButton(
+                                    key: ValueKey("add_${product.id}"),
+                                    onPressed:
+                                        isLoading
+                                            ? null
+                                            : () async {
+                                              final success =
+                                                  await addToCartController
+                                                      .addToCart(
+                                                        product.id.toString(),
+                                                      );
+                                              if (success) {
+                                                await cartProvider
+                                                    .fetchCartItems();
+                                              }
+                                              Fluttertoast.showToast(
+                                                msg:
+                                                    addToCartController
+                                                        .message,
+                                              );
+                                            },
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: AppColors.primary,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(
+                                          width * 0.05,
                                         ),
                                       ),
-                                      child:
-                                          isLoading
-                                              ? SizedBox(
-                                                height: width * 0.05,
-                                                width: width * 0.05,
-                                                child:
-                                                    const CircularProgressIndicator(
-                                                      color: Colors.white,
-                                                      strokeWidth: 2,
-                                                    ),
-                                              )
-                                              : Text(
-                                                "Add to Cart",
-                                                style: TextStyle(
-                                                  color: AppColors.white,
-                                                  fontSize: width * 0.035,
-                                                ),
+                                      minimumSize: Size(
+                                        double.infinity,
+                                        height * 0.04,)
+                                    ),
+                                    child:
+                                        isLoading
+                                            ? SizedBox(
+                                              height: width * 0.04,
+                                              width: width * 0.05,
+                                              child:
+                                                  const CircularProgressIndicator(
+                                                    color: Colors.white,
+                                                    strokeWidth: 2,
+                                                  ),
+                                            )
+                                            : Text(
+                                              "Add to Cart",
+                                              style: TextStyle(
+                                                color: AppColors.white,
+                                                fontSize: width * 0.035,
                                               ),
-                                    );
-                                  },
-                                ),
-                      ),
+                                            ),
+                                  );
+                                },
+                              ),
                     ),
                   ],
                 ),
@@ -772,15 +772,15 @@ class _HomeScreenState extends State<HomeScreen> {
       padding: const EdgeInsets.only(right: 14, bottom: 10), // 👈 yahan margin
       child: Material(
         color: Colors.white,
-        elevation: 2, // 👈 adds shadow
+        elevation: 1, // 👈 adds shadow
         borderRadius: BorderRadius.circular(16),
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(16),
           child: Container(
-            width: width * 0.5,
+            width: width * 0.7,
             margin: const EdgeInsets.only(right: 14, bottom: 10),
-            padding: EdgeInsets.all(width * 0.03),
+            padding: EdgeInsets.symmetric(horizontal:  width * 0.03, vertical: 6),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -789,23 +789,23 @@ class _HomeScreenState extends State<HomeScreen> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: width * 0.04,
+                    fontWeight: FontWeight.bold,
+                    fontSize: width * 0.038,
                     color: Colors.black87,
                   ),
                 ),
                 SizedBox(height: height * 0.006),
                 Text(
                   description,
-                  maxLines: 1,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: Colors.grey.shade600,
-                    fontSize: width * 0.032,
-                    height: 1.3,
+                    // fontWeight: FontWeight.bold,
+                    fontSize: width * 0.03,
                   ),
                 ),
-                const Spacer(),
+                Spacer(),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -814,13 +814,13 @@ class _HomeScreenState extends State<HomeScreen> {
                       style: TextStyle(
                         color: Colors.orange.shade700,
                         fontWeight: FontWeight.bold,
-                        fontSize: width * 0.042,
+                        fontSize: width * 0.032,
                       ),
                     ),
                     Container(
                       padding: EdgeInsets.symmetric(
                         horizontal: width * 0.04,
-                        vertical: height * 0.004,
+                        vertical: height * 0.003,
                       ),
                       decoration: BoxDecoration(
                         color: Colors.blue.shade50,
@@ -830,7 +830,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         "Book Now",
                         style: TextStyle(
                           color: Colors.blue.shade700,
-                          fontSize: width * 0.03,
+                          fontSize: width * 0.028,
                           fontWeight: FontWeight.w600,
                         ),
                       ),

@@ -67,7 +67,7 @@ class _ClaimBottomSheetState extends State<ClaimBottomSheet> {
                   Text(
                     "${widget.productName}",
                     style: const TextStyle(
-                      fontSize: 18,
+                      fontSize: 14,
                       fontWeight: FontWeight.bold,
                       color: AppColors.primary,
                     ),
@@ -94,7 +94,7 @@ class _ClaimBottomSheetState extends State<ClaimBottomSheet> {
                   const SizedBox(height: 16),
 
                   _buildModernField(
-                    label: "Comment / Requirement",
+                    label: "Note / Requirement",
                     controller: commentController,
                     icon: Icons.comment_outlined,
                   ),
@@ -180,7 +180,7 @@ Widget _buildModernField({
         label,
         style: const TextStyle(
           fontWeight: FontWeight.w600,
-          fontSize: 14,
+          fontSize: 12,
           color: AppColors.black,
         ),
       ),

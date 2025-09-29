@@ -22,8 +22,7 @@ class ServiceScreen extends StatefulWidget {
 }
 
 class _ServiceScreenState extends State<ServiceScreen> {
-  String selectedTab = "services"; // 👈 manual tab selection
-
+  String selectedTab = "services";
   @override
   void initState() {
     super.initState();
@@ -88,7 +87,6 @@ class _ServiceScreenState extends State<ServiceScreen> {
     );
   }
 
-  /// Custom Tab Option
   Widget _tabOption(String label, String mode) {
     final isSelected = selectedTab == mode;
     return Expanded(
@@ -119,11 +117,8 @@ class _ServiceScreenState extends State<ServiceScreen> {
       ),
     );
   }
-
-
 }
 
-/// ---------- Services Tab ----------
 class _ServicesList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -169,16 +164,9 @@ class _ServicesList extends StatelessWidget {
                 margin: const EdgeInsets.symmetric(vertical: 8),
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black12.withOpacity(0.1),
-                      blurRadius: 10,
-                      spreadRadius: 2,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
+                  borderRadius: BorderRadius.circular(20),
+                  color: AppColors.primary.withOpacity(0.05),
+                  border: Border.all(color: AppColors.primary.withOpacity(0.3)),
                 ),
                 child: Row(
                   children: [
@@ -188,8 +176,9 @@ class _ServicesList extends StatelessWidget {
                         children: [
                           Text(
                             service.name,
+                            maxLines: 1,
                             style: const TextStyle(
-                              fontSize: 18,
+                              fontSize: 15,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
@@ -197,7 +186,7 @@ class _ServicesList extends StatelessWidget {
                           Text(
                             "₹${service.rate}",
                             style: const TextStyle(
-                              fontSize: 16,
+                              fontSize: 13,
                               fontWeight: FontWeight.w600,
                               color: Colors.green,
                             ),
@@ -208,7 +197,7 @@ class _ServicesList extends StatelessWidget {
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                              fontSize: 13,
+                              fontSize: 12,
                               color: AppColors.textGrey,
                             ),
                           ),
@@ -217,7 +206,7 @@ class _ServicesList extends StatelessWidget {
                     ),
                     const Icon(
                       Icons.arrow_forward_ios,
-                      size: 16,
+                      size: 18,
                       color: AppColors.primary,
                     ),
                   ],
@@ -259,12 +248,11 @@ class ProductServicesSection extends StatelessWidget {
             padding: EdgeInsets.only(
               left: screenWidth * 0.03,
               top: screenHeight * 0.01,
-              bottom: screenHeight * 0.01,
             ),
             child: Text(
               "Warranties",
               style: TextStyle(
-                fontSize: screenWidth * 0.045,
+                fontSize: screenWidth * 0.04,
                 fontWeight: FontWeight.bold,
               ),
             ),
@@ -327,18 +315,14 @@ class ProductServicesSection extends StatelessWidget {
           ),
         ],
 
-        SizedBox(height: screenHeight * 0.02),
-
-        // ---------------- Free Product Services Header ----------------
-        Padding(
+      Padding(
           padding: EdgeInsets.only(
             left: screenWidth * 0.03,
-            bottom: screenHeight * 0.01,
           ),
           child: Text(
             "Free Product Services",
             style: TextStyle(
-              fontSize: screenWidth * 0.045,
+              fontSize: screenWidth * 0.04,
               fontWeight: FontWeight.bold,
             ),
           ),
