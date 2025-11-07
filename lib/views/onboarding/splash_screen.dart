@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:svr/Constants/app_keys.dart';
 import '../../roots/app_routes.dart';
 import '../../constants/app_colors.dart';
-import '../../viewmodels/login_or_signup_viewmodel.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});

@@ -12,6 +12,7 @@ import 'package:svr/viewmodels/booked_service_list_provider.dart';
 import 'package:svr/viewmodels/cancel_order_controller.dart';
 import 'package:svr/viewmodels/cancel_service_controller.dart';
 import 'package:svr/viewmodels/cart_item_list_controller.dart';
+import 'package:svr/viewmodels/internet_controller.dart';
 import 'package:svr/viewmodels/login_or_signup_viewmodel.dart';
 import 'package:svr/viewmodels/order_list_provider.dart';
 import 'package:svr/viewmodels/otp_verify_viewmodel.dart';
@@ -63,6 +64,7 @@ Future<void> main() async {
         ChangeNotifierProvider(create: (context) => VerifyOtpViewModel()),
         ChangeNotifierProvider(create: (_) => VerifyProductPaymentProvider()),
         ChangeNotifierProvider(create: (_) => VerifyServicePaymentProvider()),
+        ChangeNotifierProvider(create: (_) => InternetProvider())
       ],
       child: const MyApp(),
     ),
@@ -77,6 +79,7 @@ class MyApp extends StatelessWidget {
     return Consumer<AppStateProvider>(
       builder: (context, appState, _) {
         return MaterialApp(
+          navigatorKey: navigatorKey, // 👈 important for InternetProvider dialogs
           debugShowCheckedModeBanner: false,
           title: 'SVR',
           theme: AppTheme.lightTheme,
@@ -89,3 +92,25 @@ class MyApp extends StatelessWidget {
     );
   }
 }
+
+
+// class MyApp extends StatelessWidget {
+//   const MyApp({super.key});
+
+//   @override
+//   Widget build(BuildContext context) {
+//     return Consumer<AppStateProvider>(
+//       builder: (context, appState, _) {
+//         return MaterialApp(
+//           debugShowCheckedModeBanner: false,
+//           title: 'SVR',
+//           theme: AppTheme.lightTheme,
+//           darkTheme: AppTheme.lightTheme,
+//           themeMode: appState.themeMode,
+//           initialRoute: AppRoutes.splash,
+//           onGenerateRoute: RouteGenerator.generateRoute,
+//         );
+//       },
+//     );
+//   }
+// }
