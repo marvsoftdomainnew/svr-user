@@ -1,8 +1,8 @@
 import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:fluttertoast/fluttertoast.dart'; // 👈 Flutter Toast
+import 'package:fluttertoast/fluttertoast.dart';
+
 import 'package:svr/views/dashboard/home_screen.dart';
 import 'package:svr/views/services/service_screen.dart';
 import 'package:svr/views/dashboard/cart_screen.dart';
@@ -19,7 +19,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   int _selectedIndex = 0;
   DateTime? _lastBackPressed;
 
-  final List<Widget> _pages = const [
+  static const List<Widget> _pages = [
     HomeScreen(),
     ServiceScreen(),
     CartScreen(),
@@ -28,28 +28,33 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   void _onItemTapped(int index) {
     if (index < _pages.length) {
-      setState(() {
-        _selectedIndex = index;
-      });
+      setState(() => _selectedIndex = index);
     }
   }
 
   Future<bool> _onWillPop() async {
-    DateTime now = DateTime.now();
-    if (_lastBackPressed == null ||
-        now.difference(_lastBackPressed!) > const Duration(seconds: 2)) {
-      _lastBackPressed = now;
-      Fluttertoast.showToast(
-        msg: "Press back again to exit",
-        toastLength: Toast.LENGTH_SHORT,
-        gravity: ToastGravity.BOTTOM,
-        backgroundColor: Colors.black87,
-        textColor: Colors.white,
-        fontSize: 16.0,
-      );
-      return false; // don't exit yet
+    final now = DateTime.now();
+    final canPop = _lastBackPressed != null &&
+        now.difference(_lastBackPressed!) <= const Duration(seconds: 2);
+
+    if (canPop) {
+      exit(0);
     }
-    exit(0); // exit app
+
+    _lastBackPressed = now;
+    _showExitToast();
+    return false;
+  }
+
+  void _showExitToast() {
+    Fluttertoast.showToast(
+      msg: "Press back again to exit",
+      toastLength: Toast.LENGTH_SHORT,
+      gravity: ToastGravity.BOTTOM,
+      backgroundColor: Colors.black87,
+      textColor: Colors.white,
+      fontSize: 16.0,
+    );
   }
 
   @override
@@ -57,46 +62,127 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return WillPopScope(
       onWillPop: _onWillPop,
       child: AnnotatedRegion<SystemUiOverlayStyle>(
-        value: const SystemUiOverlayStyle(
+        value: SystemUiOverlayStyle.dark.copyWith(
           statusBarColor: Colors.transparent,
-          statusBarIconBrightness: Brightness.light,
         ),
         child: Scaffold(
-          body: _pages[_selectedIndex],
-          bottomNavigationBar: SafeArea(
-            child: BottomNavigationBar(
-              elevation: 0,
-              backgroundColor: Colors.white,
-              selectedItemColor: Theme.of(context).primaryColor,
-              unselectedItemColor: Colors.grey,
-              selectedFontSize: 12,
-              unselectedFontSize: 12,
-              type: BottomNavigationBarType.fixed,
-              currentIndex: _selectedIndex,
-              onTap: _onItemTapped,
-              items: const [
-                BottomNavigationBarItem(
-                  icon: Icon(Icons.home_outlined),
-                  activeIcon: Icon(Icons.home),
-                  label: 'Home',
+          extendBody: true,
+          body: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 300),
+            switchInCurve: Curves.easeInOut,
+            switchOutCurve: Curves.easeInOut,
+            transitionBuilder: (child, animation) {
+              return FadeTransition(
+                opacity: animation,
+                child: SlideTransition(
+                  position: Tween<Offset>(
+                    begin: const Offset(0.02, 0),
+                    end: Offset.zero,
+                  ).animate(animation),
+                  child: child,
                 ),
-                BottomNavigationBarItem(
-                  icon: Icon(Icons.miscellaneous_services_outlined),
-                  activeIcon: Icon(Icons.miscellaneous_services),
-                  label: 'Service',
+              );
+            },
+            child: _pages[_selectedIndex],
+          ),
+          bottomNavigationBar: SafeArea(child: _buildModernBottomNav(context)),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildModernBottomNav(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(28),
+        boxShadow: [
+          BoxShadow(
+            color: Theme.of(context).primaryColor.withOpacity(0.15),
+            blurRadius: 24,
+            offset: const Offset(0, 8),
+            spreadRadius: 0,
+          ),
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: [
+          _buildNavItem(
+            context: context,
+            icon: Icons.home_rounded,
+            label: 'Home',
+            index: 0,
+          ),
+          _buildNavItem(
+            context: context,
+            icon: Icons.grid_view_rounded,
+            label: 'Services',
+            index: 1,
+          ),
+          _buildNavItem(
+            context: context,
+            icon: Icons.shopping_bag_rounded,
+            label: 'Cart',
+            index: 2,
+          ),
+          _buildNavItem(
+            context: context,
+            icon: Icons.receipt_long_rounded,
+            label: 'Orders',
+            index: 3,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildNavItem({
+    required BuildContext context,
+    required IconData icon,
+    required String label,
+    required int index,
+  }) {
+    final isSelected = _selectedIndex == index;
+    final primaryColor = Theme.of(context).primaryColor;
+
+    return Expanded(
+      child: GestureDetector(
+        onTap: () => _onItemTapped(index),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 250),
+          curve: Curves.easeInOut,
+          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+          
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 250),
+                curve: Curves.easeInOut,
+                child: Icon(
+                  icon,
+                  color: isSelected ? primaryColor : Colors.grey.shade500,
+                  size: isSelected ? 28 : 24,
                 ),
-                BottomNavigationBarItem(
-                  icon: Icon(Icons.card_travel_outlined),
-                  activeIcon: Icon(Icons.card_travel),
-                  label: 'Cart',
+              ),
+              const SizedBox(height: 4),
+              AnimatedDefaultTextStyle(
+                duration: const Duration(milliseconds: 250),
+                curve: Curves.easeInOut,
+                style: TextStyle(
+                  fontSize: isSelected ? 12 : 11,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                  color: isSelected ? primaryColor : Colors.grey.shade500,
                 ),
-                BottomNavigationBarItem(
-                  icon: Icon(Icons.shopping_cart_outlined),
-                  activeIcon: Icon(Icons.shopping_cart),
-                  label: 'Order',
-                ),
-              ],
-            ),
+                child: Text(label),
+              ),
+            ],
           ),
         ),
       ),

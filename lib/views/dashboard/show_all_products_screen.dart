@@ -33,8 +33,16 @@ class _AllProductsScreenState extends State<AllProductsScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text("All Products"),
-        backgroundColor: Colors.blue,
+        title: const Text(
+          "All Products",
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        backgroundColor: AppColors.darkprimary,
+        centerTitle: true,
       ),
       body: SafeArea(
         child: Consumer<ProductProvider>(
@@ -54,16 +62,14 @@ class _AllProductsScreenState extends State<AllProductsScreen> {
             return GridView.builder(
               padding: const EdgeInsets.all(12),
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2, // 2 columns
+                crossAxisCount: 2, 
                 mainAxisSpacing: 12,
                 crossAxisSpacing: 8,
-                childAspectRatio: 0.6, // adjust according to your design
+                childAspectRatio: 0.6, 
               ),
               itemCount: provider.productList.length,
               itemBuilder: (context, index) {
                 final product = provider.productList[index];
-
-                // aapka productItem widget
                 return productItem(product, width, height);
               },
             );
@@ -85,7 +91,7 @@ class _AllProductsScreenState extends State<AllProductsScreen> {
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (_) => ProductDetailScreen(product: product),
+            builder: (_) => ProductDetailScreen(productId: product.id),
           ),
         );
       },
@@ -103,7 +109,7 @@ class _AllProductsScreenState extends State<AllProductsScreen> {
             BoxShadow(
               color: Colors.black12,
               blurRadius: width * 0.02,
-              offset: const Offset(0, 4),
+              offset: const Offset(0, 2),
             ),
           ],
         ),
@@ -124,23 +130,22 @@ class _AllProductsScreenState extends State<AllProductsScreen> {
               ),
             ),
 
-            // ✅ बाकी content को Expanded में wrap करें
             Expanded(
               child: Padding(
-                padding: EdgeInsets.all(width * 0.025),
+                padding: EdgeInsets.symmetric(horizontal:  width * 0.025, vertical: 4),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       product.name,
-                      maxLines: 1,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontWeight: FontWeight.w700,
                         fontSize: width * 0.035,
                       ),
                     ),
-                    SizedBox(height: height * 0.005),
+                    SizedBox(height: height * 0.002),
                     Text(
                       product.description ?? '',
                       maxLines: 2,
@@ -150,7 +155,7 @@ class _AllProductsScreenState extends State<AllProductsScreen> {
                         fontSize: width * 0.03,
                       ),
                     ),
-                    SizedBox(height: height * 0.001),
+                    SizedBox(height: height * 0.01),
 
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -190,93 +195,95 @@ class _AllProductsScreenState extends State<AllProductsScreen> {
 
                     const Spacer(),
 
-                    SizedBox(
-                      width: double.infinity,
-                      child: AnimatedSwitcher(
-                        duration: const Duration(milliseconds: 0),
-                        child:
-                            isInCart
-                                ? OutlinedButton.icon(
-                                  key: const ValueKey("cart"),
-                                  onPressed:
-                                      () => Navigator.pushNamed(
-                                        context,
-                                        AppRoutes.cartscreen,
-                                      ),                                                                                                                                                    
-                                  style: OutlinedButton.styleFrom(
-                                    side: const BorderSide(color: Colors.green),
-                                  ),
-                                  icon: Icon(
-                                    Icons.check_circle,
-                                    color: Colors.green,
-                                    size: width * 0.05,
-                                  ),
-                                  label: Text(
-                                    'Go to Cart',
-                                    style: TextStyle(
-                                      color: Colors.green,
-                                      fontSize: width * 0.035,
+                    AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 0),
+                      child:
+                          isInCart
+                              ? OutlinedButton.icon(
+                                key: const ValueKey("cart"),
+                                onPressed:
+                                    () => Navigator.pushNamed(
+                                      context,
+                                      AppRoutes.cartscreen,
                                     ),
+                                style: OutlinedButton.styleFrom(
+                                  side: const BorderSide(color: Colors.green),
+                                  minimumSize: Size(
+                                    width * double.infinity,
+                                    height * 0.04,
                                   ),
-                                )
-                                : Consumer<AddToCartController>(
-                                  builder: (context, addToCartController, _) {
-                                    final isLoading = addToCartController
-                                        .isProductLoading(
-                                          product.id.toString(),
-                                        );
+                                ),
+                                icon: Icon(
+                                  Icons.check_circle,
+                                  color: Colors.green,
+                                  size: width * 0.05,
+                                ),
+                                label: Text(
+                                  'Go to Cart',
+                                  style: TextStyle(
+                                    color: Colors.green,
+                                    fontSize: width * 0.035,
+                                  ),
+                                ),
+                              )
+                              : Consumer<AddToCartController>(
+                                builder: (context, addToCartController, _) {
+                                  final isLoading = addToCartController
+                                      .isProductLoading(product.id.toString());
 
-                                    return ElevatedButton(
-                                      key: ValueKey("add_${product.id}"),
-                                      onPressed:
-                                          isLoading
-                                              ? null
-                                              : () async {
-                                                final success =
-                                                    await addToCartController
-                                                        .addToCart(
-                                                          product.id.toString(),
-                                                        );
-                                                if (success) {
-                                                  await cartProvider
-                                                      .fetchCartItems();
-                                                }
-                                                Fluttertoast.showToast(
-                                                  msg:
-                                                      addToCartController
-                                                          .message,
-                                                );
-                                              },
-                                      style: ElevatedButton.styleFrom(
-                                        backgroundColor: AppColors.primary,
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(
-                                            width * 0.03,
-                                          ),
+                                  return ElevatedButton(
+                                    key: ValueKey("add_${product.id}"),
+                                    onPressed:
+                                        isLoading
+                                            ? null
+                                            : () async {
+                                              final success =
+                                                  await addToCartController
+                                                      .addToCart(
+                                                        product.id.toString(),
+                                                      );
+                                              if (success) {
+                                                await cartProvider
+                                                    .fetchCartItems();
+                                              }
+                                              Fluttertoast.showToast(
+                                                msg:
+                                                    addToCartController.message,
+                                              );
+                                            },
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: AppColors.primary,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(
+                                          width * 0.5,
                                         ),
                                       ),
-                                      child:
-                                          isLoading
-                                              ? SizedBox(
-                                                height: width * 0.05,
-                                                width: width * 0.05,
-                                                child:
-                                                    const CircularProgressIndicator(
-                                                      color: Colors.white,
-                                                      strokeWidth: 2,
-                                                    ),
-                                              )
-                                              : Text(
-                                                "Add to Cart",
-                                                style: TextStyle(
-                                                  color: AppColors.white,
-                                                  fontSize: width * 0.035,
-                                                ),
+                                      minimumSize: Size(
+                                        width * double.infinity,
+                                        height * 0.04,
+                                      ),
+                                    ),
+                                    child:
+                                        isLoading
+                                            ? SizedBox(
+                                              height: width * 0.05,
+                                              width: width * 0.05,
+                                              child:
+                                                  const CircularProgressIndicator(
+                                                    color: Colors.white,
+                                                    strokeWidth: 2,
+                                                  ),
+                                            )
+                                            : Text(
+                                              "Add to Cart",
+                                              style: TextStyle(
+                                                color: AppColors.white,
+                                                fontSize: width * 0.035,
                                               ),
-                                    );
-                                  },
-                                ),
-                      ),
+                                            ),
+                                  );
+                                },
+                              ),
                     ),
                   ],
                 ),

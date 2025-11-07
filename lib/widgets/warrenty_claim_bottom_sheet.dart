@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:shimmer_animation/shimmer_animation.dart';
 import 'package:svr/Constants/app_colors.dart';
 import 'package:svr/viewmodels/user_profile_controller.dart';
 
@@ -18,10 +19,7 @@ class _ClaimBottomSheetState extends State<ClaimBottomSheet> {
   @override
   void initState() {
     super.initState();
-    final profileProvider =
-        Provider.of<ProfileProvider>(context, listen: false);
-    addressController =
-        TextEditingController(text: profileProvider.profile?.address ?? '');
+    addressController = TextEditingController();
   }
 
   @override
@@ -33,29 +31,27 @@ class _ClaimBottomSheetState extends State<ClaimBottomSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.of(context).viewInsets.bottom,
-          left: 16,
-          right: 16,
-          top: 16,
-        ),
-        child: Consumer<ProfileProvider>(
-          builder: (context, profileProvider, _) {
-            if (profileProvider.isLoading) {
-              return const SizedBox(
-                height: 200,
-                child: Center(child: CircularProgressIndicator()),
-              );
-            }
+    return Consumer<ProfileProvider>(
+      builder: (context, profileProvider, _) {
+        bool isProfileLoaded = profileProvider.profile != null;
 
-            return SingleChildScrollView(
+        if (isProfileLoaded && addressController.text.isEmpty) {
+          addressController.text = profileProvider.profile!.address ?? '';
+        }
+
+        return SafeArea(
+          child: Padding(
+            padding: EdgeInsets.only(
+              bottom: MediaQuery.of(context).viewInsets.bottom,
+              left: 16,
+              right: 16,
+              top: 16,
+            ),
+            child: SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Drag Handle
                   Center(
                     child: Container(
                       width: 50,
@@ -69,122 +65,153 @@ class _ClaimBottomSheetState extends State<ClaimBottomSheet> {
                   ),
 
                   Text(
-                    "Claim for ${widget.productName}",
+                    "${widget.productName}",
                     style: const TextStyle(
-                      fontSize: 22,
+                      fontSize: 14,
                       fontWeight: FontWeight.bold,
                       color: AppColors.primary,
                     ),
                   ),
                   const SizedBox(height: 20),
 
-                  _buildModernField(
-                    label: "Address",
-                    controller: addressController,
-                    icon: Icons.location_on_outlined,
-                  ),
+                  isProfileLoaded
+                      ? _buildModernField(
+                        label: "Address",
+                        controller: addressController,
+                        icon: Icons.location_on_outlined,
+                      )
+                      : Shimmer(
+                        duration: const Duration(seconds: 2),
+                        color: Colors.grey[300]!,
+                        child: Container(
+                          height: 50,
+                          decoration: BoxDecoration(
+                            color: Colors.grey[300],
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                      ),
                   const SizedBox(height: 16),
 
                   _buildModernField(
-                    label: "Comment / Requirement",
+                    label: "Note / Requirement",
                     controller: commentController,
                     icon: Icons.comment_outlined,
-                    maxLines: 2,
                   ),
                   const SizedBox(height: 24),
 
-                  // Submit Button
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton.icon(
-                      onPressed: () {
-                        final address = addressController.text.trim();
-                        final comment = commentController.text.trim();
+                  ElevatedButton.icon(
+                    onPressed: () {
+                      final address = addressController.text.trim();
+                      final comment = commentController.text.trim();
 
-                        if ([address, comment].any((e) => e.isEmpty)) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text(
-                                "Please fill all fields before submitting",
-                              ),
-                            ),
-                          );
-                          return;
-                        }
-
-                        print("Product: ${widget.productName}");
-                        print("Address: $address");
-                        print("Comment: $comment");
-
-                        Navigator.pop(context);
+                      if ([address, comment].any((e) => e.isEmpty)) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
-                            content: Text("Claim submitted successfully!"),
+                            content: Text(
+                              "Please fill all fields before submitting",
+                            ),
                           ),
                         );
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
+                        return;
+                      }
+
+                      print("Product: ${widget.productName}");
+                      print("Address: $address");
+                      print("Comment: $comment");
+
+                      Navigator.pop(context);
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text("Claim submitted successfully!"),
                         ),
-                        elevation: 4,
+                      );
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      minimumSize: const Size(
+                        double.infinity,
+                        40,
+                      ), // 👈 ye ab apply hoga
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
                       ),
-                      icon: const Icon(Icons.send, color: Colors.white),
-                      label: const Text(
-                        "Submit Claim",
-                        style: TextStyle(fontSize: 18, color: Colors.white),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      elevation: 4,
+                      tapTargetSize:
+                          MaterialTapTargetSize
+                              .shrinkWrap, // 👈 isse button shrink hoga
+                    ),
+                    icon: const Icon(Icons.send, color: Colors.white, size: 18),
+                    label: const Text(
+                      "Submit Claim",
+                      style: TextStyle(
+                        fontSize: 15,
+                        color: Colors.white,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
+
                   const SizedBox(height: 16),
                 ],
               ),
-            );
-          },
-        ),
-      ),
-    );
-  }
-
-  Widget _buildModernField({
-    required String label,
-    required TextEditingController controller,
-    required IconData icon,
-    int maxLines = 1,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: const TextStyle(
-            fontWeight: FontWeight.w600,
-            fontSize: 16,
-            color: AppColors.black,
-          ),
-        ),
-        const SizedBox(height: 6),
-        Container(
-          decoration: BoxDecoration(
-            color: Colors.grey[100],
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all()
-          ),
-          child: TextField(
-            controller: controller,
-            maxLines: maxLines,
-            decoration: InputDecoration(
-              prefixIcon: Icon(icon, color: AppColors.primary, size: 30,),
-              border: InputBorder.none,
-              isDense: true,
-              contentPadding:
-                  const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
             ),
           ),
-        ),
-      ],
+        );
+      },
     );
   }
+}
+
+Widget _buildModernField({
+  required String label,
+  required TextEditingController controller,
+  required IconData icon,
+  int maxLines = 1,
+}) {
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        label,
+        style: const TextStyle(
+          fontWeight: FontWeight.w600,
+          fontSize: 12,
+          color: AppColors.black,
+        ),
+      ),
+      const SizedBox(height: 6),
+      TextFormField(
+        controller: controller,
+        maxLines: maxLines,
+        validator: (value) {
+          if (value == null || value.trim().isEmpty) {
+            return "$label is required";
+          }
+          return null;
+        },
+        decoration: InputDecoration(
+          filled: true,
+          isDense: true,
+          hintText: label,
+          prefixIcon: Padding(
+            padding: const EdgeInsets.only(left: 18, right: 4),
+            child: Icon(icon, size: 18, color: AppColors.primary),
+          ),
+          prefixIconConstraints: const BoxConstraints(
+            minWidth: 0,
+            minHeight: 0,
+          ),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: BorderSide(color: AppColors.darkGrey, width: 1),
+          ),
+        ),
+      ),
+    ],
+  );
 }
