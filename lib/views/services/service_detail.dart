@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
+import 'package:sizer/sizer.dart';
 import 'package:svr/views/orders/billing_screen.dart';
 import 'package:svr/widgets/custom_button.dart';
 import '../../Constants/app_colors.dart';
@@ -54,17 +55,16 @@ class _ServiceDetailState extends State<ServiceDetail> {
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
-        title: const Text(
+        title: Text(
           "Service Details",
           style: TextStyle(
             color: Colors.white,
             fontWeight: FontWeight.bold,
-            fontSize: 18,
+            fontSize: 17.sp,
           ),
         ),
         backgroundColor: AppColors.primary,
         centerTitle: true,
-        elevation: 0,
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -91,8 +91,8 @@ class _ServiceDetailState extends State<ServiceDetail> {
                     children: [
                       Text(
                         widget.service.name,
-                        style: const TextStyle(
-                          fontSize: 14,
+                        style: TextStyle(
+                          fontSize: 15.sp,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -100,23 +100,26 @@ class _ServiceDetailState extends State<ServiceDetail> {
                       Text(
                         widget.service.description ??
                             "No description provided.",
-                        style: TextStyle(color: Colors.grey[700], fontSize: 12),
+                        style: TextStyle(
+                          color: AppColors.grey,
+                          fontSize: 13.sp,
+                        ),
                       ),
                       const SizedBox(height: 12),
                       Row(
                         children: [
                           Text(
-                            "Price: ",
-                            style: const TextStyle(
-                              fontSize: 14,
+                            "Price : ",
+                            style: TextStyle(
+                              fontSize: 15.sp,
                               // fontWeight: FontWeight.w600,
                               color: AppColors.confirmGreen,
                             ),
                           ),
                           Text(
-                            "₹${widget.service.rate.replaceAll(RegExp(r'[^\d.]'), '')}",
-                            style: const TextStyle(
-                              fontSize: 14,
+                            "₹ ${widget.service.rate.replaceAll(RegExp(r'[^\d.]'), '')}",
+                            style: TextStyle(
+                              fontSize: 14.sp,
                               fontWeight: FontWeight.bold,
                               color: AppColors.confirmGreen,
                             ),
@@ -133,11 +136,11 @@ class _ServiceDetailState extends State<ServiceDetail> {
                 children: [
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 10.0),
-                    child: const Text(
+                    child: Text(
                       "Add Note",
                       style: TextStyle(
                         fontWeight: FontWeight.w600,
-                        fontSize: 15,
+                        fontSize: 15.sp,
                       ),
                     ),
                   ),
@@ -148,14 +151,23 @@ class _ServiceDetailState extends State<ServiceDetail> {
                       controller: _commentController,
                       maxLines: 4,
                       maxLength: _maxWords,
+                      style: TextStyle(
+                        fontSize: 14.sp,
+                        color: AppColors.black,
+                        fontWeight: FontWeight.w500,
+                      ),
                       decoration: InputDecoration(
                         hintText: 'Write your Notes here...',
+                        hintStyle: TextStyle(
+                          fontSize: 14.sp,
+                          color: AppColors.grey,
+                        ),
                         filled: true,
                         contentPadding: const EdgeInsets.all(16),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
                           borderSide: BorderSide(
-                            color: Colors.grey.shade300,
+                            color: AppColors.grey,
                             width: 1,
                           ),
                         ),
@@ -172,7 +184,6 @@ class _ServiceDetailState extends State<ServiceDetail> {
                       },
                     ),
                   ),
-                  const SizedBox(height: 8),
                 ],
               ),
             ],
@@ -187,7 +198,7 @@ class _ServiceDetailState extends State<ServiceDetail> {
             text: "Book Service",
             onPressed: _goToBillingScreen,
             borderRadius: 100,
-            fontSize: 14,
+            fontSize: 15.sp,
             height: 40,
             width: double.infinity,
           ),

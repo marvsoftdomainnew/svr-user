@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shimmer_animation/shimmer_animation.dart';
+import 'package:sizer/sizer.dart';
 import 'package:svr/Constants/app_colors.dart';
 import 'package:svr/viewmodels/user_profile_controller.dart';
 
@@ -66,8 +67,8 @@ class _ClaimBottomSheetState extends State<ClaimBottomSheet> {
 
                   Text(
                     "${widget.productName}",
-                    style: const TextStyle(
-                      fontSize: 14,
+                    style: TextStyle(
+                      fontSize: 16.sp,
                       fontWeight: FontWeight.bold,
                       color: AppColors.primary,
                     ),
@@ -145,11 +146,11 @@ class _ClaimBottomSheetState extends State<ClaimBottomSheet> {
                           MaterialTapTargetSize
                               .shrinkWrap, // 👈 isse button shrink hoga
                     ),
-                    icon: const Icon(Icons.send, color: Colors.white, size: 18),
-                    label: const Text(
+                    icon:  Icon(Icons.send, color: Colors.white, size: 18.sp),
+                    label:  Text(
                       "Submit Claim",
                       style: TextStyle(
-                        fontSize: 15,
+                        fontSize: 15.sp,
                         color: Colors.white,
                         fontWeight: FontWeight.w600,
                       ),
@@ -178,9 +179,9 @@ Widget _buildModernField({
     children: [
       Text(
         label,
-        style: const TextStyle(
+        style: TextStyle(
           fontWeight: FontWeight.w600,
-          fontSize: 12,
+          fontSize: 14.sp, // 👈 limit font size
           color: AppColors.black,
         ),
       ),
@@ -188,6 +189,7 @@ Widget _buildModernField({
       TextFormField(
         controller: controller,
         maxLines: maxLines,
+        style: TextStyle(fontSize: 15.sp, color: AppColors.black),
         validator: (value) {
           if (value == null || value.trim().isEmpty) {
             return "$label is required";
@@ -198,9 +200,13 @@ Widget _buildModernField({
           filled: true,
           isDense: true,
           hintText: label,
+          hintStyle: TextStyle(
+            fontSize: 14.sp,
+            color: AppColors.grey,
+          ),
           prefixIcon: Padding(
-            padding: const EdgeInsets.only(left: 18, right: 4),
-            child: Icon(icon, size: 18, color: AppColors.primary),
+            padding: const EdgeInsets.only(left: 12, right: 4),
+            child: Icon(icon, size: 18.sp, color: AppColors.primary),
           ),
           prefixIconConstraints: const BoxConstraints(
             minWidth: 0,
@@ -208,7 +214,11 @@ Widget _buildModernField({
           ),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide(color: AppColors.darkGrey, width: 1),
+            borderSide: BorderSide(color: AppColors.iconGrey, width: 0.5),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: BorderSide(color: AppColors.primary, width: 0.8),
           ),
         ),
       ),

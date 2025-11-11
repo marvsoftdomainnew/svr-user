@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:provider/provider.dart';
+import 'package:sizer/sizer.dart';
 import 'package:svr/Constants/api_constants.dart';
 import 'package:svr/Constants/app_colors.dart';
 import 'package:svr/models/response/product_response.dart';
@@ -63,7 +64,7 @@ class _HomeScreenState extends State<HomeScreen> {
         title: Text(
           "SVR",
           style: TextStyle(
-            fontSize: width * 0.065, // responsive font
+            fontSize: 18.sp, // responsive font
             fontWeight: FontWeight.w800,
             color: Colors.white,
           ),
@@ -85,25 +86,23 @@ class _HomeScreenState extends State<HomeScreen> {
                   icon: Icon(
                     Icons.design_services,
                     color: Colors.white,
-                    size: width * 0.05,
+                    size: 16.sp,
                   ),
                   label: Text(
                     "Book Services",
                     style: TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.w500,
-                      fontSize: width * 0.035,
+                      fontSize: 14.sp,
                     ),
                   ),
                   style: OutlinedButton.styleFrom(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: width * 0.03,
-                      vertical: height * 0.007,
-                    ),
+                    padding: EdgeInsets.symmetric(horizontal: 10),
+                 minimumSize: Size(0, 30),
                     side: const BorderSide(
                       // 👈 border ka color yahan set hota hai
                       color: AppColors.white,
-                      width: 1.5,
+                      width: 0.5,
                     ),
                     textStyle: TextStyle(fontSize: width * 0.03),
                   ),
@@ -113,12 +112,12 @@ class _HomeScreenState extends State<HomeScreen> {
                   onTap: () => Navigator.pushNamed(context, AppRoutes.profile),
                   borderRadius: BorderRadius.circular(100),
                   child: CircleAvatar(
-                    radius: width * 0.05,
+                    radius: 5.w,
                     backgroundColor: AppColors.lighterPrimary,
                     child: Icon(
                       Icons.person,
                       color: Colors.black,
-                      size: width * 0.06,
+                      size: 6.w,
                     ),
                   ),
                 ),
@@ -137,14 +136,14 @@ class _HomeScreenState extends State<HomeScreen> {
               return Center(
                 child: Text(
                   provider.errorMessage,
-                  style: TextStyle(color: Colors.red, fontSize: width * 0.04),
+                  style: TextStyle(color: AppColors.grey, fontSize: 14.sp),
                 ),
               );
             } else if (provider.productList.isEmpty) {
               return Center(
                 child: Text(
                   'No products available.',
-                  style: TextStyle(fontSize: width * 0.04),
+                  style: TextStyle(fontSize: 14.sp),
                 ),
               );
             }
@@ -296,13 +295,13 @@ class _HomeScreenState extends State<HomeScreen> {
                                       width: width * 0.3,
                                       margin: const EdgeInsets.only(right: 12),
                                       decoration: BoxDecoration(
-                                        color: Colors.grey.shade200,
+                                        color: AppColors.grey.withOpacity(0.2),
                                         borderRadius: BorderRadius.circular(12),
                                       ),
-                                      child: const Center(
+                                      child:  Center(
                                         child: Icon(
                                           Icons.arrow_forward_ios,
-                                          size: 28,
+                                          size: 20.sp,
                                         ),
                                       ),
                                     ),
@@ -353,7 +352,7 @@ class _HomeScreenState extends State<HomeScreen> {
           Text(
             text,
             style: TextStyle(
-              fontSize: width * 0.04,
+              fontSize: 15.sp,
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -364,7 +363,7 @@ class _HomeScreenState extends State<HomeScreen> {
               child: Text(
                 buttonText,
                 style: TextStyle(
-                  fontSize: width * 0.035,
+                  fontSize:14.sp,
                   fontWeight: FontWeight.w600,
                   color: Colors.blue,
                 ),
@@ -377,7 +376,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   /// Modern Banner
   Widget bannerHeader(double width, double height) {
-    final bannerHeight = height * 0.25;
+    final bannerHeight = 20.h;
 
     return Container(
       margin: EdgeInsets.all(width * 0.02),
@@ -400,7 +399,7 @@ class _HomeScreenState extends State<HomeScreen> {
           // Image.asset('lib/assets/images/On-Board img 3.png', fit: BoxFit.cover),
           Image.network(
             'https://media.licdn.com/dms/image/v2/C511BAQHrD9w5-duPUw/company-background_10000/company-background_10000/0/1584495789993/ropoint_cover?e=2147483647&v=beta&t=yfr2zPpjTSl5r4P6Le93dA6b93Yukaempyj5n2I4jLM',
-            fit: BoxFit.cover,
+            fit: BoxFit.contain,
           ),
 
           Container(
@@ -440,7 +439,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: AppColors.white,
-                      fontSize: width * 0.040,
+                      fontSize: 16.sp,
                       fontWeight: FontWeight.bold,
                       letterSpacing: 0.5,
                     ),
@@ -451,11 +450,11 @@ class _HomeScreenState extends State<HomeScreen> {
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: AppColors.white.withOpacity(0.9),
-                      fontSize: width * 0.03,
+                      fontSize: 14.sp,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  SizedBox(height: height * 0.015),
+                  SizedBox(height: 2.w),
 
                   // Call button
                   Container(
@@ -479,7 +478,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       style: TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.w800,
-                        fontSize: width * 0.04,
+                        fontSize: 14.sp,
                         letterSpacing: 0.5,
                       ),
                     ),
@@ -504,7 +503,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final int visibleCount = min(products.length, maxVisible);
 
     return SizedBox(
-      height: height * 0.34,
+      height: 35.h,
       child: ListView.separated(
         padding: EdgeInsets.symmetric(horizontal: width * 0.04),
         scrollDirection: Axis.horizontal,
@@ -530,8 +529,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     color: Colors.grey.shade200,
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Center(
-                    child: Icon(Icons.arrow_forward_ios, size: 30),
+                  child:  Center(
+                    child: Icon(Icons.arrow_forward_ios, size: 7.w),
                   ),
                 ),
               ),
@@ -605,17 +604,17 @@ class _HomeScreenState extends State<HomeScreen> {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontWeight: FontWeight.w700,
-                        fontSize: width * 0.035,
+                        fontSize: 14.sp,
                       ),
                     ),
-                    SizedBox(height: height * 0.005),
+                    SizedBox(height:0.5.w),
                     Text(
                       product.description ?? '',
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: Colors.grey,
-                        fontSize: width * 0.03,
+                        fontSize: 13.sp,
                       ),
                     ),
                     SizedBox(height: height * 0.005),
@@ -628,7 +627,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           style: TextStyle(
                             color: Colors.orange,
                             fontWeight: FontWeight.bold,
-                            fontSize: width * 0.035,
+                            fontSize: 14.sp,
                           ),
                         ),
                         if (product.discount != "0.00" &&
@@ -648,7 +647,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               "Save ${product.discount}%",
                               style: TextStyle(
                                 color: Colors.green,
-                                fontSize: width * 0.025,
+                                fontSize: 12.sp,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -679,13 +678,14 @@ class _HomeScreenState extends State<HomeScreen> {
                                 icon: Icon(
                                   Icons.check_circle,
                                   color: Colors.green,
-                                  size: width * 0.05,
+                                  size: 16.sp,
                                 ),
                                 label: Text(
                                   'Go to Cart',
                                   style: TextStyle(
                                     color: Colors.green,
-                                    fontSize: width * 0.035,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 14.sp,
                                   ),
                                 ),
                               )
@@ -743,7 +743,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                               "Add to Cart",
                                               style: TextStyle(
                                                 color: AppColors.white,
-                                                fontSize: width * 0.035,
+                                                fontWeight: FontWeight.bold,
+                                                fontSize: 14.sp,
                                               ),
                                             ),
                                   );
@@ -769,7 +770,7 @@ class _HomeScreenState extends State<HomeScreen> {
     VoidCallback? onTap,
   }) {
     return Padding(
-      padding: const EdgeInsets.only(right: 14, bottom: 10), // 👈 yahan margin
+      padding: const EdgeInsets.only(right: 14, bottom: 10),
       child: Material(
         color: Colors.white,
         elevation: 1, // 👈 adds shadow
@@ -790,11 +791,11 @@ class _HomeScreenState extends State<HomeScreen> {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
-                    fontSize: width * 0.038,
+                    fontSize: 15.sp,
                     color: Colors.black87,
                   ),
                 ),
-                SizedBox(height: height * 0.006),
+                SizedBox(height: 1.w),
                 Text(
                   description,
                   maxLines: 2,
@@ -802,7 +803,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   style: TextStyle(
                     color: Colors.grey.shade600,
                     // fontWeight: FontWeight.bold,
-                    fontSize: width * 0.03,
+                    fontSize: 13.sp,
                   ),
                 ),
                 Spacer(),
@@ -814,7 +815,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       style: TextStyle(
                         color: Colors.orange.shade700,
                         fontWeight: FontWeight.bold,
-                        fontSize: width * 0.032,
+                        fontSize: 14.sp,
                       ),
                     ),
                     Container(
@@ -830,7 +831,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         "Book Now",
                         style: TextStyle(
                           color: Colors.blue.shade700,
-                          fontSize: width * 0.028,
+                          fontSize: 13.sp,
                           fontWeight: FontWeight.w600,
                         ),
                       ),

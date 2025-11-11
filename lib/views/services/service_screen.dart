@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:provider/provider.dart';
+import 'package:sizer/sizer.dart';
 import 'package:svr/Constants/app_colors.dart';
 import 'package:svr/viewmodels/services_controller.dart';
 import 'package:svr/viewmodels/warrenty_provider.dart';
@@ -46,17 +47,16 @@ class _ServiceScreenState extends State<ServiceScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
+        title: Text(
           "Services",
           style: TextStyle(
             color: AppColors.white,
             fontWeight: FontWeight.bold,
-            fontSize: 18,
+            fontSize: 17.sp,
           ),
         ),
         centerTitle: true,
         backgroundColor: AppColors.primary,
-        elevation: 0.5,
         automaticallyImplyLeading: widget.fromAddedButton,
       ),
       body: SafeArea(
@@ -76,10 +76,26 @@ class _ServiceScreenState extends State<ServiceScreen> {
 
             // ---------- Tab Content ----------
             Expanded(
-              child:
-                  selectedTab == "services"
-                      ? _ServicesList()
-                      : ProductServicesSection(),
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 350),
+                transitionBuilder:
+                    (child, animation) => FadeTransition(
+                      opacity: animation,
+                      child: SlideTransition(
+                        position: Tween<Offset>(
+                          begin: const Offset(0.1, 0),
+                          end: Offset.zero,
+                        ).animate(animation),
+                        child: child,
+                      ),
+                    ),
+                child:
+                    selectedTab == "services"
+                        ? _ServicesList(key: const ValueKey('services'))
+                        : ProductServicesSection(
+                          key: const ValueKey('product'),
+                        ),
+              ),
             ),
           ],
         ),
@@ -89,6 +105,7 @@ class _ServiceScreenState extends State<ServiceScreen> {
 
   Widget _tabOption(String label, String mode) {
     final isSelected = selectedTab == mode;
+
     return Expanded(
       child: GestureDetector(
         onTap: () {
@@ -97,20 +114,24 @@ class _ServiceScreenState extends State<ServiceScreen> {
           });
         },
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 250),
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeInOut,
           padding: const EdgeInsets.symmetric(vertical: 12),
           decoration: BoxDecoration(
             color: isSelected ? AppColors.primary : Colors.transparent,
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(12),
             border: Border.all(color: AppColors.primary),
           ),
           child: Center(
-            child: Text(
-              label,
+            child: AnimatedDefaultTextStyle(
+              duration: const Duration(milliseconds: 300),
+              curve: Curves.easeInOut,
               style: TextStyle(
                 color: isSelected ? Colors.white : AppColors.primary,
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                fontSize: isSelected ? 15.sp : 14.sp,
               ),
+              child: Text(label),
             ),
           ),
         ),
@@ -120,6 +141,8 @@ class _ServiceScreenState extends State<ServiceScreen> {
 }
 
 class _ServicesList extends StatelessWidget {
+  const _ServicesList({Key? key}) : super(key: key); // <-- add this
+
   @override
   Widget build(BuildContext context) {
     return Consumer<ServicesProvider>(
@@ -132,7 +155,7 @@ class _ServicesList extends StatelessWidget {
           return Center(
             child: Text(
               provider.errorMessage,
-              style: const TextStyle(fontSize: 16, color: Colors.red),
+              style: const TextStyle(fontSize: 16, color: AppColors.grey),
             ),
           );
         }
@@ -177,36 +200,36 @@ class _ServicesList extends StatelessWidget {
                           Text(
                             service.name,
                             maxLines: 1,
-                            style: const TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w700,
+                            style:  TextStyle(
+                              fontSize: 15.sp,
+                              fontWeight: FontWeight.bold,
                             ),
                           ),
-                          const SizedBox(height: 6),
+                           SizedBox(height: 2.w),
                           Text(
                             "₹${service.rate}",
-                            style: const TextStyle(
-                              fontSize: 13,
+                            style:  TextStyle(
+                              fontSize: 14.sp,
                               fontWeight: FontWeight.w600,
                               color: Colors.green,
                             ),
                           ),
-                          const SizedBox(height: 6),
+                           SizedBox(height: 2.w),
                           Text(
                             service.description ?? "No description",
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 12,
+                            style:  TextStyle(
+                              fontSize: 13.sp,
                               color: AppColors.textGrey,
                             ),
                           ),
                         ],
                       ),
                     ),
-                    const Icon(
+                     Icon(
                       Icons.arrow_forward_ios,
-                      size: 18,
+                      size: 17.sp,
                       color: AppColors.primary,
                     ),
                   ],
@@ -221,6 +244,8 @@ class _ServicesList extends StatelessWidget {
 }
 
 class ProductServicesSection extends StatelessWidget {
+    const ProductServicesSection({Key? key}) : super(key: key); // <-- add this
+
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
@@ -242,7 +267,6 @@ class ProductServicesSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // ---------------- Warranties (Horizontal Scroll) ----------------
         if (warrantyProvider.warranties.isNotEmpty) ...[
           Padding(
             padding: EdgeInsets.only(
@@ -251,14 +275,11 @@ class ProductServicesSection extends StatelessWidget {
             ),
             child: Text(
               "Warranties",
-              style: TextStyle(
-                fontSize: screenWidth * 0.04,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 15.sp, fontWeight: FontWeight.bold),
             ),
           ),
           SizedBox(
-            height: screenHeight * 0.21,
+            height: 21.h,
             child: ListView.builder(
               scrollDirection: Axis.horizontal,
               itemCount: warrantyProvider.warranties.length,
@@ -314,21 +335,15 @@ class ProductServicesSection extends StatelessWidget {
             ),
           ),
         ],
-
-      Padding(
-          padding: EdgeInsets.only(
-            left: screenWidth * 0.03,
-          ),
+        SizedBox(height: 2.h),
+        Padding(
+          padding: EdgeInsets.only(left: screenWidth * 0.03),
           child: Text(
             "Free Product Services",
-            style: TextStyle(
-              fontSize: screenWidth * 0.04,
-              fontWeight: FontWeight.bold,
-            ),
+            style: TextStyle(fontSize: 15.sp, fontWeight: FontWeight.bold),
           ),
         ),
 
-        // ---------------- Free Product Services (Vertical Scroll) ----------------
         Expanded(
           child: Consumer<FreeServiceBalanceController>(
             builder: (context, controller, _) {
@@ -340,7 +355,7 @@ class ProductServicesSection extends StatelessWidget {
                 return Center(
                   child: Text(
                     controller.errorMessage!,
-                    style: const TextStyle(fontSize: 16, color: Colors.red),
+                    style: const TextStyle(fontSize: 16, color: AppColors.grey),
                   ),
                 );
               }
@@ -357,9 +372,7 @@ class ProductServicesSection extends StatelessWidget {
               }
 
               return ListView.builder(
-                // padding: const EdgeInsets.symmetric(horizontal: 12),
                 itemCount: freeServices.services,
-                // itemCount: 5,
                 itemBuilder: (context, index) {
                   final product = freeServices.product;
                   final freeServiceStartDate =
@@ -393,8 +406,7 @@ class ProductServicesSection extends StatelessWidget {
                         Fluttertoast.showToast(
                           msg: "Error: ${redeemController.error}",
                           toastLength: Toast.LENGTH_SHORT,
-                          gravity:
-                              ToastGravity.BOTTOM, // you can use TOP, CENTER
+                          gravity: ToastGravity.BOTTOM,
                         );
                       } else if (redeemController.response != null) {
                         Fluttertoast.showToast(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sizer/sizer.dart';
 import '../Constants/app_colors.dart';
 import 'reuseable_button.dart';
 
@@ -39,7 +40,7 @@ class WarrantyCard extends StatelessWidget {
 
     return Container(
       width: width * 0.94,
-      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20),
         color: AppColors.primary.withOpacity(0.05),
@@ -48,19 +49,18 @@ class WarrantyCard extends StatelessWidget {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(20),
         child: Container(
-          padding: const EdgeInsets.all(18),
+          padding:  EdgeInsets.all(18),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Header Row
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Flexible(
                     child: Text(
                       productName,
-                      style: const TextStyle(
-                        fontSize: 14,
+                      style:  TextStyle(
+                        fontSize: 14.sp,
                         fontWeight: FontWeight.bold,
                         color: AppColors.black,
                       ),
@@ -70,17 +70,17 @@ class WarrantyCard extends StatelessWidget {
                   if (!hasFreeServices)
                     InkWell(
                       onTap: onInfoTap,
-                      child: const Icon(
+                      child:  Icon(
                         Icons.info_outline,
                         color: AppColors.grey,
-                        size: 20,
+                        size: 19.sp,
                       ),
                     )
                   else
                     Text(
                       "₹${productPrice.toStringAsFixed(2)}",
-                      style: const TextStyle(
-                        fontSize: 14,
+                      style:  TextStyle(
+                        fontSize: 14.sp,
                         fontWeight: FontWeight.w600,
                         color: Colors.green,
                       ),
@@ -92,9 +92,9 @@ class WarrantyCard extends StatelessWidget {
               if (warrantyStartDate != null)
                 Row(
                   children: [
-                    const Icon(
+                     Icon(
                       Icons.calendar_today_rounded,
-                      size: 14,
+                      size: 14.sp,
                       color: AppColors.darkGrey,
                     ),
                     const SizedBox(width: 8),
@@ -102,15 +102,15 @@ class WarrantyCard extends StatelessWidget {
                       children: [
                         Text(
                           "${warrantyStartLabel ?? "Warranty Start"}: ",
-                          style: const TextStyle(
-                            fontSize: 12,
+                          style:  TextStyle(
+                            fontSize: 13.sp,
                             color: AppColors.darkGrey,
                           ),
                         ),
                         Text(
                           "$warrantyStartDate",
-                          style: const TextStyle(
-                            fontSize: 12,
+                          style:  TextStyle(
+                            fontSize: 13.sp,
                             fontWeight: FontWeight.bold,
                             color: AppColors.darkGrey,
                           ),
@@ -124,9 +124,9 @@ class WarrantyCard extends StatelessWidget {
               if (lastServiceDate != null)
                 Row(
                   children: [
-                    const Icon(
+                     Icon(
                       Icons.build_circle_outlined,
-                      size: 16,
+                      size: 14.sp,
                       color: AppColors.darkGrey,
                     ),
                     const SizedBox(width: 8),
@@ -134,15 +134,15 @@ class WarrantyCard extends StatelessWidget {
                       children: [
                         Text(
                           "${lastServiceLabel ?? "Last Service"}: ",
-                          style: const TextStyle(
-                            fontSize: 12,
+                          style:  TextStyle(
+                            fontSize: 13.sp,
                             color: AppColors.darkGrey,
                           ),
                         ),
                         Text(
                           "$lastServiceDate",
-                          style: const TextStyle(
-                            fontSize: 12,
+                          style:  TextStyle(
+                            fontSize: 13.sp,
                             fontWeight: FontWeight.bold,
                             color: AppColors.darkGrey,
                           ),
@@ -152,7 +152,7 @@ class WarrantyCard extends StatelessWidget {
                   ],
                 ),
               if (lastServiceDate != null && hasFreeServices)
-                const SizedBox(height: 10),
+                 SizedBox(height: 0.3.h),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -172,16 +172,16 @@ class WarrantyCard extends StatelessWidget {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(
+                           Icon(
                             Icons.card_giftcard,
-                            size: 14,
+                            size: 15.sp,
                             color: AppColors.darkGrey,
                           ),
-                          const SizedBox(width: 6),
+                           SizedBox(width: 2.w),
                           Text(
                             "${remainingServicesLabel ?? "Free Services Left"}: $remainingServices",
-                            style: const TextStyle(
-                              fontSize: 12,
+                            style:  TextStyle(
+                              fontSize: 13.sp,
                               fontWeight: FontWeight.w600,
                               color: AppColors.darkGrey,
                             ),
@@ -192,8 +192,8 @@ class WarrantyCard extends StatelessWidget {
                   else
                     Text(
                       "₹${productPrice.toStringAsFixed(2)}",
-                      style: const TextStyle(
-                        fontSize: 14,
+                      style:  TextStyle(
+                        fontSize: 14.sp,
                         fontWeight: FontWeight.w600,
                         color: Colors.green,
                       ),

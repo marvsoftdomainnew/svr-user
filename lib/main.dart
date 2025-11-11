@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:sizer/sizer.dart'; // 👈 Add this line
 import 'package:svr/roots/app_routes.dart';
 import 'package:svr/roots/route_generator.dart';
 import 'package:svr/services/sharedpreferences_service.dart';
@@ -28,7 +29,6 @@ import 'package:svr/viewmodels/user_profile_controller.dart';
 import 'package:svr/viewmodels/verify_product_payment_provider.dart';
 import 'package:svr/viewmodels/verify_service_payment_provider.dart';
 import 'package:svr/views/profile/profile_screen.dart';
-
 import 'viewmodels/free_service_balance_controller.dart';
 import 'viewmodels/redeem_freeservice_controller.dart';
 import 'viewmodels/warrenty_provider.dart';
@@ -45,9 +45,7 @@ Future<void> main() async {
       providers: [
         Provider<SharedPreferencesService>.value(value: prefsService),
         ChangeNotifierProvider<AppStateProvider>.value(value: appStateProvider),
-        ChangeNotifierProvider<LoginOrSignupViewModel>(
-          create: (_) => LoginOrSignupViewModel(),
-        ),
+        ChangeNotifierProvider(create: (_) => LoginOrSignupViewModel()),
         ChangeNotifierProvider(
           create: (_) => ProfileProvider()..fetchProfile(),
           child: const ProfileScreen(),
@@ -67,7 +65,7 @@ Future<void> main() async {
         ChangeNotifierProvider(create: (_) => CancelServiceController()),
         ChangeNotifierProvider(create: (_) => CancelOrderController()),
         ChangeNotifierProvider(create: (_) => PaymentProvider()),
-        ChangeNotifierProvider(create: (context) => VerifyOtpViewModel()),
+        ChangeNotifierProvider(create: (_) => VerifyOtpViewModel()),
         ChangeNotifierProvider(create: (_) => VerifyProductPaymentProvider()),
         ChangeNotifierProvider(create: (_) => VerifyServicePaymentProvider()),
         ChangeNotifierProvider(create: (_) => InternetProvider()),
@@ -87,22 +85,24 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return Consumer<AppStateProvider>(
       builder: (context, appState, _) {
-        return MaterialApp(
-          navigatorKey: navigatorKey, // 👈 important for InternetProvider dialogs
-          debugShowCheckedModeBanner: false,
-          title: 'SVR',
-          theme: AppTheme.lightTheme,
-          darkTheme: AppTheme.lightTheme,
-          themeMode: appState.themeMode,
-          initialRoute: AppRoutes.splash,
-          onGenerateRoute: RouteGenerator.generateRoute,
-          
+        return Sizer( // 👈 Wrap MaterialApp inside Sizer
+          builder: (context, orientation, deviceType) {
+            return MaterialApp(
+              navigatorKey: navigatorKey,
+              debugShowCheckedModeBanner: false,
+              title: 'SVR',
+              theme: AppTheme.lightTheme,
+              darkTheme: AppTheme.lightTheme,
+              themeMode: appState.themeMode,
+              initialRoute: AppRoutes.splash,
+              onGenerateRoute: RouteGenerator.generateRoute,
+            );
+          },
         );
       },
     );
   }
 }
-
 
 // class MyApp extends StatelessWidget {
 //   const MyApp({super.key});

@@ -2,6 +2,7 @@ import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:provider/provider.dart';
+import 'package:sizer/sizer.dart';
 import 'package:svr/Constants/api_constants.dart';
 import 'package:svr/Constants/app_colors.dart';
 import 'package:svr/roots/app_routes.dart';
@@ -75,9 +76,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
               elevation: 0,
               title: Text(
                 product.name,
-                style: const TextStyle(
+                style:  TextStyle(
                   color: AppColors.white,
-                  fontSize: 18,
+                  fontSize: 16.sp,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -222,19 +223,19 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
         children: [
           Text(
             product.name,
-            style: const TextStyle(
-              fontSize: 18,
+            style:  TextStyle(
+              fontSize: 16.sp,
               fontWeight: FontWeight.bold,
               color: Colors.black87,
             ),
           ),
           const SizedBox(height: 16),
           _buildPriceSection(product),
-          const SizedBox(height: 24),
+           SizedBox(height: 2.h),
           _buildDescriptionSection(product),
-          const SizedBox(height: 24),
+           SizedBox(height: 2.h),
           _buildSpecificationsSection(product),
-          const SizedBox(height: 24),
+           SizedBox(height: 2.h),
         ],
       ),
     );
@@ -262,8 +263,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
             children: [
               Text(
                 '₹${product.salePrice}',
-                style: const TextStyle(
-                  fontSize: 16,
+                style:  TextStyle(
+                  fontSize: 15.sp,
                   fontWeight: FontWeight.bold,
                   color: AppColors.accentGreen,
                 ),
@@ -271,7 +272,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
               if (product.discount != "0" && product.discount != "0.00")
                 Text(
                   'You save ${product.discount}%',
-                  style: TextStyle(fontSize: 14, color: Colors.green.shade700),
+                  style: TextStyle(fontSize: 14.sp, color: AppColors.accentGreen),
                 ),
             ],
           ),
@@ -285,10 +286,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
               ),
               child: Text(
                 '${product.discount}% OFF',
-                style: const TextStyle(
+                style:  TextStyle(
                   color: Colors.white,
                   fontWeight: FontWeight.bold,
-                  fontSize: 12,
+                  fontSize: 14.sp,
                 ),
               ),
             ),
@@ -312,7 +313,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
           ),
           child: Text(
             product.description ?? 'No description available.',
-            style: const TextStyle(fontSize: 12, color: Colors.black87),
+            style:  TextStyle(fontSize: 13.sp, color: AppColors.darkGrey),
           ),
         ),
       ],
@@ -324,7 +325,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _buildSectionTitle('Specifications', Icons.list_alt),
-        const SizedBox(height: 8),
+         SizedBox(height: 3.w),
         Container(
           decoration: BoxDecoration(
             color: Colors.grey.shade50,
@@ -361,8 +362,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
                             flex: 6,
                             child: Text(
                               spec.title,
-                              style: const TextStyle(
-                                fontSize: 14,
+                              style: TextStyle(
+                                fontSize: 14.sp,
                                 fontWeight: FontWeight.w600,
                                 color: AppColors.darkGrey,
                               ),
@@ -373,7 +374,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
                             flex: 4,
                             child: Text(
                               spec.detail,
-                              style: const TextStyle(fontSize: 14),
+                              style:  TextStyle(fontSize: 13.sp),
                               textAlign: TextAlign.end,
                             ),
                           ),
@@ -397,13 +398,13 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
             color: AppColors.primary.withOpacity(0.1),
             borderRadius: BorderRadius.circular(8),
           ),
-          child: Icon(icon, color: AppColors.primary, size: 16),
+          child: Icon(icon, color: AppColors.primary, size: 14.sp),
         ),
-        const SizedBox(width: 10),
+         SizedBox(width: 1.h),
         Text(
           title,
-          style: const TextStyle(
-            fontSize: 16,
+          style:  TextStyle(
+            fontSize: 15.sp,
             fontWeight: FontWeight.bold,
             color: Colors.black87,
           ),
@@ -450,12 +451,12 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         minimumSize: const Size(double.infinity, 40),
       ),
-      icon: const Icon(Icons.check_circle, color: Colors.green, size: 16),
-      label: const Text(
+      icon:  Icon(Icons.check_circle, color: Colors.green, size: 15.sp),
+      label:  Text(
         'Go to Cart',
         style: TextStyle(
           color: Colors.green,
-          fontSize: 16,
+          fontSize: 15.sp,
           fontWeight: FontWeight.bold,
         ),
       ),
@@ -489,14 +490,14 @@ class _ProductDetailScreenState extends State<ProductDetailScreen>
               )
               : Row(
                 mainAxisAlignment: MainAxisAlignment.center,
-                children: const [
-                  Icon(Icons.shopping_cart, color: Colors.white, size: 18),
+                children:  [
+                  Icon(Icons.shopping_cart, color: Colors.white, size: 16.sp),
                   SizedBox(width: 8),
                   Text(
                     "Add to Cart",
                     style: TextStyle(
                       color: Colors.white,
-                      fontSize: 16,
+                      fontSize: 16.sp,
                       fontWeight: FontWeight.bold,
                     ),
                   ),

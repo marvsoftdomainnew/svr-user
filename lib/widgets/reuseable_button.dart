@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sizer/sizer.dart';
 
 import '../Constants/app_colors.dart';
 
@@ -60,9 +61,9 @@ class _ReusableButtonState extends State<ReusableButton> {
               )
               : Text(
                 widget.text,
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
+                style:  TextStyle(
+                  fontSize: 14.sp,
+                  fontWeight: FontWeight.bold,
                 ),
               ),
     );

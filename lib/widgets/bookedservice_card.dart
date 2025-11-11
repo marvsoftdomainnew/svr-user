@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sizer/sizer.dart';
 
 import '../Constants/app_colors.dart';
 
@@ -62,7 +63,7 @@ class BookedServiceCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 14,
+                    fontSize: 14.sp,
                     fontWeight: FontWeight.bold,
                     color: Colors.blue.shade700,
                   ),
@@ -70,8 +71,8 @@ class BookedServiceCard extends StatelessWidget {
               ),
               Text(
                 "₹$rate",
-                style: const TextStyle(
-                  fontSize: 14,
+                style:  TextStyle(
+                  fontSize: 14.sp,
                   fontWeight: FontWeight.bold,
                   color: Colors.black87,
                 ),
@@ -86,7 +87,7 @@ class BookedServiceCard extends StatelessWidget {
               description,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 12, color: Colors.grey),
+              style:TextStyle(fontSize: 13.sp, color: AppColors.grey),
             ),
 
           const SizedBox(height: 10),
@@ -96,7 +97,7 @@ class BookedServiceCard extends StatelessWidget {
             children: [
               Text(
                 time,
-                style: const TextStyle(fontSize: 12, color: Colors.grey),
+                style:  TextStyle(fontSize: 13.sp, color: Colors.grey, fontWeight: FontWeight.bold),
               ),
               Container(
                 padding: const EdgeInsets.symmetric(
@@ -110,7 +111,7 @@ class BookedServiceCard extends StatelessWidget {
                 child: Text(
                   status[0].toUpperCase() + status.substring(1).toLowerCase(),
                   style: TextStyle(
-                    fontSize: 10,
+                    fontSize: 13.sp,
                     fontWeight: FontWeight.bold,
                     color: statusColor,
                   ),
