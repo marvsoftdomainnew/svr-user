@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sizer/sizer.dart';
 import 'package:svr/Constants/app_colors.dart';
 
 class AddressCard extends StatelessWidget {
@@ -9,9 +10,9 @@ class AddressCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       child: ListTile(
-        leading: const Icon(Icons.location_on, color: Colors.redAccent),
-        title: const Text("Deliver to"),
-        subtitle: Text(address ?? "Loading address..."),
+        leading: const Icon(Icons.location_on, color: AppColors.alertRed),
+        title:  Text("Deliver to", style:TextStyle(fontSize: 14.sp, fontWeight: FontWeight.bold)),
+        subtitle: Text(address ?? "Loading address...", style: TextStyle(color: AppColors.grey, fontSize: 13.sp),),
       ),
     );
   }

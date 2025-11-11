@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sizer/sizer.dart';
 import 'package:svr/Constants/api_constants.dart';
 import 'package:svr/models/response/cart_item_list_response.dart';
 
@@ -29,11 +30,10 @@ class CartItemCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
-              height: 80,
-              width: 80,
+              height: 14.h,
+              width: 28.w,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(8),
-                color: Colors.grey[200],
                 image: DecorationImage(
                   image: NetworkImage(
                     item.product.productImages.isNotEmpty
@@ -53,29 +53,38 @@ class CartItemCard extends StatelessWidget {
                     item.product.name,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 15.sp,
+                    ),
                   ),
                   const SizedBox(height: 4),
                   Row(
                     children: [
                       Text(
                         "↓ ${discountPercent.toStringAsFixed(0)}%",
-                        style: const TextStyle(color: Colors.green),
+                        style: TextStyle(
+                          color: Colors.green,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14.sp,
+                        ),
                       ),
                       const SizedBox(width: 6),
                       Text(
                         "₹${price.toStringAsFixed(0)}",
-                        style: const TextStyle(
+                        style: TextStyle(
                           decoration: TextDecoration.lineThrough,
                           color: Colors.grey,
+                          fontSize: 14.sp,
                         ),
                       ),
                       const SizedBox(width: 6),
                       Text(
                         "₹${offerPrice.toStringAsFixed(0)}",
-                        style: const TextStyle(
+                        style:  TextStyle(
                           color: Colors.black,
                           fontWeight: FontWeight.bold,
+                          fontSize: 14.sp
                         ),
                       ),
                       const SizedBox(width: 6),
@@ -84,8 +93,7 @@ class CartItemCard extends StatelessWidget {
                         "+ ${gstPercent.toStringAsFixed(0)}%",
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: Colors.blue, 
-                      ),
+                        style: TextStyle(color: Colors.blue, fontSize: 14.sp),
                       ),
                     ],
                   ),
@@ -96,21 +104,21 @@ class CartItemCard extends StatelessWidget {
                       Row(
                         children: [
                           IconButton(
-                            icon: const Icon(
+                            icon:  Icon(
                               Icons.remove_circle_outline,
-                              size: 20,
+                              size: 17.sp,
                             ),
                             onPressed:
                                 () => onQuantityChange(item.quantity - 1),
                           ),
                           Text(
                             "${item.quantity}",
-                            style: const TextStyle(fontSize: 16),
+                            style:  TextStyle(fontSize: 16.sp),
                           ),
                           IconButton(
-                            icon: const Icon(
+                            icon:  Icon(
                               Icons.add_circle_outline,
-                              size: 20,
+                              size: 17.sp,
                             ),
                             onPressed:
                                 () => onQuantityChange(item.quantity + 1),
@@ -118,7 +126,7 @@ class CartItemCard extends StatelessWidget {
                         ],
                       ),
                       IconButton(
-                        icon: const Icon(Icons.delete, color: Colors.red),
+                        icon:  Icon(Icons.delete, color: Colors.red, size: 18.sp,),
                         onPressed: onRemove,
                       ),
                     ],

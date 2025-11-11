@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:sizer/sizer.dart';
 import 'package:svr/Constants/app_colors.dart';
 import 'package:svr/models/response/cart_item_list_response.dart';
 import 'package:svr/viewmodels/remove_cart_item_provider.dart';
@@ -12,7 +13,6 @@ import '../../widgets/billing screen components/cart_item_card.dart';
 import '../../widgets/billing screen components/payment_section.dart';
 import '../../widgets/billing screen components/price_details_card.dart';
 import '../../widgets/billing screen components/service_item_card.dart';
-
 
 class BillingScreen extends StatefulWidget {
   final List<CartItem>? cartItems;
@@ -29,23 +29,53 @@ class _BillingScreenState extends State<BillingScreen> {
   String? selectedAddress;
   String selectedPaymentMode = 'cod';
 
-@override
-void initState() {
-  super.initState();
-  _cartItems = widget.cartItems ?? [];
+  @override
+  void initState() {
+    super.initState();
 
-  final profileProvider = Provider.of<ProfileProvider>(context, listen: false);
+    _cartItems = widget.cartItems ?? [];
 
-  selectedAddress = profileProvider.profile?.address;
+    final profileProvider = Provider.of<ProfileProvider>(
+      context,
+      listen: false,
+    );
 
-  profileProvider.addListener(() {
-    if (mounted && selectedAddress == null) {
-      setState(() {
-        selectedAddress = profileProvider.profile?.address;
-      });
-    }
-  });
-}
+    final buildingName = profileProvider.profile?.buildingName ?? '';
+    final landmark = profileProvider.profile?.landmark ?? '';
+    final city = profileProvider.profile?.city ?? '';
+    final pincode = profileProvider.profile?.pincode ?? '';
+    final address = profileProvider.profile?.address ?? '';
+
+
+    selectedAddress = [
+      if (buildingName.isNotEmpty) buildingName,
+      if (landmark.isNotEmpty) ' $landmark',
+      if (address.isNotEmpty) address,
+      if (city.isNotEmpty) ' $city',
+      if (pincode.isNotEmpty) ' $pincode',
+    ].join(', ');
+
+    // Optional: Update when profile changes
+    profileProvider.addListener(() {
+      if (mounted) {
+        final updatedProfile = profileProvider.profile;
+        setState(() {
+          selectedAddress = [
+            if (updatedProfile?.buildingName?.isNotEmpty ?? false)
+              updatedProfile!.buildingName!,
+            if (updatedProfile?.landmark?.isNotEmpty ?? false)
+              ' ${updatedProfile!.landmark!}',
+            if (updatedProfile?.address?.isNotEmpty ?? false)
+              updatedProfile!.address!,
+            if (updatedProfile?.city?.isNotEmpty ?? false)
+              ' ${updatedProfile!.city!}',
+            if (updatedProfile?.pincode?.isNotEmpty ?? false)
+              ' ${updatedProfile!.pincode!}',
+          ].join(', ');
+        });
+      }
+    });
+  }
 
   bool get isServiceBooking => widget.serviceItem != null;
 
@@ -82,9 +112,13 @@ void initState() {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(isServiceBooking ? "Book Service" : "My Cart"),
+        title: Text(
+          isServiceBooking ? "Book Service" : "CheckOut",
+          style: TextStyle(fontSize: 17.sp, fontWeight: FontWeight.w600),
+        ),
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
+        centerTitle: true,
       ),
       body: SafeArea(
         child: Column(

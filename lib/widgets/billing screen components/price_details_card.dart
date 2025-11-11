@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:sizer/sizer.dart';
+
+import '../../Constants/app_colors.dart';
 
 class PriceDetailsCard extends StatelessWidget {
   final double originalTotal;
@@ -25,7 +28,7 @@ class PriceDetailsCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text("Price Details", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+             Text("Price Details", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16.sp)),
             const SizedBox(height: 8),
             if (!isServiceBooking) ...[
               _row("Price (items)", originalTotal),
@@ -46,12 +49,13 @@ class PriceDetailsCard extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label),
+          Text(label, style: TextStyle(fontSize: 14.sp, color: AppColors.darkGrey),),
           Text(
             "₹${amount.toStringAsFixed(2)}",
             style: TextStyle(
               fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
               color: color ?? Colors.black,
+              fontSize: 15.sp
             ),
           ),
         ],

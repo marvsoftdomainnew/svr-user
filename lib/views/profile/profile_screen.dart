@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:sizer/sizer.dart';
 import 'package:svr/services/sharedpreferences_service.dart';
 import 'package:svr/viewmodels/user_profile_controller.dart';
 import 'package:svr/views/profile/edit_profile_screen.dart';
@@ -70,9 +71,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
         if (provider.errorMessage.isNotEmpty) {
           return Scaffold(
             appBar: AppBar(
-              title: const Text(
+              title:  Text(
                 "My Profile",
-                style: TextStyle(fontWeight: FontWeight.bold),
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16.sp),
               ),
               backgroundColor: AppColors.lightPrimary,
               foregroundColor: AppColors.black,
@@ -86,9 +87,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
         return Scaffold(
           appBar: AppBar(
-            title: const Text(
+            title:  Text(
               "My Profile",
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16.sp),
             ),
             centerTitle: true,
             backgroundColor: AppColors.primary,
@@ -102,7 +103,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   shape: BoxShape.circle,
                 ),
                 child: IconButton(
-                  icon: const Icon(Icons.logout, color: AppColors.white),
+                  icon:  Icon(Icons.logout, color: AppColors.white, size: 18.sp,),
                   onPressed: () => _showLogoutDialog(context, provider),
                 ),
               ),
@@ -130,7 +131,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         Row(
                           children: [
                             CircleAvatar(
-                              radius: 35,
+                              radius: 3.h,
                               backgroundColor: AppColors.primary,
                               backgroundImage:
                                   widget.profileImage != null
@@ -143,8 +144,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                             ? profile!.name!.characters.first
                                                 .toUpperCase()
                                             : '?',
-                                        style: const TextStyle(
-                                          fontSize: 28,
+                                        style:  TextStyle(
+                                          fontSize: 22.sp,
                                           color: Colors.white,
                                         ),
                                       )
@@ -157,10 +158,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 Text(
                                   (profile?.name != null &&
                                           profile!.name!.length > 15)
-                                      ? "${profile!.name!.substring(0, 15)}..."
+                                      ? "${profile.name!.substring(0, 15)}..."
                                       : profile?.name ?? "N/A",
-                                  style: const TextStyle(
-                                    fontSize: 20,
+                                  style:  TextStyle(
+                                    fontSize: 16.sp,
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
@@ -168,7 +169,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 const SizedBox(height: 4),
                                 Text(
                                   profile?.email ?? "N/A",
-                                  style: const TextStyle(color: Colors.grey),
+                                  style:  TextStyle(color: AppColors.grey, fontSize: 14.sp),
                                 ),
                               ],
                             ),
@@ -177,7 +178,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
                         // Positioned Edit Button
                         Positioned(
-                          top: -10,
+                          top: -25,
                           right: -5,
                           child: ElevatedButton(
                             onPressed: () async {
@@ -199,13 +200,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(8),
                               ),
-                              minimumSize: const Size(35, 30),
-
-                              elevation: 2,
+                              minimumSize:  Size(0.w, 3.h),
+                              elevation: 1,
                             ),
-                            child: const Text(
+                            child:  Text(
                               "Edit",
-                              style: TextStyle(color: Colors.white),
+                              style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
                             ),
                           ),
                         ),
@@ -266,15 +266,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ),
       child: Row(
         children: [
-          Icon(icon ?? Icons.info, color: AppColors.primary),
+          Icon(icon ?? Icons.info, color: AppColors.primary, size: 18.sp,),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(label, style: const TextStyle(color: Colors.grey)),
+                Text(label, style:  TextStyle(color: Colors.grey, fontSize: 14.sp)),
                 const SizedBox(height: 4),
-                Text(value, style: const TextStyle(fontSize: 16)),
+                Text(value, style:  TextStyle(fontSize: 15.sp)),
               ],
             ),
           ),

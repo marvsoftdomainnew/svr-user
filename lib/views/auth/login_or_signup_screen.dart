@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:sizer/sizer.dart';
 import 'package:svr/Constants/app_colors.dart';
 import 'package:svr/viewmodels/login_or_signup_viewmodel.dart';
 import 'package:svr/views/auth/otp_verification.dart';
@@ -117,7 +118,7 @@ class _LoginOrSignupScreenState extends State<LoginOrSignupScreen> {
               Text(
                 "Welcome",
                 style: Theme.of(context).textTheme.displaySmall?.copyWith(
-                  fontSize: titleSize,
+                  fontSize: 22.sp,
                   color: AppColors.primary,
                   fontWeight: FontWeight.bold,
                 ),
@@ -126,10 +127,10 @@ class _LoginOrSignupScreenState extends State<LoginOrSignupScreen> {
 
               Text(
                 "Enter your mobile number to receive a verification code",
-                style: TextStyle(color: AppColors.black, fontSize: bodyFont),
+                style: TextStyle(color: AppColors.darkGrey, fontSize: 15.sp),
                 textAlign: TextAlign.center,
               ),
-              SizedBox(height: height * 0.06),
+              SizedBox(height: height * 0.05),
 
               // ✅ Input + Button
               Column(
@@ -147,11 +148,12 @@ class _LoginOrSignupScreenState extends State<LoginOrSignupScreen> {
                       prefixIcon: Icon(
                         Icons.phone,
                         color: AppColors.primary,
-                        size: width * 0.07,
+                        size: 19.sp,
                       ),
                       labelText: "Mobile Number",
-                      labelStyle: TextStyle(fontSize: fieldFont * 0.9),
+                      labelStyle: TextStyle(fontSize:15.sp, color: AppColors.grey),
                       counterText: "",
+                      isDense: true,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
                         borderSide: const BorderSide(
@@ -177,44 +179,39 @@ class _LoginOrSignupScreenState extends State<LoginOrSignupScreen> {
                   ),
                   SizedBox(height: height * 0.03),
 
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      onPressed:
-                          isVerifyButtonEnabled
-                              ? () => _onVerify(context)
-                              : null,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        foregroundColor: Colors.white,
-                        padding: EdgeInsets.symmetric(
-                          vertical: verticalPadding,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        elevation: 4,
+                  ElevatedButton(
+                    onPressed:
+                        isVerifyButtonEnabled
+                            ? () => _onVerify(context)
+                            : null,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
                       ),
-                      child:
-                          viewModel.isLoading
-                              ? SizedBox(
-                                width: width * 0.05,
-                                height: width * 0.05,
-                                child: const CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  valueColor: AlwaysStoppedAnimation(
-                                    Colors.white,
-                                  ),
-                                ),
-                              )
-                              : Text(
-                                "Send OTP",
-                                style: TextStyle(
-                                  fontSize: buttonFont,
-                                  fontWeight: FontWeight.bold,
+                      minimumSize: Size(double.infinity, 5.5.h),
+                      elevation: 4,
+                    ),
+                    child:
+                        viewModel.isLoading
+                            ? SizedBox(
+                              width: width * 0.05,
+                              height: width * 0.05,
+                              child: const CircularProgressIndicator(
+                                strokeWidth: 2,
+                                valueColor: AlwaysStoppedAnimation(
+                                  Colors.white,
                                 ),
                               ),
-                    ),
+                            )
+                            : Text(
+                              "Send OTP",
+                              style: TextStyle(
+                                fontSize: 16.sp,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
                   ),
                 ],
               ),

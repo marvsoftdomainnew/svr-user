@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:provider/provider.dart';
+import 'package:sizer/sizer.dart';
 import 'package:svr/Constants/app_colors.dart';
 import 'package:svr/roots/app_routes.dart';
 import 'package:svr/viewmodels/payment_controller.dart';
@@ -26,7 +27,7 @@ class PaymentSection extends StatefulWidget {
     required this.totalAmount,
     required this.originalTotal,
     required this.cartItems,
-    required this.selectedAddress,
+     this.selectedAddress,
     required this.isServiceBooking,
     this.serviceItem,
   });
@@ -74,16 +75,16 @@ class _PaymentSectionState extends State<PaymentSection> {
                 children: [
                   Text(
                     "₹${widget.totalAmount.toStringAsFixed(2)}",
-                    style: const TextStyle(
-                      fontSize: 16,
+                    style:  TextStyle(
+                      fontSize: 15.sp,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                   if (!widget.isServiceBooking)
                     Text(
                       "₹${widget.originalTotal.toStringAsFixed(2)}",
-                      style: const TextStyle(
-                        fontSize: 12,
+                      style:  TextStyle(
+                        fontSize: 13.sp,
                         decoration: TextDecoration.lineThrough,
                         color: Colors.grey,
                       ),
@@ -94,6 +95,7 @@ class _PaymentSectionState extends State<PaymentSection> {
                 onPressed: () => _handlePayment(context),
                 child: Text(
                   selectedMode == "online" ? "Pay Now" : "Place Order",
+                  style: TextStyle(fontWeight: FontWeight.bold ),
                 ),
               ),
             ],
@@ -111,7 +113,7 @@ class _PaymentSectionState extends State<PaymentSection> {
         onTap: () => setState(() => selectedMode = mode),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 250),
-          padding: const EdgeInsets.symmetric(vertical: 12),
+          padding: const EdgeInsets.symmetric(vertical: 8),
           decoration: BoxDecoration(
             color: isSelected ? AppColors.primary : Colors.transparent,
             borderRadius: BorderRadius.circular(10),
@@ -122,6 +124,7 @@ class _PaymentSectionState extends State<PaymentSection> {
               style: TextStyle(
                 color: isSelected ? Colors.white : Colors.black87,
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                fontSize: 15.sp
               ),
             ),
           ),
