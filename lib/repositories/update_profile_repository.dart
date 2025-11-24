@@ -14,10 +14,10 @@ class UpdateProfileRepository {
 
     final formData = FormData.fromMap({
       ...jsonMap,
-      if (request.image != null && request.image!.isNotEmpty)
+      if (request.image != null && request.image.isNotEmpty)
         'image': await MultipartFile.fromFile(
-          request.image!,
-          filename: request.image!.split('/').last,
+          request.image,
+          filename: request.image.split('/').last,
         ),
     });
 
@@ -29,15 +29,5 @@ class UpdateProfileRepository {
 
     return UpdateProfileResponse.fromJson(response.data);
   }
-
-  // Future<UpdateProfileResponse> updateProfile(
-  //   UpdateProfileRequest request,
-  // ) async {
-  //   final response = await _dio.post(
-  //     ApiConstants.updateprofileUrl,
-  //     data: request.toJson(),
-  //   );
-
-  //   return UpdateProfileResponse.fromJson(response.data);
-  // }
+          
 }

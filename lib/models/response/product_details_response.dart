@@ -16,7 +16,7 @@ class ProductDetailsResponse {
       status: json['status'] ?? false,
       statusCode: json['statusCode'] ?? 0,
       message: json['message'] ?? '',
-      data: ProductDetailsData.fromJson(json['data']),
+      data: ProductDetailsData.fromJson(json['data'] ?? {}),
     );
   }
 
@@ -44,7 +44,7 @@ class ProductDetailsData {
   final int freeService;
   final String warrantyId;
   final String thumbnail;
-  final String? features;
+  final List<Feature> features;
   final List<Specification> specifications;
   final List<ProductImage> productImages;
   final WarrantyPolicy? warrantyPolicy;
@@ -63,7 +63,7 @@ class ProductDetailsData {
     required this.freeService,
     required this.warrantyId,
     required this.thumbnail,
-    this.features,
+    required this.features,
     required this.specifications,
     required this.productImages,
     this.warrantyPolicy,
@@ -84,15 +84,23 @@ class ProductDetailsData {
       freeService: json['freeService'] ?? 0,
       warrantyId: json['warrantyId'] ?? '',
       thumbnail: json['thumbnail'] ?? '',
-      features: json['features'],
-      specifications: (json['specifications'] as List<dynamic>?)
+
+      // FIXED FEATURE LIST
+      features: (json['features'] as List?)
+              ?.map((e) => Feature.fromJson(e))
+              .toList() ??
+          [],
+
+      specifications: (json['specifications'] as List?)
               ?.map((e) => Specification.fromJson(e))
               .toList() ??
           [],
-      productImages: (json['product_image'] as List<dynamic>?)
+
+      productImages: (json['product_image'] as List?)
               ?.map((e) => ProductImage.fromJson(e))
               .toList() ??
           [],
+
       warrantyPolicy: json['warranty_policy'] != null
           ? WarrantyPolicy.fromJson(json['warranty_policy'])
           : null,
@@ -114,13 +122,45 @@ class ProductDetailsData {
       "freeService": freeService,
       "warrantyId": warrantyId,
       "thumbnail": thumbnail,
-      "features": features,
+      "features": features.map((e) => e.toJson()).toList(),
       "specifications": specifications.map((e) => e.toJson()).toList(),
       "product_image": productImages.map((e) => e.toJson()).toList(),
       "warranty_policy": warrantyPolicy?.toJson(),
     };
   }
 }
+
+/// ---------------------- FEATURE MODEL ----------------------
+
+class Feature {
+  final String id;
+  final String productId;
+  final String feature;
+
+  Feature({
+    required this.id,
+    required this.productId,
+    required this.feature,
+  });
+
+  factory Feature.fromJson(Map<String, dynamic> json) {
+    return Feature(
+      id: json['id'] ?? '',
+      productId: json['productId'] ?? '',
+      feature: json['feature'] ?? '',
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      "id": id,
+      "productId": productId,
+      "feature": feature,
+    };
+  }
+}
+
+/// ---------------------- SPECIFICATION MODEL ----------------------
 
 class Specification {
   final String id;
@@ -149,6 +189,8 @@ class Specification {
     };
   }
 }
+
+/// ---------------------- PRODUCT IMAGE ----------------------
 
 class ProductImage {
   final String id;
@@ -189,6 +231,8 @@ class ProductImage {
     };
   }
 }
+
+/// ---------------------- WARRANTY POLICY ----------------------
 
 class WarrantyPolicy {
   final String id;

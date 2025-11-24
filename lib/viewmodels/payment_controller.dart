@@ -1,6 +1,3 @@
-
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
 import 'package:razorpay_flutter/razorpay_flutter.dart';
 import 'package:fluttertoast/fluttertoast.dart';
@@ -33,7 +30,7 @@ class PaymentProvider with ChangeNotifier {
     var options = {
       'key': razorpayKey,
       'amount': (amount * 100).toInt(),
-      'name': name,
+      'name': name,   
       'description': 'Order Payment',
       'order_id': rzrpayOrderId,
       'prefill': {'contact': contact, 'email': email},

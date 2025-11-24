@@ -14,7 +14,7 @@ class OrderScreen extends StatefulWidget {
 }
 
 class _OrderScreenState extends State<OrderScreen> {
-  String selectedTab = "orders"; // "orders" ya "services"
+  String selectedTab = "orders";
   late PageController _pageController;
 
   @override
@@ -22,10 +22,10 @@ class _OrderScreenState extends State<OrderScreen> {
     super.initState();
     _pageController = PageController();
 
-    // Initial data fetch
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Provider.of<OrderListProvider>(context, listen: false).fetchOrders();
-      Provider.of<BookedServiceListProvider>(context, listen: false).fetchBookedServices();
+      Provider.of<BookedServiceListProvider>(context, listen: false)
+          .fetchBookedServices();
     });
   }
 
@@ -81,16 +81,17 @@ class _OrderScreenState extends State<OrderScreen> {
       appBar: AppBar(
         title: const Text(
           "My Orders",
-          style: TextStyle(color: Colors.white,fontSize: 16, fontWeight: FontWeight.bold),
+          style: TextStyle(
+              color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
         ),
         centerTitle: true,
         backgroundColor: AppColors.primary,
         elevation: 0.5,
         automaticallyImplyLeading: false,
       ),
+
       body: Column(
         children: [
-          // Custom Tabs
           Padding(
             padding: const EdgeInsets.all(12.0),
             child: Row(
@@ -102,25 +103,27 @@ class _OrderScreenState extends State<OrderScreen> {
             ),
           ),
 
-          // Tab content
           Expanded(
             child: PageView(
               controller: _pageController,
+              // physics: const NeverScrollableScrollPhysics(),
               onPageChanged: (index) {
                 setState(() {
                   selectedTab = index == 0 ? "orders" : "services";
                 });
               },
               children: [
-                // Orders Tab
+                // ORDERS TAB
                 RefreshIndicator(
                   onRefresh: () async {
-                    await Provider.of<OrderListProvider>(context, listen: false).fetchOrders();
+                    await Provider.of<OrderListProvider>(context,
+                            listen: false)
+                        .fetchOrders();
                   },
                   child: orderProvider.isLoading
                       ? const Center(child: CircularProgressIndicator())
                       : orderProvider.orders.isEmpty
-                          ? Center(
+                          ? Center( 
                               child: Text(
                                 orderProvider.message.isNotEmpty
                                     ? orderProvider.message
@@ -128,6 +131,8 @@ class _OrderScreenState extends State<OrderScreen> {
                               ),
                             )
                           : ListView.builder(
+                              physics:
+                                  const AlwaysScrollableScrollPhysics(),
                               padding: const EdgeInsets.all(12),
                               itemCount: orderProvider.orders.length,
                               itemBuilder: (context, index) {
@@ -139,7 +144,8 @@ class _OrderScreenState extends State<OrderScreen> {
                                     Navigator.push(
                                       context,
                                       MaterialPageRoute(
-                                        builder: (_) => OrderDetailScreen(order: order),
+                                        builder: (_) =>
+                                            OrderDetailScreen(order: order),
                                       ),
                                     );
                                   },
@@ -148,10 +154,11 @@ class _OrderScreenState extends State<OrderScreen> {
                             ),
                 ),
 
-                // Booked Services Tab
+                // SERVICES TAB
                 RefreshIndicator(
                   onRefresh: () async {
-                    await Provider.of<BookedServiceListProvider>(context, listen: false)
+                    await Provider.of<BookedServiceListProvider>(context,
+                            listen: false)
                         .fetchBookedServices();
                   },
                   child: bookedProvider.isLoading
@@ -165,10 +172,13 @@ class _OrderScreenState extends State<OrderScreen> {
                               ),
                             )
                           : ListView.builder(
+                              physics:
+                                  const AlwaysScrollableScrollPhysics(),
                               padding: const EdgeInsets.all(12),
                               itemCount: bookedProvider.services.length,
                               itemBuilder: (context, index) {
-                                final booking = bookedProvider.services[index];
+                                final booking =
+                                    bookedProvider.services[index];
                                 return OrderCard(
                                   data: booking,
                                   type: OrderType.service,
@@ -176,8 +186,9 @@ class _OrderScreenState extends State<OrderScreen> {
                                     Navigator.push(
                                       context,
                                       MaterialPageRoute(
-                                        builder: (_) =>
-                                            OrderDetailScreen(booking: booking),
+                                        builder: (_) => OrderDetailScreen(
+                                          booking: booking,
+                                        ),
                                       ),
                                     );
                                   },
@@ -188,6 +199,7 @@ class _OrderScreenState extends State<OrderScreen> {
               ],
             ),
           ),
+          const SizedBox(height: 50),
         ],
       ),
     );
