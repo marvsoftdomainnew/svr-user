@@ -168,7 +168,7 @@ class OrderCard extends StatelessWidget {
 
   Widget _buildServiceInfo(ServiceBooking booking, BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
-    final statusLower = (booking.status ?? '').toLowerCase();
+    final statusLower = (booking.status).toLowerCase();
     final canCancel =
         onCancel != null &&
         statusLower != 'cancelled' &&
