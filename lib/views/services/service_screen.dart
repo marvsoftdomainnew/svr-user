@@ -327,6 +327,10 @@ class ProductServicesSection extends StatelessWidget {
                       builder:
                           (context) => ClaimBottomSheet(
                             productName: warranty.product.name,
+                            warrentyId:warranty.warrantyPolicyId,
+                            productId: warranty.productId,
+                            purchaseDate: warranty.purchaseDate, 
+                            orderId: warranty.orderId,    
                           ),
                     );
                   },

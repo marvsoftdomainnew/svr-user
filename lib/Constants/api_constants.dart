@@ -16,6 +16,7 @@ class ApiConstants {
   static const String productverifyPaymentUrl =
       "$baseUrl/user/transaction/store-product-transaction";
   static const String servicesurl = "$baseUrl/user/services";
+  static const String warretnyClaimUrl = "$baseUrl/user/warranty/claim";
   static const String verifyservicetransectionUrl =
       "$baseUrl/user/transaction/store-booking-transaction";
   static const String bookserviceurl = "$baseUrl/user/service/book-service";

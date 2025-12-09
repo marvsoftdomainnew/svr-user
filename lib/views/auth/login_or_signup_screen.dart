@@ -87,14 +87,9 @@ class _LoginOrSignupScreenState extends State<LoginOrSignupScreen> {
     final size = MediaQuery.of(context).size;
     final width = size.width;
     final height = size.height;
-
-    // Scale factors
-    final logoHeight = height * 0.18; // 18% of screen height
-    final titleSize = width * 0.12; // scales with width
-    final bodyFont = width * 0.04;
+    final logoHeight = height * 0.18;
     final fieldFont = width * 0.045;
-    final buttonFont = width * 0.05;
-    final verticalPadding = height * 0.02;
+ 
 
     return Scaffold(
       body: SafeArea(

@@ -30,11 +30,11 @@ class ProfileProvider with ChangeNotifier {
         _profile = response.data;
       } else {
         _errorMessage = response.message;
-        SnackbarUtil.showError('Error', _errorMessage);
+        SnackbarUtil.showError(title: 'Error', _errorMessage);
       }
     } catch (e) {
       _errorMessage = 'Something went wrong';
-      SnackbarUtil.showError('Error', _errorMessage);
+      SnackbarUtil.showError(title: 'Error', _errorMessage);
     }
 
     _isLoading = false;
@@ -52,6 +52,4 @@ class ProfileProvider with ChangeNotifier {
       (route) => false,
     );
   }
-
-
 }

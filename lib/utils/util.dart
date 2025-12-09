@@ -2,9 +2,11 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:svr/Constants/app_colors.dart';
 
 class SnackbarUtil {
-  static void showSuccess(String title, String message) {
+  static void showSuccess(String message, {String? title}) {
     Fluttertoast.showToast(
-      msg: "$title $message",
+      msg: title != null && title.trim().isNotEmpty
+          ? "$title\n$message"
+          : message,
       toastLength: Toast.LENGTH_SHORT,
       gravity: ToastGravity.BOTTOM,
       backgroundColor: AppColors.successGreen,
@@ -13,9 +15,11 @@ class SnackbarUtil {
     );
   }
 
-  static void showError(String title, String message) {
+  static void showError(String message, {String? title}) {
     Fluttertoast.showToast(
-      msg: "$title $message",
+      msg: title != null && title.trim().isNotEmpty
+          ? "$title\n$message"
+          : message, // ✔ Only message if title is empty
       toastLength: Toast.LENGTH_SHORT,
       gravity: ToastGravity.BOTTOM,
       backgroundColor: AppColors.errorRed,
