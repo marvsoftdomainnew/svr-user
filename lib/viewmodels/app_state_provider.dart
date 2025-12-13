@@ -12,7 +12,7 @@ class AppStateProvider with ChangeNotifier {
   ThemeMode get themeMode => _themeMode;
 
   AppStateProvider._(this._prefsService) {
-    _loadFirstLaunch();
+    _loadFirstLaunch();                 
   }
 
   static Future<AppStateProvider> create() async {

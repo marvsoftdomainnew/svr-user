@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:sizer/sizer.dart'; // 👈 Add this line
+import 'package:sizer/sizer.dart';
 import 'package:svr/roots/app_routes.dart';
 import 'package:svr/roots/route_generator.dart';
 import 'package:svr/services/sharedpreferences_service.dart';
@@ -87,7 +87,7 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return Consumer<AppStateProvider>(
       builder: (context, appState, _) {
-        return Sizer( // 👈 Wrap MaterialApp inside Sizer
+        return Sizer(
           builder: (context, orientation, deviceType) {
             return MaterialApp(
               navigatorKey: navigatorKey,
