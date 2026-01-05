@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:provider/provider.dart';
+import 'package:shimmer/shimmer.dart';
 import 'package:sizer/sizer.dart';
 import 'package:svr/Constants/api_constants.dart';
 import 'package:svr/Constants/app_colors.dart';
@@ -98,7 +99,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   style: OutlinedButton.styleFrom(
                     padding: EdgeInsets.symmetric(horizontal: 10),
-                 minimumSize: Size(0, 30),
+                    minimumSize: Size(0, 30),
                     side: const BorderSide(
                       // 👈 border ka color yahan set hota hai
                       color: AppColors.white,
@@ -114,11 +115,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: CircleAvatar(
                     radius: 5.w,
                     backgroundColor: AppColors.lighterPrimary,
-                    child: Icon(
-                      Icons.person,
-                      color: Colors.black,
-                      size: 6.w,
-                    ),
+                    child: Icon(Icons.person, color: Colors.black, size: 6.w),
                   ),
                 ),
               ],
@@ -127,216 +124,446 @@ class _HomeScreenState extends State<HomeScreen> {
         ],
       ),
 
-      body: SafeArea(
-        child: Consumer<ProductProvider>(
-          builder: (context, provider, _) {
-            if (provider.isLoading) {
-              return const Center(child: CircularProgressIndicator());
-            } else if (provider.errorMessage.isNotEmpty) {
-              return Center(
-                child: Text(
-                  provider.errorMessage,
-                  style: TextStyle(color: AppColors.grey, fontSize: 14.sp),
-                ),
-              );
-            } else if (provider.productList.isEmpty) {
-              return Center(
-                child: Text(
-                  'No products available.',
-                  style: TextStyle(fontSize: 14.sp),
-                ),
-              );
-            }
+body: SafeArea(
+  child: RefreshIndicator(
+    onRefresh: () async {
+      await context.read<ProductProvider>().fetchProducts();
+    },
+    child: SingleChildScrollView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
 
-            return RefreshIndicator(
-              onRefresh: () async {
-                await provider.fetchProducts();
+          /// 🔹 Banner
+          Consumer<ProductProvider>(
+            builder: (_, p, __) =>
+                p.isLoading ? bannerShimmer(width) : bannerHeader(width, height),
+          ),
+
+          /// 🔹 Booked Services
+          Consumer<BookedServiceListProvider>(
+            builder: (context, bookedProvider, _) {
+              if (bookedProvider.isLoading) {
+                return bookedServiceShimmer(width);
+              }
+
+              if (bookedProvider.services.isEmpty) {
+                return const SizedBox.shrink();
+              }
+
+              final activeBookings = bookedProvider.services
+                  .where((s) =>
+                      s.status.toLowerCase() != "completed" &&
+                      s.status.toLowerCase() != "cancelled")
+                  .toList();
+
+              if (activeBookings.isEmpty) {
+                return const SizedBox.shrink();
+              }
+
+              final latestActive = activeBookings.first;
+
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: sectionTitle("Your Booked Services", width),
+                  ),
+                  BookedServiceCard(
+                    id: latestActive.id,
+                    title: latestActive.service.name,
+                    description: latestActive.service.description,
+                    time: formatDateTime(latestActive.createdAt),
+                    rate: latestActive.service.rate,
+                    status: latestActive.status,
+                  ),
+                ],
+              );
+            },
+          ),
+
+          /// 🔹 Quick Services
+          sectionTitle(
+            "Quick Services",
+            width,
+            buttonText: "View All",
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => ServiceScreen(fromAddedButton: true),
+                ),
+              );
+            },
+          ),
+
+          SizedBox(
+            height: 120,
+            child: Consumer<ServicesProvider>(
+              builder: (_, serviceProvider, __) {
+                if (serviceProvider.isLoading) {
+                  return quickServiceShimmer(width);
+                }
+
+                if (serviceProvider.servicesList.isEmpty) {
+                  return const SizedBox.shrink();
+                }
+
+                return ListView.builder(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  itemCount: min(serviceProvider.servicesList.length, 4),
+                  itemBuilder: (context, index) {
+                    final service = serviceProvider.servicesList[index];
+                    return serviceCard(
+                      title: service.name,
+                      rate: service.rate,
+                      description: service.description ?? "",
+                      width: width,
+                      height: height,
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) =>
+                                ServiceDetail(service: service),
+                          ),
+                        );
+                      },
+                    );
+                  },
+                );
               },
-              child: SingleChildScrollView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    bannerHeader(width, height),
+            ),
+          ),
 
-                    Consumer<BookedServiceListProvider>(
-                      builder: (context, bookedProvider, _) {
-                        if (bookedProvider.isLoading) {
-                          return const Center(
-                            child: CircularProgressIndicator(),
-                          );
-                        }
+          /// 🔹 Products
+          sectionTitle(
+            "Our Products",
+            width,
+            buttonText: "View All",
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => AllProductsScreen()),
+              );
+            },
+          ),
 
-                        if (bookedProvider.services.isEmpty) {
-                          return const SizedBox.shrink();
-                        }
+          Consumer<ProductProvider>(
+            builder: (_, p, __) {
+              if (p.isLoading) {
+                return productListShimmer(width, height);
+              }
 
-                        final activeBookings =
-                            bookedProvider.services
-                                .where(
-                                  (s) =>
-                                      s.status.toLowerCase() != "completed" &&
-                                      s.status.toLowerCase() != "cancelled",
-                                )
-                                .toList();
+              if (p.productList.isEmpty) {
+                return const SizedBox.shrink();
+              }
 
-                        if (activeBookings.isEmpty) {
-                          return const SizedBox.shrink();
-                        }
-
-                        final latestActive = activeBookings.first;
-
-                        return Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.only(top: 12.0),
-                              child: sectionTitle(
-                                "Your Booked Services",
-                                MediaQuery.of(context).size.width,
-                              ),
-                            ),
-                            BookedServiceCard(
-                              id: latestActive.id,
-                              title: latestActive.service.name,
-                              description: latestActive.service.description,
-                              time: formatDateTime(latestActive.createdAt),
-                              rate: latestActive.service.rate,
-                              status: latestActive.status,
-                            ),
-                          ],
-                        );
-                      },
-                    ),
-                    sectionTitle(
-                      "Quick Services",
-                      width,
-                      buttonText: "View All",
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder:
-                                (_) => ServiceScreen(fromAddedButton: true),
-                          ),
-                        );
-                      },
-                    ),
-
-                    SizedBox(
-                      height: 120,
-                      child: Consumer<ServicesProvider>(
-                        builder: (context, serviceProvider, _) {
-                          if (serviceProvider.isLoading) {
-                            return const Center(
-                              child: CircularProgressIndicator(),
-                            );
-                          } else if (serviceProvider.errorMessage.isNotEmpty) {
-                            return Center(
-                              child: Text(serviceProvider.errorMessage),
-                            );
-                          } else if (serviceProvider.servicesList.isEmpty) {
-                            return const Center(
-                              child: Text("No services available."),
-                            );
-                          }
-
-                          final services = serviceProvider.servicesList;
-                          final int maxVisible = 4;
-                          final int visibleCount = min(
-                            services.length,
-                            maxVisible,
-                          );
-
-                          return ListView.builder(
-                            scrollDirection: Axis.horizontal,
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
-                            itemCount:
-                                visibleCount + 1, // 4 services + 1 arrow card
-                            itemBuilder: (context, index) {
-                              if (index < visibleCount) {
-                                final service = services[index];
-                                return serviceCard(
-                                  title: service.name,
-                                  rate: service.rate,
-                                  description: service.description ?? "",
-                                  width: width,
-                                  height: height,
-                                  onTap: () {
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder:
-                                            (_) =>
-                                                ServiceDetail(service: service),
-                                      ),
-                                    );
-                                  },
-                                );
-                              } else {
-                                // Arrow Card
-                                return GestureDetector(
-                                  onTap: () {
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder:
-                                            (_) => ServiceScreen(
-                                              fromAddedButton: true,
-                                            ),
-                                      ),
-                                    );
-                                  },
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      vertical: 6.5,
-                                    ),
-                                    child: Container(
-                                      width: width * 0.3,
-                                      margin: const EdgeInsets.only(right: 12),
-                                      decoration: BoxDecoration(
-                                        color: AppColors.grey.withOpacity(0.2),
-                                        borderRadius: BorderRadius.circular(12),
-                                      ),
-                                      child:  Center(
-                                        child: Icon(
-                                          Icons.arrow_forward_ios,
-                                          size: 20.sp,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                );
-                              }
-                            },
-                          );
-                        },
-                      ),
-                    ),
-
-                    sectionTitle(
-                      "Our Products",
-                      width,
-                      buttonText: "View All",
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => AllProductsScreen(),
-                          ),
-                        );
-                      },
-                    ),
-                    horizontalProductList(provider.productList, width, height),
-                  ],
-                ),
-              ),
-            );
-          },
-        ),
+              return horizontalProductList(
+                p.productList,
+                width,
+                height,
+              );
+            },
+          ),
+        ],
       ),
+    ),
+  ),
+),
+
+
+      // body: SafeArea(
+      //   child: Consumer<ProductProvider>(
+      //     builder: (context, provider, _) {
+      //       if (provider.isLoading) {
+      //         return const Center(child: CircularProgressIndicator());
+      //       } else if (provider.errorMessage.isNotEmpty) {
+      //         return Center(
+      //           child: Text(
+      //             provider.errorMessage,
+      //             style: TextStyle(color: AppColors.grey, fontSize: 14.sp),
+      //           ),
+      //         );
+      //       } else if (provider.productList.isEmpty) {
+      //         return Center(
+      //           child: Text(
+      //             'No products available.',
+      //             style: TextStyle(fontSize: 14.sp),
+      //           ),
+      //         );
+      //       }
+
+      //       return RefreshIndicator(
+      //         onRefresh: () async {
+      //           await provider.fetchProducts();
+      //         },
+      //         child: SingleChildScrollView(
+      //           physics: const AlwaysScrollableScrollPhysics(),
+      //           child: Column(
+      //             crossAxisAlignment: CrossAxisAlignment.start,
+      //             children: [
+      //               bannerHeader(width, height),
+
+      //               Consumer<BookedServiceListProvider>(
+      //                 builder: (context, bookedProvider, _) {
+      //                   if (bookedProvider.isLoading) {
+      //                     return  Center(
+      //                       child: bookedServiceShimmer(width),
+      //                     );
+      //                   }
+
+      //                   if (bookedProvider.services.isEmpty) {
+      //                     return const SizedBox.shrink();
+      //                   }
+
+      //                   final activeBookings =
+      //                       bookedProvider.services
+      //                           .where(
+      //                             (s) =>
+      //                                 s.status.toLowerCase() != "completed" &&
+      //                                 s.status.toLowerCase() != "cancelled",
+      //                           )
+      //                           .toList();
+
+      //                   if (activeBookings.isEmpty) {
+      //                     return const SizedBox.shrink();
+      //                   }
+
+      //                   final latestActive = activeBookings.first;
+
+      //                   return Column(
+      //                     crossAxisAlignment: CrossAxisAlignment.start,
+      //                     children: [
+      //                       Padding(
+      //                         padding: const EdgeInsets.only(top: 12.0),
+      //                         child: sectionTitle(
+      //                           "Your Booked Services",
+      //                           MediaQuery.of(context).size.width,
+      //                         ),
+      //                       ),
+      //                       BookedServiceCard(
+      //                         id: latestActive.id,
+      //                         title: latestActive.service.name,
+      //                         description: latestActive.service.description,
+      //                         time: formatDateTime(latestActive.createdAt),
+      //                         rate: latestActive.service.rate,
+      //                         status: latestActive.status,
+      //                       ),
+      //                     ],
+      //                   );
+      //                 },
+      //               ),
+      //               sectionTitle(
+      //                 "Quick Services",
+      //                 width,
+      //                 buttonText: "View All",
+      //                 onPressed: () {
+      //                   Navigator.push(
+      //                     context,
+      //                     MaterialPageRoute(
+      //                       builder:
+      //                           (_) => ServiceScreen(fromAddedButton: true),
+      //                     ),
+      //                   );
+      //                 },
+      //               ),
+
+      //               SizedBox(
+      //                 height: 120,
+      //                 child: Consumer<ServicesProvider>(
+      //                   builder: (context, serviceProvider, _) {
+      //                     if (serviceProvider.isLoading) {
+      //                       return Center(
+      //                         child: quickServiceShimmer(width),
+      //                       );
+      //                     } else if (serviceProvider.errorMessage.isNotEmpty) {
+      //                       return Center(
+      //                         child: Text(serviceProvider.errorMessage),
+      //                       );
+      //                     } else if (serviceProvider.servicesList.isEmpty) {
+      //                       return const Center(
+      //                         child: Text("No services available."),
+      //                       );
+      //                     }
+
+      //                     final services = serviceProvider.servicesList;
+      //                     final int maxVisible = 4;
+      //                     final int visibleCount = min(
+      //                       services.length,
+      //                       maxVisible,
+      //                     );
+
+      //                     return ListView.builder(
+      //                       scrollDirection: Axis.horizontal,
+      //                       padding: const EdgeInsets.symmetric(horizontal: 16),
+      //                       itemCount:
+      //                           visibleCount + 1, // 4 services + 1 arrow card
+      //                       itemBuilder: (context, index) {
+      //                         if (index < visibleCount) {
+      //                           final service = services[index];
+      //                           return serviceCard(
+      //                             title: service.name,
+      //                             rate: service.rate,
+      //                             description: service.description ?? "",
+      //                             width: width,
+      //                             height: height,
+      //                             onTap: () {
+      //                               Navigator.push(
+      //                                 context,
+      //                                 MaterialPageRoute(
+      //                                   builder:
+      //                                       (_) =>
+      //                                           ServiceDetail(service: service),
+      //                                 ),
+      //                               );
+      //                             },
+      //                           );
+      //                         } else {
+      //                           // Arrow Card
+      //                           return GestureDetector(
+      //                             onTap: () {
+      //                               Navigator.push(
+      //                                 context,
+      //                                 MaterialPageRoute(
+      //                                   builder:
+      //                                       (_) => ServiceScreen(
+      //                                         fromAddedButton: true,
+      //                                       ),
+      //                                 ),
+      //                               );
+      //                             },
+      //                             child: Padding(
+      //                               padding: const EdgeInsets.symmetric(
+      //                                 vertical: 6.5,
+      //                               ),
+      //                               child: Container(
+      //                                 width: width * 0.3,
+      //                                 margin: const EdgeInsets.only(right: 12),
+      //                                 decoration: BoxDecoration(
+      //                                   color: AppColors.grey.withOpacity(0.2),
+      //                                   borderRadius: BorderRadius.circular(12),
+      //                                 ),
+      //                                 child: Center(
+      //                                   child: Icon(
+      //                                     Icons.arrow_forward_ios,
+      //                                     size: 20.sp,
+      //                                   ),
+      //                                 ),
+      //                               ),
+      //                             ),
+      //                           );
+      //                         }
+      //                       },
+      //                     );
+      //                   },
+      //                 ),
+      //               ),
+
+      //               sectionTitle(
+      //                 "Our Products",
+      //                 width,
+      //                 buttonText: "View All",
+      //                 onPressed: () {
+      //                   Navigator.push(
+      //                     context,
+      //                     MaterialPageRoute(
+      //                       builder: (_) => AllProductsScreen(),
+      //                     ),
+      //                   );
+      //                 },
+      //               ),
+      //               horizontalProductList(provider.productList, width, height),
+      //             ],
+      //           ),
+      //         ),
+      //       );
+      //     },
+      //   ),
+      // ),
+  
+  
     );
   }
+
+Widget shimmerBox({
+  double? width,
+  double? height,
+  BorderRadius? radius,
+}) {
+  return Shimmer.fromColors(
+    baseColor: Colors.grey.shade300,
+    highlightColor: Colors.grey.shade100,
+    child: Container(
+      width: width,
+      height: height,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: radius ?? BorderRadius.circular(12),
+      ),
+    ),
+  );
+}
+
+Widget productListShimmer(double width, double height) {
+  return SizedBox(
+    height: 35.h,
+    child: ListView.separated(
+      padding: EdgeInsets.symmetric(horizontal: width * 0.04),
+      scrollDirection: Axis.horizontal,
+      itemCount: 4,
+      separatorBuilder: (_, __) => SizedBox(width: width * 0.02),
+      itemBuilder: (_, __) {
+        return shimmerBox(
+          width: width * 0.45,
+          height: height * 0.32,
+          radius: BorderRadius.circular(width * 0.04),
+        );
+      },
+    ),
+  );
+}
+Widget bookedServiceShimmer(double width) {
+  return Padding(
+    padding: EdgeInsets.symmetric(horizontal: width * 0.04),
+    child: shimmerBox(
+      height: 14.h,
+      radius: BorderRadius.circular(16),
+    ),
+  );
+}
+Widget quickServiceShimmer(double width) {
+  return SizedBox(
+    height: 120,
+    child: ListView.separated(
+      padding: EdgeInsets.symmetric(horizontal: 16),
+      scrollDirection: Axis.horizontal,
+      itemCount: 4,
+      separatorBuilder: (_, __) => const SizedBox(width: 14),
+      itemBuilder: (_, __) {
+        return shimmerBox(
+          width: width * 0.7,
+          height: 110,
+          radius: BorderRadius.circular(16),
+        );
+      },
+    ),
+  );
+}
+
+Widget bannerShimmer(double width) {
+  return Padding(
+    padding: EdgeInsets.all(width * 0.02),
+    child: shimmerBox(
+      height: 20.h,
+      radius: BorderRadius.circular(width * 0.06),
+    ),
+  );
+}
+
 
   Widget sectionTitle(
     String text,
@@ -351,10 +578,7 @@ class _HomeScreenState extends State<HomeScreen> {
         children: [
           Text(
             text,
-            style: TextStyle(
-              fontSize: 15.sp,
-              fontWeight: FontWeight.w700,
-            ),
+            style: TextStyle(fontSize: 15.sp, fontWeight: FontWeight.w700),
           ),
 
           if (buttonText != null)
@@ -363,7 +587,7 @@ class _HomeScreenState extends State<HomeScreen> {
               child: Text(
                 buttonText,
                 style: TextStyle(
-                  fontSize:14.sp,
+                  fontSize: 14.sp,
                   fontWeight: FontWeight.w600,
                   color: Colors.blue,
                 ),
@@ -529,7 +753,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     color: Colors.grey.shade200,
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child:  Center(
+                  child: Center(
                     child: Icon(Icons.arrow_forward_ios, size: 7.w),
                   ),
                 ),
@@ -593,7 +817,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
             Expanded(
               child: Padding(
-                padding: EdgeInsets.symmetric(horizontal:  width * 0.025, vertical: 4),
+                padding: EdgeInsets.symmetric(
+                  horizontal: width * 0.025,
+                  vertical: 4,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -607,15 +834,12 @@ class _HomeScreenState extends State<HomeScreen> {
                         fontSize: 14.sp,
                       ),
                     ),
-                    SizedBox(height:0.5.w),
+                    SizedBox(height: 0.5.w),
                     Text(
                       product.description ?? '',
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: Colors.grey,
-                        fontSize: 13.sp,
-                      ),
+                      style: TextStyle(color: Colors.grey, fontSize: 13.sp),
                     ),
                     SizedBox(height: height * 0.005),
 
@@ -692,10 +916,8 @@ class _HomeScreenState extends State<HomeScreen> {
                               : Consumer<AddToCartController>(
                                 builder: (context, addToCartController, _) {
                                   final isLoading = addToCartController
-                                      .isProductLoading(
-                                        product.id.toString(),
-                                      );
-                    
+                                      .isProductLoading(product.id.toString());
+
                                   return ElevatedButton(
                                     key: ValueKey("add_${product.id}"),
                                     onPressed:
@@ -713,8 +935,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                               }
                                               Fluttertoast.showToast(
                                                 msg:
-                                                    addToCartController
-                                                        .message,
+                                                    addToCartController.message,
                                               );
                                             },
                                     style: ElevatedButton.styleFrom(
@@ -726,7 +947,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                       ),
                                       minimumSize: Size(
                                         double.infinity,
-                                        height * 0.04,)
+                                        height * 0.04,
+                                      ),
                                     ),
                                     child:
                                         isLoading
@@ -781,7 +1003,10 @@ class _HomeScreenState extends State<HomeScreen> {
           child: Container(
             width: width * 0.7,
             margin: const EdgeInsets.only(right: 14, bottom: 10),
-            padding: EdgeInsets.symmetric(horizontal:  width * 0.03, vertical: 6),
+            padding: EdgeInsets.symmetric(
+              horizontal: width * 0.03,
+              vertical: 6,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

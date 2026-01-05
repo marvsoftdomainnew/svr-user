@@ -214,7 +214,7 @@ class _PaymentSectionState extends State<PaymentSection> {
         // ✅ Step 2: Open Razorpay Checkout
         paymentProvider.openCheckout(
           amount: widget.totalAmount,
-          name: profile?.name ?? "SVR User",
+          name: profile?.name ?? "SVR User",  
           contact: profile?.mobile ?? "0000000000",
           email: profile?.email ?? "test@example.com",
           rzrpayOrderId: rzrpayOrderId,
